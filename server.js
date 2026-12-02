@@ -351,7 +351,7 @@ async function sendEmail(to, subject, html, text) {
   if (process.env.BREVO_API_KEY) {
     const recipients = String(to || '').split(/[,;\s]+/).map(e => e.trim()).filter(Boolean).map(email => ({ email }));
     if (recipients.length === 0) { console.log('[email] Aucun destinataire, ignoré:', subject); return; }
-    const senderEmail = process.env.EMAIL_FROM || process.env.OWNER_EMAIL || 'contact.medinimmersion@gmail.com';
+    const senderEmail = process.env.EMAIL_FROM || 'medinimmersion@gmail.com';
     const body = { sender: { name: 'MedinImmersion', email: senderEmail }, to: recipients, subject };
     if (html) body.htmlContent = html; else body.textContent = text || '';
     const ctrl = new AbortController();
