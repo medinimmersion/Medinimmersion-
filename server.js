@@ -352,12 +352,13 @@ async function sendEmail(to, subject, html, text) {
   // Actif seulement si BREVO_API_KEY est définie ; l'adresse d'envoi doit être validée dans Brevo.
   if (process.env.BREVO_API_KEY) {
     const recipients = String(to || '').split(/[,;\s]+/).map(e => e.trim()).filter(Boolean).map(email => ({ email }));
-    if (recipients.length === 0) { console.log('[email] Aucun destinataire, ignoré:', subject); return; }
+    if (recipients.length === 0) { console.log('[email] Aucun destinataire, ignoré:', subject); return false; }
     const senderEmail = process.env.EMAIL_FROM || 'medinimmersion@gmail.com';
     const body = { sender: { name: 'MedinImmersion', email: senderEmail }, to: recipients, subject };
     if (html) body.htmlContent = html; else body.textContent = text || '';
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
+    let sentOk = false;
     try {
       const r = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
@@ -370,17 +371,18 @@ async function sendEmail(to, subject, html, text) {
         console.error('[email] Brevo erreur HTTP', r.status, detail.slice(0, 300));
       } else {
         console.log('[email] Sent (Brevo) to:', recipients.map(x => x.email).join(', '));
+        sentOk = true;
       }
     } catch (err) {
       console.error('[email] Brevo échec:', err.message);
     } finally {
       clearTimeout(timer);
     }
-    return;
+    return sentOk;
   }
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     console.log('[email] Not configured, skipping:', subject);
-    return;
+    return false;
   }
   try {
     const transporter = nodemailer.createTransport({
@@ -392,8 +394,10 @@ async function sendEmail(to, subject, html, text) {
       to, subject, html, text,
     });
     console.log('[email] Sent to:', to);
+    return true;
   } catch (err) {
     console.error('[email] Error:', err.message);
+    return false;
   }
 }
 
@@ -615,6 +619,13 @@ try {
   require('./kalam-live-ws')(httpServer, pool, opts);
 } catch (e) {
   console.error('[kalam-live] non chargé:', e.message);
+}
+
+// Rappels automatiques : email à l'élève et au professeur 30 min avant chaque cours (heure de Paris)
+try {
+  require('./reminders').start(pool, sendEmail);
+} catch (e) {
+  console.error('[rappel] non chargé:', e.message);
 }
 
 httpServer.listen(PORT, () => {
