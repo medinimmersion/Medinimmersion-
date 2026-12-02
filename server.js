@@ -619,7 +619,11 @@ httpServer.listen(PORT, () => {
   console.log(`\n🕌 MedinImmersion démarré sur le port ${PORT}`);
   console.log(`   URL: http://localhost:${PORT}`);
   console.log(`   ENV: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`   DB:  ${process.env.DATABASE_URL ? '✓ configurée' : '✗ non configurée'}\n`);
+  console.log(`   DB:  ${process.env.DATABASE_URL ? '✓ configurée' : '✗ non configurée'}`);
+  // Diagnostic emails : noms des variables seulement, jamais les valeurs
+  const mailVars = Object.keys(process.env).filter(k => /brevo|email|smtp|ntfy/i.test(k)).map(k => `[${k}]`);
+  console.log(`   Variables emails/notifs détectées: ${mailVars.join(' ') || 'aucune'}`);
+  console.log(`   BREVO_API_KEY: ${process.env.BREVO_API_KEY ? '✓ présente' : '✗ absente'}\n`);
 });
 
 module.exports = app;
