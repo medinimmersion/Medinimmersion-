@@ -753,7 +753,7 @@ async function enableCallPush(){
       alert('Permission refusée — les notifications ne peuvent pas être activées tant que tu ne les autorises pas dans les réglages de ton navigateur.');
       return;
     }
-    const reg=await navigator.serviceWorker.register('/sw.js');
+    const reg=await navigator.serviceWorker.register('/sw.js?v=3');
     const keyRes=await fetch('/api/vapid-public-key');
     const {publicKey}=await keyRes.json();
     if(!publicKey){
@@ -782,7 +782,7 @@ async function enableCallPush(){
 async function refreshPushSubscription(){
   try{
     if(!token||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted')return;
-    const reg=await navigator.serviceWorker.register('/sw.js');
+    const reg=await navigator.serviceWorker.register('/sw.js?v=3');
     const {publicKey}=await (await fetch('/api/vapid-public-key')).json();
     if(!publicKey)return;
     let sub=await reg.pushManager.getSubscription();
@@ -878,7 +878,7 @@ async function installApp(){
   const b=document.getElementById('installAppBtn');if(b)b.style.display='none';
 }
 // Le service worker est enregistré dès l'ouverture : Chrome ne propose l'installation qu'avec lui
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js?v=3').catch(function(){});}
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',function(e){
     if(e.data&&e.data.type==='incoming-call')checkIncomingCall();

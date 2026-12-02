@@ -136,6 +136,8 @@ const staticOpts = {
   etag: true,
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    // Le service worker ne doit jamais rester en cache (navigateur ni Cloudflare), sinon ses mises à jour n'arrivent pas.
+    if (filePath.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache');
   }
 };
 // ─── MAINTENANCE ─────────────────────────────────────────────
