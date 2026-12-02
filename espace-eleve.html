@@ -242,6 +242,7 @@ footer{background:var(--green-deep);color:var(--white);}
       <div class="dash-greeting">Assalamu alaykum, <strong id="dashName">–</strong> 👋</div>
     </div>
     <div class="dash-topbar-right">
+      <button id="installAppBtn" onclick="installApp()" style="display:none;align-items:center;gap:0.4rem;background:var(--green-deep);color:#fff;border:none;padding:0.5rem 0.9rem;border-radius:50px;font-family:inherit;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">📲 Installer l'application</button>
       <button id="enablePushBtn" onclick="enableCallPush()" style="display:none;align-items:center;gap:0.4rem;background:var(--gold-light);color:var(--green-deep);border:none;padding:0.5rem 0.9rem;border-radius:50px;font-family:inherit;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">🔔 Activer les alertes d'appel</button>
       <button class="dash-notif-btn" id="notifBtn" title="Notifications" onclick="openNotifBell()">🔔<span class="notif-badge" id="notifBadge" style="display:none;"></span></button>
       <div class="dash-avatar" id="dashAvatar">?</div>
@@ -858,6 +859,26 @@ async function checkIncomingCall(){
   document.body.appendChild(ov);
 })();
 
+/* ── Installation de l'application (Android / Chrome) ── */
+let _installEvt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  _installEvt=e;
+  if(!isStandalone()){const b=document.getElementById('installAppBtn');if(b)b.style.display='inline-flex';}
+});
+window.addEventListener('appinstalled',function(){
+  _installEvt=null;
+  const b=document.getElementById('installAppBtn');if(b)b.style.display='none';
+});
+async function installApp(){
+  if(!_installEvt)return;
+  _installEvt.prompt();
+  try{await _installEvt.userChoice;}catch{}
+  _installEvt=null;
+  const b=document.getElementById('installAppBtn');if(b)b.style.display='none';
+}
+// Le service worker est enregistré dès l'ouverture : Chrome ne propose l'installation qu'avec lui
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',function(e){
     if(e.data&&e.data.type==='incoming-call')checkIncomingCall();

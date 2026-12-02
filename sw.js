@@ -8,6 +8,10 @@ self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
+// Gestionnaire minimal exigé par Chrome pour proposer l'installation de l'application :
+// il laisse passer toutes les requêtes vers le réseau, sans cache.
+self.addEventListener('fetch', () => {});
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
