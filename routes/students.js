@@ -17,6 +17,33 @@ module.exports = function (pool, opts) {
   const courseLabels = { coran: 'Immersion Coran', arabe: 'Immersion Arabe', double_immersion: 'Double Immersion (Arabe + Coran)' };
   const formatLabels = { individual: 'Individuel', binome: 'En binôme', groupe: 'Groupe' };
 
+  // Confirmation d'inscription par WhatsApp (via Brevo). Inactif tant que ces variables Render manquent :
+  //   BREVO_API_KEY (déjà là), BREVO_WA_SENDER (numéro WhatsApp Business, ex. 33612345678),
+  //   BREVO_WA_TEMPLATE_ID_INSCRIPTION (modèle approuvé par Meta, sans variable).
+  // Le mot de passe temporaire n'est JAMAIS envoyé par WhatsApp (il reste dans l'email).
+  // Seuls les numéros en format international (+... ou 00...) reçoivent le message.
+  async function whatsappConfirm(rawNumber) {
+    const key = process.env.BREVO_API_KEY;
+    const sender = process.env.BREVO_WA_SENDER;
+    const templateId = parseInt(process.env.BREVO_WA_TEMPLATE_ID_INSCRIPTION, 10);
+    if (!key || !sender || !templateId) return;
+    const t = String(rawNumber || '').trim();
+    if (!/^(\+|00)/.test(t)) { console.log('[students] WhatsApp ignoré (numéro non international)'); return; }
+    const num = t.replace(/\D/g, '').replace(/^00/, '');
+    if (num.length < 8 || num.length > 15) return;
+    try {
+      const resp = await fetch('https://api.brevo.com/v3/whatsapp/sendMessage', {
+        method: 'POST',
+        headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ contactNumbers: [num], senderNumber: String(sender).replace(/\D/g, ''), templateId })
+      });
+      if (!resp.ok) {
+        const detail = await resp.text().catch(() => '');
+        console.error('[students] WhatsApp Brevo HTTP', resp.status, detail.slice(0, 300));
+      }
+    } catch (err) { console.error('[students] WhatsApp échec:', err.message); }
+  }
+
   // Notification push sur le téléphone du gérant (appli ntfy). Ne bloque jamais l'inscription.
   // Variable d'environnement Render : NTFY_TOPIC (nom secret du canal). Sans elle, rien n'est envoyé.
   async function notifyPhone(title, message) {
@@ -105,6 +132,9 @@ module.exports = function (pool, opts) {
         'Nouvelle inscription',
         `${prenom} ${nom} - ${courseLabels[course_type] || course_type}, ${hours}h, ${formatLabels[format] || format} - ${price} EUR`
       ).catch(() => {});
+
+      // Confirmation WhatsApp à l'élève (ne bloque jamais l'inscription)
+      whatsappConfirm(whatsapp).catch(() => {});
 
       // Send owner notification email — utilise l'email configuré dans Espace Gérant > Notifications, sinon OWNER_EMAIL par défaut
       let notifTo = OWNER_EMAIL;
