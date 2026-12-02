@@ -77,9 +77,55 @@ module.exports = function (pool, opts) {
   const RING_PUSH_OPTS = { TTL: 30, urgency: 'high' };
   const seenCalls = new Set(); // appels déjà vus par l'élève (page ouverte) : on arrête de sonner
 
+  // ── WhatsApp (via Brevo) : un message par appel, en plus de la sonnerie push ──
+  // Inactif tant que les 3 variables Render ne sont pas définies :
+  //   BREVO_API_KEY (déjà là), BREVO_WA_SENDER (numéro WhatsApp Business, ex. 33612345678),
+  //   BREVO_WA_TEMPLATE_ID (modèle approuvé par Meta, sans variable).
+  // Seuls les numéros en format international (+... ou 00...) reçoivent le message.
+  // Un même élève ne reçoit pas plus d'un message toutes les 3 minutes.
+  const WA_COOLDOWN_MS = 3 * 60 * 1000;
+  const lastWhatsApp = new Map(); // studentId -> horodatage du dernier envoi
+
+  function normalizeWaNumber(raw) {
+    const t = String(raw || '').trim();
+    if (!/^(\+|00)/.test(t)) return null;
+    const digits = t.replace(/\D/g, '').replace(/^00/, '');
+    return digits.length >= 8 && digits.length <= 15 ? digits : null;
+  }
+
+  async function whatsappStudents(studentIds) {
+    const key = process.env.BREVO_API_KEY;
+    const sender = process.env.BREVO_WA_SENDER;
+    const templateId = parseInt(process.env.BREVO_WA_TEMPLATE_ID, 10);
+    if (!key || !sender || !templateId) return;
+    try {
+      const now = Date.now();
+      const ids = studentIds.filter(id => now - (lastWhatsApp.get(id) || 0) > WA_COOLDOWN_MS);
+      if (!ids.length) return;
+      const r = await pool.query('SELECT id, whatsapp FROM students WHERE id = ANY($1::int[])', [ids]);
+      for (const st of r.rows) {
+        const num = normalizeWaNumber(st.whatsapp);
+        if (!num) { console.log('[zoom] WhatsApp ignoré (numéro non international) élève', st.id); continue; }
+        lastWhatsApp.set(st.id, now);
+        try {
+          const resp = await fetch('https://api.brevo.com/v3/whatsapp/sendMessage', {
+            method: 'POST',
+            headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ contactNumbers: [num], senderNumber: String(sender).replace(/\D/g, ''), templateId })
+          });
+          if (!resp.ok) {
+            const detail = await resp.text().catch(() => '');
+            console.error('[zoom] WhatsApp Brevo HTTP', resp.status, detail.slice(0, 300));
+          }
+        } catch (err) { console.error('[zoom] WhatsApp échec:', err.message); }
+      }
+    } catch (err) { console.error('[zoom] whatsappStudents:', err.message); }
+  }
+
   function startRinging(calls, teacherName) {
     if (!Array.isArray(calls) || !calls.length) return;
     const ids = calls.map(c => c.id);
+    whatsappStudents(calls.map(c => c.student_id));
     const payloadFor = (c) => ({
       title: '📞 Appel de ' + teacherName,
       body: 'Touchez pour décrocher',
