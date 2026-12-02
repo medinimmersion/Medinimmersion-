@@ -3,6 +3,13 @@
 <title>Espace Élève — Médin'Immersion</title>
 <link rel="canonical" href="https://medinimmersion.com/espace-eleve">
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Médin'Immersion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0F3D26">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png">
@@ -676,24 +683,35 @@ function emptyState(icon,title,desc){return`<div class="empty"><div class="empty
 
 /* ── Sonnerie (générée, aucun fichier audio externe) ── */
 let _ringCtx=null,_ringTimer=null;
+function _getRingCtx(){
+  if(!_ringCtx){try{_ringCtx=new (window.AudioContext||window.webkitAudioContext)();}catch{}}
+  return _ringCtx;
+}
+// Le navigateur n'autorise le son qu'après un toucher : on débloque l'audio au premier geste
+document.addEventListener('pointerdown',function(){
+  const c=_getRingCtx();
+  if(c&&c.state==='suspended')c.resume().catch(()=>{});
+},{passive:true});
 function playRingtone(){
   stopRingtone();
   try{
-    _ringCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=_getRingCtx();
+    if(!ctx)return;
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
     const ringOnce=()=>{
-      if(!_ringCtx)return;
-      const t0=_ringCtx.currentTime;
+      const t0=ctx.currentTime;
       [0,0.32].forEach(off=>{
-        const osc=_ringCtx.createOscillator();
-        const gain=_ringCtx.createGain();
+        const osc=ctx.createOscillator();
+        const gain=ctx.createGain();
         osc.type='sine';osc.frequency.value=880;
         gain.gain.setValueAtTime(0,t0+off);
         gain.gain.linearRampToValueAtTime(0.22,t0+off+0.02);
         gain.gain.setValueAtTime(0.22,t0+off+0.26);
         gain.gain.linearRampToValueAtTime(0,t0+off+0.3);
-        osc.connect(gain).connect(_ringCtx.destination);
+        osc.connect(gain).connect(ctx.destination);
         osc.start(t0+off);osc.stop(t0+off+0.32);
       });
+      try{navigator.vibrate&&navigator.vibrate([400,200,400]);}catch{}
     };
     ringOnce();
     _ringTimer=setInterval(ringOnce,1600);
@@ -701,7 +719,7 @@ function playRingtone(){
 }
 function stopRingtone(){
   if(_ringTimer){clearInterval(_ringTimer);_ringTimer=null;}
-  if(_ringCtx){try{_ringCtx.close();}catch{}_ringCtx=null;}
+  try{navigator.vibrate&&navigator.vibrate(0);}catch{}
 }
 
 /* ── Notifications push (fonctionnent même onglet fermé) ── */
@@ -713,8 +731,14 @@ function urlBase64ToUint8Array(base64String){
   for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
   return arr;
 }
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function isStandalone(){return window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);}
 async function enableCallPush(){
   const btn=document.getElementById('enablePushBtn');
+  if(isIOS()&&!isStandalone()){
+    alert("Sur iPhone, les appels sonnent uniquement via l'application installée :\n\n1. Ouvre ce site dans Safari\n2. Touche le bouton Partager (carré avec une flèche)\n3. Choisis « Sur l'écran d'accueil »\n4. Ouvre l'icône Médin'Immersion, reconnecte-toi, puis touche « Activer les alertes d'appel ».");
+    return;
+  }
   if(!('serviceWorker' in navigator)||!('PushManager' in window)){
     if(btn){btn.textContent='Notifications non supportées sur ce navigateur';btn.disabled=true;}
     alert('Ce navigateur ne supporte pas les notifications push.');
@@ -754,9 +778,29 @@ async function enableCallPush(){
     alert("Échec de l'activation des notifications. Réessaie, ou vérifie que ton navigateur les autorise pour ce site.");
   }
 }
+async function refreshPushSubscription(){
+  try{
+    if(!token||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted')return;
+    const reg=await navigator.serviceWorker.register('/sw.js');
+    const {publicKey}=await (await fetch('/api/vapid-public-key')).json();
+    if(!publicKey)return;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(publicKey)});
+    const r=await fetch('/api/student/push-subscribe',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({subscription:sub})});
+    if(r.ok){
+      localStorage.setItem('medin_push_enabled','1');
+      const b=document.getElementById('enablePushBtn');if(b)b.style.display='none';
+    }
+  }catch{}
+}
 function maybeShowPushPrompt(){
   const btn=document.getElementById('enablePushBtn');
   if(!btn)return;
+  refreshPushSubscription();
+  if(isIOS()&&!isStandalone()){
+    btn.textContent="📲 Installer l'app pour les appels";
+    btn.style.display='inline-flex';return;
+  }
   if(!('Notification' in window)||Notification.permission==='denied'||localStorage.getItem('medin_push_enabled')==='1'){
     btn.style.display='none';return;
   }
@@ -789,6 +833,7 @@ async function checkIncomingCall(){
         fetch('/api/student/active-call/'+call.id+'/answer',{method:'POST',headers:{'Authorization':'Bearer '+token}}).catch(()=>{});
       };
       ov.style.display='flex';
+      fetch('/api/student/active-call/'+call.id+'/seen',{method:'POST',headers:{'Authorization':'Bearer '+token}}).catch(()=>{});
       playRingtone();
       try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300,150,300]);}catch{}
     } else if(!call){
@@ -813,6 +858,11 @@ async function checkIncomingCall(){
   document.body.appendChild(ov);
 })();
 
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(e.data&&e.data.type==='incoming-call')checkIncomingCall();
+  });
+}
 init();
 startCallPolling();
 </script>

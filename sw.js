@@ -17,18 +17,41 @@ self.addEventListener('push', (event) => {
   try { data = event.data ? event.data.json() : {}; } catch (e) {}
 
   const title = data.title || "Médin'Immersion";
+  const isCall = !!data.ring;
   const options = {
     body: data.body || 'Vous avez une notification.',
     icon: ICON,
     badge: ICON,
-    tag: 'medin-call',
+    tag: isCall && data.callId ? 'medin-call-' + data.callId + '-' + Date.now() : 'medin-call',
     renotify: true,
     requireInteraction: true,
-    vibrate: [200, 100, 200, 100, 200, 100, 400],
-    data: { url: data.url || '/espace-eleve' }
+    vibrate: isCall ? [500, 200, 500, 200, 500, 200, 500, 200, 800] : [200, 100, 200, 100, 200, 100, 400],
+    data: { url: data.url || '/espace-eleve', callId: data.callId || null }
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      // Si la page de l'élève est déjà visible, elle affiche elle-même l'appel
+      // (écran plein + sonnerie) : on la prévient et on évite une notification en double.
+      if (isCall) {
+        const visible = clientList.filter((c) => c.url.includes('espace-eleve') && c.visibilityState === 'visible');
+        if (visible.length) {
+          visible.forEach((c) => c.postMessage({ type: 'incoming-call' }));
+          return;
+        }
+      }
+      return self.registration.showNotification(title, options).then(() => {
+        // Chaque rappel a son propre repère (donc il resonne, y compris sur iPhone) :
+        // on retire les anciens rappels du même appel pour n'en garder qu'un d'affiché.
+        if (!isCall || !data.callId) return;
+        return self.registration.getNotifications().then((list) => {
+          list.forEach((n) => {
+            if (n.data && n.data.callId === data.callId && n.tag !== options.tag) n.close();
+          });
+        }).catch(() => {});
+      });
+    })
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {

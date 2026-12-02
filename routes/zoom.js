@@ -40,7 +40,7 @@ module.exports = function (pool, opts) {
   // ── Envoie une notification push à un ou plusieurs élèves ────
   // Échoue silencieusement (ne bloque jamais le flux d'appel) et
   // supprime les abonnements devenus invalides (410/404 côté navigateur).
-  async function notifyStudents(studentIds, payload) {
+  async function notifyStudents(studentIds, payload, sendOpts) {
     if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return;
     if (!Array.isArray(studentIds) || !studentIds.length) return;
     try {
@@ -53,7 +53,8 @@ module.exports = function (pool, opts) {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            body
+            body,
+            sendOpts || undefined
           );
         } catch (err) {
           if (err.statusCode === 404 || err.statusCode === 410) {
@@ -64,6 +65,45 @@ module.exports = function (pool, opts) {
         }
       }));
     } catch (err) { console.error('[zoom] notifyStudents:', err.message); }
+  }
+
+
+  // ── Sonnerie : l'appel est renvoyé toutes les 7 s (≈ 50 s max) tant que ──
+  // l'élève n'a ni décroché ni ouvert le site, pour que le téléphone « sonne »
+  // et vibre en continu au lieu d'une seule alerte. urgency:'high' + TTL court
+  // = livraison immédiate même téléphone en veille, et pas d'appel périmé.
+  const RING_EVERY_MS = 7000;
+  const RING_MAX = 7;
+  const RING_PUSH_OPTS = { TTL: 30, urgency: 'high' };
+  const seenCalls = new Set(); // appels déjà vus par l'élève (page ouverte) : on arrête de sonner
+
+  function startRinging(calls, teacherName) {
+    if (!Array.isArray(calls) || !calls.length) return;
+    const ids = calls.map(c => c.id);
+    const payloadFor = (c) => ({
+      title: '📞 Appel de ' + teacherName,
+      body: 'Touchez pour décrocher',
+      url: '/espace-eleve?call=1',
+      ring: true,
+      callId: c.id
+    });
+    calls.forEach(c => notifyStudents([c.student_id], payloadFor(c), RING_PUSH_OPTS));
+    let n = 0;
+    const finish = () => { clearInterval(timer); ids.forEach(id => seenCalls.delete(id)); };
+    const timer = setInterval(async () => {
+      n++;
+      if (n > RING_MAX) return finish();
+      try {
+        const r = await pool.query(
+          "SELECT id, student_id FROM zoom_active_calls WHERE id = ANY($1::int[]) AND status = 'active'",
+          [ids]
+        );
+        if (!r.rows.length) return finish();
+        r.rows
+          .filter(c => !seenCalls.has(c.id))
+          .forEach(c => notifyStudents([c.student_id], payloadFor(c), RING_PUSH_OPTS));
+      } catch (err) { console.error('[zoom] ring:', err.message); }
+    }, RING_EVERY_MS);
   }
 
   // GET /api/vapid-public-key — clé publique nécessaire côté navigateur pour s'abonner
@@ -139,7 +179,7 @@ module.exports = function (pool, opts) {
       );
       const t = await pool.query('SELECT nom, prenom FROM teachers WHERE id = $1', [req.teacherId]);
       const teacherName = t.rows[0] ? `${t.rows[0].prenom} ${t.rows[0].nom}`.trim() : 'Votre professeur';
-      notifyStudents([studentId], { title: 'Appel Zoom', body: `${teacherName} vous appelle en visio.`, url: '/espace-eleve' });
+      startRinging([r.rows[0]], teacherName);
       res.json({ success: true, call: r.rows[0] });
     } catch (err) { console.error('[zoom/start]', err); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -165,7 +205,7 @@ module.exports = function (pool, opts) {
       }
       const t = await pool.query('SELECT nom, prenom FROM teachers WHERE id = $1', [req.teacherId]);
       const teacherName = t.rows[0] ? `${t.rows[0].prenom} ${t.rows[0].nom}`.trim() : 'Votre professeur';
-      notifyStudents(studentIds.slice(0, 50), { title: 'Appel Zoom', body: `${teacherName} vous appelle en visio.`, url: '/espace-eleve' });
+      startRinging(calls, teacherName);
       res.json({ success: true, count: calls.length });
     } catch (err) { console.error('[zoom/start-group]', err); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -198,6 +238,15 @@ module.exports = function (pool, opts) {
       );
       res.json({ active: r.rows[0] || null });
     } catch (err) { console.error('[zoom/active]', err); res.status(500).json({ error: 'Erreur serveur' }); }
+  });
+
+  // ── Student: la page est ouverte et affiche l'appel → inutile de re-sonner par push ──
+  router.post('/api/student/active-call/:id/seen', requireStudentAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (id) seenCalls.add(id);
+      res.json({ success: true });
+    } catch (err) { res.status(500).json({ error: 'Erreur serveur' }); }
   });
 
   // ── Student: mark a call as answered so it stops ringing on other devices/reloads ──
