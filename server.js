@@ -539,7 +539,7 @@ const htmlPages = [
   'nos-cours', 'tarifs', 'qui-sommes-nous', 'reglement',
   'inscription', 'espace-eleve', 'espace-professeur',
   'admin-gerant', 'reset-password', 'merci', 'kalam', 'kalam-test', 'kalam-live', 'kalam-ai', 'boutique',
-  'blog', 'blog-apprendre-arabe-immersion', 'blog-choisir-professeur-coran',
+  'blog', 'blog-apprendre-arabe-immersion', 'blog-choisir-professeur-coran', 'blog-cours-arabe-intensif-medine',
   'cgv-cgu', 'panier',
 ];
 
