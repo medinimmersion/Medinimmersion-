@@ -346,6 +346,36 @@ function requireGerant(req, res, next) { return requireAdmin(req, res, next); }
 
 // ─── EMAIL ───────────────────────────────────────────────────
 async function sendEmail(to, subject, html, text) {
+  // Envoi via Brevo (API web) : fonctionne sur le plan gratuit de Render, qui bloque l'envoi SMTP (ports 25/465/587).
+  // Actif seulement si BREVO_API_KEY est définie ; l'adresse d'envoi doit être validée dans Brevo.
+  if (process.env.BREVO_API_KEY) {
+    const recipients = String(to || '').split(/[,;\s]+/).map(e => e.trim()).filter(Boolean).map(email => ({ email }));
+    if (recipients.length === 0) { console.log('[email] Aucun destinataire, ignoré:', subject); return; }
+    const senderEmail = process.env.EMAIL_FROM || process.env.OWNER_EMAIL || 'contact.medinimmersion@gmail.com';
+    const body = { sender: { name: 'MedinImmersion', email: senderEmail }, to: recipients, subject };
+    if (html) body.htmlContent = html; else body.textContent = text || '';
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl.signal,
+      });
+      if (!r.ok) {
+        const detail = await r.text().catch(() => '');
+        console.error('[email] Brevo erreur HTTP', r.status, detail.slice(0, 300));
+      } else {
+        console.log('[email] Sent (Brevo) to:', recipients.map(x => x.email).join(', '));
+      }
+    } catch (err) {
+      console.error('[email] Brevo échec:', err.message);
+    } finally {
+      clearTimeout(timer);
+    }
+    return;
+  }
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     console.log('[email] Not configured, skipping:', subject);
     return;
