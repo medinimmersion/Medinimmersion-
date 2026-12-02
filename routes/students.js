@@ -139,7 +139,7 @@ module.exports = function (pool, opts) {
           <tr><td style="padding:6px 12px;font-weight:bold;">Cours</td><td style="padding:6px 12px;">${courseLabels[course_type] || course_type}</td></tr>
           <tr><td style="padding:6px 12px;font-weight:bold;">Format</td><td style="padding:6px 12px;">${formatLabels[format] || format}</td></tr>
           <tr><td style="padding:6px 12px;font-weight:bold;">Heures</td><td style="padding:6px 12px;">${hours}h</td></tr>
-          <tr><td style="padding:6px 12px;font-weight:bold;">Montant</td><td style="padding:6px 12px;">${price}€ + 10€ frais inscription</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Montant</td><td style="padding:6px 12px;">${price}€ + ${ENROLLMENT_FEE}€ frais d'inscription</td></tr>
         </table>
         <p>Choisissez votre mode de paiement :</p>
         <p style="text-align:center;">
