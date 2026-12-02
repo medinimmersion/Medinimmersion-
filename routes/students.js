@@ -145,6 +145,19 @@ module.exports = function (pool, opts) {
         if (notifSetting.rows[0]?.value) notifTo = notifSetting.rows[0].value;
       } catch (e) { console.error('[students/notif-email-lookup]', e.message); }
 
+      // Liens WhatsApp en un clic pour le gérant (aucune API : le lien wa.me ouvre WhatsApp avec le message déjà écrit).
+      // Le numéro de l'élève reste dans l'email uniquement, jamais dans la notification push.
+      const courseTxt = courseLabels[course_type] || course_type;
+      const formatTxt = formatLabels[format] || format;
+      const waTrim = String(whatsapp || '').trim();
+      const waDigits = /^(\+|00)/.test(waTrim) ? waTrim.replace(/\D/g, '').replace(/^00/, '') : '';
+      const waLink = (base, text) => base + '?text=' + encodeURIComponent(text).replace(/'/g, '%27');
+      const waStudentUrl = (waDigits.length >= 8 && waDigits.length <= 15)
+        ? waLink('https://wa.me/' + waDigits, `Salam alaykoum ${prenom}, c'est Médin'Immersion. Nous avons bien reçu votre inscription (${courseTxt}, ${formatTxt}, ${hours}h). N'hésitez pas à nous écrire ici pour toute question.`)
+        : null;
+      const waTeacherUrl = waLink('https://wa.me/', `Nouvel élève : ${prenom} ${nom}\nCours : ${courseTxt}, ${formatTxt}, ${hours}h\nWhatsApp : ${waTrim}`);
+      const btnStyle = 'display:inline-block;color:white;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:bold;margin:4px 8px 4px 0;font-family:sans-serif;';
+
       const ownerHtml = `
         <h2>Nouvelle inscription MedinImmersion</h2>
         <table style="border-collapse:collapse;font-family:sans-serif;">
@@ -157,6 +170,12 @@ module.exports = function (pool, opts) {
           <tr><td style="padding:6px 12px;font-weight:bold;">Heures</td><td style="padding:6px 12px;">${hours}h</td></tr>
           <tr><td style="padding:6px 12px;font-weight:bold;">Montant</td><td style="padding:6px 12px;">${price}€</td></tr>
         </table>
+        <p style="margin-top:16px;">
+          ${waStudentUrl
+            ? `<a href="${waStudentUrl}" style="${btnStyle}background:#25D366;">Écrire à l'élève sur WhatsApp</a>`
+            : `<span style="font-family:sans-serif;color:#888;">Numéro non international : écris-lui directement depuis WhatsApp.</span>`}
+          <a href="${waTeacherUrl}" style="${btnStyle}background:#0b6e4f;">Transmettre au professeur (WhatsApp)</a>
+        </p>
       `;
       await sendEmail(notifTo, 'Nouvelle inscription — MedinImmersion', ownerHtml);
 
