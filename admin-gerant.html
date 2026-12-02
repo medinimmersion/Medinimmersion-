@@ -310,9 +310,9 @@ a{color:inherit;}
 
     <div style="background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
       <h3 style="margin-top:0;color:var(--green-deep);">📧 Email</h3>
-      <p class="sub">L'adresse email où tu recevras les notifications d'inscription.</p>
+      <p class="sub">Les adresses email où tu recevras les notifications d'inscription. Tu peux en mettre plusieurs (5 maximum), séparées par une virgule.</p>
       <div style="display:flex;gap:0.5rem;">
-        <input class="search" id="notifEmail" type="email" placeholder="ton-email@exemple.com" style="flex:1;">
+        <input class="search" id="notifEmail" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="adresse1@gmail.com, adresse2@gmail.com" style="flex:1;">
         <button class="btn btn-green" onclick="saveNotifEmail()" style="white-space:nowrap;">💾 Enregistrer</button>
       </div>
       <div id="emailMsg" style="margin-top:0.5rem;font-size:0.85rem;"></div>
@@ -1649,12 +1649,14 @@ async function saveNotifEmail() {
       headers: { 'Content-Type': 'application/json', 'X-Gerant-Token': GT },
       body: JSON.stringify({ email })
     });
+    const d = await res.json().catch(() => ({}));
     if (res.ok) {
+      if (d.email) document.getElementById('notifEmail').value = d.email;
       msgEl.textContent = '✅ Enregistré';
       msgEl.style.color = 'green';
       setTimeout(() => msgEl.textContent = '', 2000);
     } else {
-      msgEl.textContent = '❌ Erreur';
+      msgEl.textContent = '❌ ' + (d.error || 'Erreur');
       msgEl.style.color = 'red';
     }
   } catch(e) { msgEl.textContent = '❌ Erreur réseau'; msgEl.style.color = 'red'; }

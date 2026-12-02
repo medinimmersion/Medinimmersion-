@@ -61,11 +61,16 @@ module.exports = function (pool, opts) {
         }
       }
 
+      let savedEmails;
       if (email !== undefined) {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          return res.status(400).json({ error: 'Email invalide' });
-        }
-        await upsert('notif_email', email);
+        // Plusieurs adresses possibles, séparées par une virgule, un point-virgule ou un espace
+        const emails = [...new Set(String(email).split(/[,;\s]+/).map(e => e.trim().toLowerCase()).filter(Boolean))];
+        if (emails.length === 0) return res.status(400).json({ error: 'Email requis' });
+        if (emails.length > 5) return res.status(400).json({ error: 'Maximum 5 adresses email' });
+        const invalid = emails.find(e => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+        if (invalid) return res.status(400).json({ error: 'Email invalide : ' + invalid });
+        savedEmails = emails.join(', ');
+        await upsert('notif_email', savedEmails);
       }
 
       if (whatsapp !== undefined) {
@@ -75,7 +80,7 @@ module.exports = function (pool, opts) {
         await upsert('notif_whatsapp', whatsapp);
       }
 
-      res.json({ success: true, message: 'Paramètres sauvegardés' });
+      res.json({ success: true, message: 'Paramètres sauvegardés', email: savedEmails });
     } catch (error) {
       console.error('[gerant-notif/post]', error);
       res.status(500).json({ error: error.message });

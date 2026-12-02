@@ -17,6 +17,35 @@ module.exports = function (pool, opts) {
   const courseLabels = { coran: 'Immersion Coran', arabe: 'Immersion Arabe', double_immersion: 'Double Immersion (Arabe + Coran)' };
   const formatLabels = { individual: 'Individuel', binome: 'En binôme', groupe: 'Groupe' };
 
+  // Notification push sur le téléphone du gérant (appli ntfy). Ne bloque jamais l'inscription.
+  // Variable d'environnement Render : NTFY_TOPIC (nom secret du canal). Sans elle, rien n'est envoyé.
+  async function notifyPhone(title, message) {
+    const topic = process.env.NTFY_TOPIC;
+    if (!topic) { console.log('[ntfy] NTFY_TOPIC absent, notification ignorée'); return; }
+    const fetchFn = typeof fetch === 'function' ? fetch : require('node-fetch');
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const r = await fetchFn('https://ntfy.sh/' + encodeURIComponent(topic), {
+        method: 'POST',
+        headers: {
+          Title: title,
+          Priority: 'high',
+          Tags: 'bell',
+          Click: (process.env.APP_URL || 'https://medinimmersion.com') + '/admin-gerant.html',
+        },
+        body: message,
+        signal: ctrl.signal,
+      });
+      if (!r.ok) console.error('[ntfy] Erreur HTTP', r.status);
+      else console.log('[ntfy] Notification envoyée');
+    } catch (err) {
+      console.error('[ntfy] Échec:', err.message);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function calcPrice(courseType, hours, format) {
     const hMap = PRICING[courseType];
     if (!hMap || !hMap[hours]) return null;
@@ -70,6 +99,12 @@ module.exports = function (pool, opts) {
          VALUES ($1, $2, $3, $4, $5, 'pending', 'unpaid') RETURNING *`,
         [student.id, course_type, parseInt(hours), format, price]
       );
+
+      // Notification push sur le téléphone (sans numéro ni email de l'élève : ils passent par un serveur tiers)
+      notifyPhone(
+        'Nouvelle inscription',
+        `${prenom} ${nom} - ${courseLabels[course_type] || course_type}, ${hours}h, ${formatLabels[format] || format} - ${price} EUR`
+      ).catch(() => {});
 
       // Send owner notification email — utilise l'email configuré dans Espace Gérant > Notifications, sinon OWNER_EMAIL par défaut
       let notifTo = OWNER_EMAIL;
