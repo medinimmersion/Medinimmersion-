@@ -91,6 +91,19 @@ function parsePublish(caption) {
   return { word: m[1].trim(), answers, text: body || DEFAULT_TEXT };
 }
 
+// Texte envoyé dans WhatsApp : la légende du quiz, avec le lien du post Telegram à la place de « bouton ci-dessous ».
+function buildShareText(text, link) {
+  const lines = String(text || '').split('\n');
+  const i = lines.findIndex(l => /bouton ci-dessous/i.test(l));
+  if (i >= 0) {
+    if (link) lines.splice(i, 1, `Écris ta réponse ici 👇\n${link}`);
+    else lines.splice(i, 1);
+  } else if (link) {
+    lines.push('', `Écris ta réponse ici 👇`, link);
+  }
+  return lines.join('\n').trim();
+}
+
 module.exports = (pool) => {
   const router = express.Router();
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -154,6 +167,43 @@ module.exports = (pool) => {
       (member.status === 'administrator' && member.can_post_messages === true);
   }
 
+  // Partage WhatsApp en un clic. WhatsApp n'autorise aucun envoi automatique vers un groupe :
+  // après chaque publication, le téléphone du gérant reçoit une notification (ntfy) ; un appui ouvre
+  // WhatsApp avec le message déjà écrit (texte + lien du post Telegram). Il choisit le groupe et envoie.
+  function postLink(messageId) {
+    const name = CHANNEL.replace(/^@/, '');
+    if (!/^[A-Za-z][A-Za-z0-9_]{3,}$/.test(name)) return '';
+    return messageId ? `https://t.me/${name}/${messageId}` : `https://t.me/${name}`;
+  }
+
+  async function notifyWhatsappShare(text, messageId) {
+    const topic = process.env.NTFY_TOPIC;
+    if (!topic) return;
+    try {
+      const link = postLink(messageId);
+      const shareText = buildShareText(text, link);
+      const url = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+      const res = await fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+        method: 'POST',
+        headers: {
+          Title: 'Quiz publie sur Telegram',
+          Priority: 'high',
+          Tags: 'speech_balloon',
+          Click: url,
+          Actions: `view, Partager sur WhatsApp, ${url}`,
+        },
+        body: 'Appuie pour l\'envoyer dans ton groupe WhatsApp (choisis le groupe, puis Envoyer).',
+        timeout: 5000,
+      });
+      if (!res.ok) console.error('[telegram-quiz] ntfy partage WhatsApp : HTTP', res.status);
+      else console.log('[telegram-quiz] notification de partage WhatsApp envoyée ✓');
+    } catch (err) {
+      // Le nom du canal ntfy est secret : on le masque s'il apparaît dans le message d'erreur.
+      const hidden = String(err && err.message).split(topic).join('***').split(encodeURIComponent(topic)).join('***');
+      console.error('[telegram-quiz] notification de partage WhatsApp : ' + hidden);
+    }
+  }
+
   function sendQuiz(chatId, quiz, replyMarkup) {
     const method = quiz.media_type === 'video' ? 'sendVideo' : 'sendPhoto';
     return api(method, {
@@ -212,8 +262,9 @@ module.exports = (pool) => {
     const r = await pool.query(
       `UPDATE telegram_quiz SET status = 'published' WHERE id = $1 AND status = 'draft' RETURNING *`, [id]);
     if (!r.rows.length) return send(chatId, 'Ce quiz n\'est plus en attente.');
+    let sent;
     try {
-      await sendQuiz(CHANNEL, r.rows[0], { inline_keyboard: [[
+      sent = await sendQuiz(CHANNEL, r.rows[0], { inline_keyboard: [[
         { text: '✍️ Écrire ma réponse', url: `https://t.me/${botUsername}?start=q${id}` },
       ]] });
     } catch (err) {
@@ -221,6 +272,7 @@ module.exports = (pool) => {
       logError('publication', err);
       return send(chatId, 'La publication a échoué. Vérifie le canal avant d\'appuyer de nouveau sur Publier.');
     }
+    notifyWhatsappShare(r.rows[0].post_text, sent && sent.message_id).catch(() => {});
     return send(chatId, 'Publié dans le canal ✅');
   }
 
@@ -345,8 +397,9 @@ module.exports = (pool) => {
          VALUES ($1, $2, $3, 'video', $4, 'published') RETURNING id`,
         [item.word, JSON.stringify(item.answers), text, item.video]);
       const id = ins.rows[0].id;
+      let sent;
       try {
-        await api('sendVideo', {
+        sent = await api('sendVideo', {
           chat_id: CHANNEL, video: item.video, caption: text,
           reply_markup: { inline_keyboard: [[
             { text: '✍️ Écrire ma réponse', url: `https://t.me/${botUsername}?start=q${id}` },
@@ -358,6 +411,7 @@ module.exports = (pool) => {
       }
       await pool.query('UPDATE telegram_quiz_queue SET quiz_id = $2 WHERE slot = $1', [item.slot, id]);
       console.log(`[telegram-quiz] « ${item.slot} » publié dans ${CHANNEL} ✓`);
+      await notifyWhatsappShare(text, sent && sent.message_id);
     } catch (err) {
       await pool.query('DELETE FROM telegram_quiz_queue WHERE slot = $1', [item.slot]).catch(() => {});
       throw err;
@@ -396,3 +450,4 @@ module.exports = (pool) => {
 
 module.exports.grade = grade;
 module.exports.parsePublish = parsePublish;
+module.exports.buildShareText = buildShareText;
