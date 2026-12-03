@@ -127,6 +127,7 @@ module.exports = function (pool, opts) {
         )`);
         await pool.query('CREATE INDEX IF NOT EXISTS level_test_leads_email_idx ON level_test_leads (LOWER(email))');
         await pool.query('ALTER TABLE level_test_leads ADD COLUMN IF NOT EXISTS bande TEXT');
+        await pool.query('ALTER TABLE level_test_leads ADD COLUMN IF NOT EXISTS source TEXT');
       })().catch(err => { tablePromise = null; throw err; });
     }
     return tablePromise;
@@ -184,6 +185,7 @@ module.exports = function (pool, opts) {
         return res.status(400).json({ error: 'Résultat invalide.' });
       }
       const bande = BANDES.includes(b.bande) ? b.bande : null;
+      const source = String(b.source || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || null;
 
       await ensureTable();
       const recent = await pool.query(
@@ -192,9 +194,9 @@ module.exports = function (pool, opts) {
 
       const token = crypto.randomBytes(24).toString('hex');
       const ins = await pool.query(
-        `INSERT INTO level_test_leads (prenom, email, niveau, score, consent, unsub_token, bande)
-         VALUES ($1, $2, $3, $4, TRUE, $5, $6) RETURNING id`,
-        [prenom, email, niveau, score, token, bande]);
+        `INSERT INTO level_test_leads (prenom, email, niveau, score, consent, unsub_token, bande, source)
+         VALUES ($1, $2, $3, $4, TRUE, $5, $6, $7) RETURNING id`,
+        [prenom, email, niveau, score, token, bande, source]);
       const id = ins.rows[0].id;
 
       let emailSent = false;
@@ -205,7 +207,7 @@ module.exports = function (pool, opts) {
         if (emailSent) await pool.query('UPDATE level_test_leads SET email_sent = TRUE WHERE id = $1', [id]);
       }
 
-      notifyPhone('Nouveau test de niveau', `${prenom} : ${LEVELS[niveau].nom} (${score}/10)${bande ? ', parcours ' + BANDE_NOM[bande] : ''}`).catch(() => {});
+      notifyPhone('Nouveau test de niveau', `${prenom} : ${LEVELS[niveau].nom} (${score}/10)${bande ? ', parcours ' + BANDE_NOM[bande] : ''}${source ? ', source ' + source : ''}`).catch(() => {});
       res.json({ ok: true, emailSent });
     } catch (err) {
       console.error('[test-niveau]', err.message);
@@ -234,7 +236,7 @@ module.exports = function (pool, opts) {
     try {
       await ensureTable();
       const r = await pool.query(
-        'SELECT id, prenom, email, niveau, score, bande, consent, unsubscribed, email_sent, created_at FROM level_test_leads ORDER BY created_at DESC LIMIT 500');
+        'SELECT id, prenom, email, niveau, score, bande, source, consent, unsubscribed, email_sent, created_at FROM level_test_leads ORDER BY created_at DESC LIMIT 500');
       res.json(r.rows);
     } catch (err) {
       console.error('[test-niveau/leads]', err.message);

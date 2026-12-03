@@ -3,7 +3,6 @@
 <title>Test de niveau d'arabe gratuit — Médin'Immersion</title>
 <meta name="description" content="Teste ton niveau d'arabe en 2 minutes avec 10 questions adaptées à ton niveau. Gratuit, sans inscription. Découvre par quel niveau commencer parmi les 11 niveaux de Médin'Immersion.">
 <link rel="canonical" href="https://medinimmersion.com/test-niveau">
-<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Amiri:wght@400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png">
@@ -232,6 +231,9 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
 
   var $ = function(id){ return document.getElementById(id); };
   var state = { band:'debutant', i:0, answers:[], level:1, score:0, contact:null };
+  // D'où vient la personne ? (lien partagé avec ?s=telegram, ?s=whatsapp, …) : enregistré avec son résultat
+  var SRC = '';
+  try { SRC = (new URLSearchParams(location.search).get('s') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20); } catch (e) {}
 
   function show(id){
     ['s-intro','s-quiz','s-gate','s-result'].forEach(function(s){ $(s).hidden = (s !== id); });
@@ -328,7 +330,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
       sb.onclick = function(){ startBand(sugKey); };
     } else { sug.hidden = true; }
 
-    $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Teste ton niveau d\'arabe en 2 minutes (gratuit) : ' + location.origin + '/test-niveau');
+    $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Teste ton niveau d\'arabe en 2 minutes (gratuit) : ' + location.origin + '/test-niveau?s=ami');
     // Le résultat n'apparaît qu'après la saisie de l'email (sauf si on l'a déjà donné pendant cette visite)
     if (state.contact) showResult(''); else showGate();
   }
@@ -362,7 +364,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     var btn = $('send'); btn.disabled = true; btn.textContent = 'Un instant…';
     fetch('/api/test-niveau', {
       method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ prenom:prenom, email:email, consent:true, niveau:state.level, score:state.score, bande:state.band, website:$('website').value })
+      body: JSON.stringify({ prenom:prenom, email:email, consent:true, niveau:state.level, score:state.score, bande:state.band, source:SRC, website:$('website').value })
     }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, status:r.status, d:d }; }); })
     .then(function(res){
       if (!res.ok){
