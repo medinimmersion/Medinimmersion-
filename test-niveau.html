@@ -108,7 +108,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     <p class="rtext">Entre ton prénom et ton email pour découvrir ton niveau. Nous t'envoyons aussi ton résultat par email.</p>
     <div class="mail first">
       <form id="mailForm" novalidate>
-        <label class="f" for="prenom">Prénom</label>
+        <label class="f" for="prenom">Prénom ou kounia</label>
         <input type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="60" required>
         <label class="f" for="email">Email</label>
         <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required>
@@ -356,7 +356,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     e.preventDefault();
     var err = $('err'); err.textContent = ''; $('skip').hidden = true;
     var prenom = $('prenom').value.trim(), email = $('email').value.trim();
-    if (!prenom){ err.textContent = 'Indique ton prénom.'; $('prenom').focus(); return; }
+    if (!prenom){ err.textContent = 'Indique ton prénom ou ta kounia.'; $('prenom').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = 'Cette adresse email ne semble pas valide.'; $('email').focus(); return; }
     if (!$('consent').checked){ err.textContent = 'Coche la case pour découvrir ton niveau.'; return; }
     var btn = $('send'); btn.disabled = true; btn.textContent = 'Un instant…';

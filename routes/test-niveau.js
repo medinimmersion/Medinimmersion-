@@ -177,7 +177,7 @@ module.exports = function (pool, opts) {
       const email = String(b.email || '').trim().toLowerCase();
       const niveau = Number(b.niveau);
       const score = Number(b.score);
-      if (!prenom) return res.status(400).json({ error: 'Indique ton prénom.' });
+      if (!prenom) return res.status(400).json({ error: 'Indique ton prénom ou ta kounia.' });
       if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ error: 'Cette adresse email ne semble pas valide.' });
       if (b.consent !== true) return res.status(400).json({ error: 'Coche la case pour recevoir ton résultat.' });
       if (!Number.isInteger(niveau) || niveau < 1 || niveau > 10 || !Number.isInteger(score) || score < 0 || score > 10) {
