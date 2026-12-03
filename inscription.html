@@ -227,8 +227,32 @@ footer{background:var(--green-deep);color:var(--white);}
         <div id="offerBanner" style="display:none;background:var(--cream);border:2px solid var(--gold-pale);border-radius:16px;padding:0.9rem 1rem;margin-bottom:1rem;font-size:0.85rem;line-height:1.55;">
           <strong style="color:var(--green);">🎁 Offre : 20 minutes de Coran gratuites</strong><br>Le plus rapide : réservez directement sur WhatsApp, en 30 secondes.<br>
           <a id="offerWA" href="https://wa.me/213659668685" target="_blank" rel="noopener" class="wa-btn" style="margin-top:0.7rem;">Réserver mon essai sur WhatsApp</a>
-          <span style="display:block;margin-top:0.7rem;color:var(--text-muted);">Vous préférez le formulaire ? Remplissez vos informations ci-dessous, puis choisissez à l'étape suivante : <strong>essai gratuit</strong> ou <strong>inscription à un cours</strong>.</span>
         </div>
+        <!-- Mini-formulaire « essai gratuit » : visible seulement avec le lien de l'offre -->
+        <div id="miniForm" style="display:none;">
+          <div class="step-title">Ou réservez ici</div>
+          <div class="step-sub">Rien à payer. Quatre champs, une minute.</div>
+          <div class="form-error" id="miniErr"></div>
+          <div class="fg"><label>Prénom <span class="req">*</span></label><input type="text" id="mPrenom" placeholder="Mohammed" autocomplete="given-name"></div>
+          <div class="fg"><label>WhatsApp <span class="req">*</span></label><input type="tel" id="mWA" placeholder="+221 77 000 00 00" autocomplete="tel"><div class="hint">Avec l'indicatif du pays. C'est là que nous vous confirmons l'horaire.</div></div>
+          <div class="fg">
+            <label>Vous êtes <span class="req">*</span></label>
+            <div class="gender-row">
+              <div class="gender-opt"><input type="radio" name="mg" id="mgH" value="homme"><label for="mgH">Frère</label></div>
+              <div class="gender-opt"><input type="radio" name="mg" id="mgF" value="femme"><label for="mgF">Sœur</label></div>
+            </div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label>Jour <span class="req">*</span></label><select id="mDay"></select></div>
+            <div class="fg"><label>Heure <span class="req">*</span></label><select id="mHour"></select></div>
+          </div>
+          <div id="mTz" style="margin:-0.5rem 0 1rem;font-size:0.75rem;color:var(--text-muted);"></div>
+          <div class="fg"><label>Email <span style="font-weight:400;color:var(--text-muted);">(facultatif)</span></label><input type="email" id="mEmail" placeholder="vous@email.com" autocomplete="email"><div class="hint">Pour recevoir nos actualités et nos offres. Vous pouvez laisser vide.</div></div>
+          <button class="btn-next" id="miniBtn" onclick="miniSubmit()">🎁 Réserver mon essai gratuit</button>
+          <p style="text-align:center;margin-top:1rem;font-size:0.85rem;"><a href="#" onclick="openFullForm();return false;" style="color:var(--green);font-weight:600;">Je préfère m'inscrire à un cours →</a></p>
+        </div>
+        <div id="stdForm">
+        <p id="backToMini" style="display:none;margin-bottom:0.8rem;font-size:0.85rem;"><a href="#" onclick="backToMini();return false;" style="color:var(--green);font-weight:600;">← Revenir à l'essai gratuit</a></p>
         <!-- Dots -->
         <div class="step-dots">
           <div class="sdot active" id="dot1">1</div>
@@ -267,13 +291,6 @@ footer{background:var(--green-deep);color:var(--white);}
           <div class="step-title">Votre cours</div>
           <div class="step-sub">Sélectionnez le cours, le format et les heures.</div>
 
-          <div id="choiceBox" style="display:none;margin-bottom:1.2rem;">
-            <div class="course-opts">
-              <div class="course-opt" onclick="pickMode('essai')"><div class="co-left"><input type="radio" name="fmode" value="essai"><span class="co-label">🎁 Essai gratuit — 20 minutes de Coran</span></div><span class="co-price">gratuit</span></div>
-              <div class="course-opt" onclick="pickMode('cours')"><div class="co-left"><input type="radio" name="fmode" value="cours"><span class="co-label">📘 Je m'inscris à un cours</span></div></div>
-            </div>
-          </div>
-
           <div id="courseBlocks">
           <div class="fg">
             <label>Cours <span class="req">*</span></label>
@@ -302,19 +319,6 @@ footer{background:var(--green-deep);color:var(--white);}
 
           </div>
 
-          <!-- Essai gratuit : jour et heure souhaités -->
-          <div class="fg" id="trialBlock" style="display:none;background:var(--cream);border:2px solid var(--gold-pale);border-radius:16px;padding:1rem;">
-            <div style="font-weight:700;color:var(--green);">🎁 Votre essai gratuit de 20 minutes de Coran</div>
-            <div class="hint">Rien à payer. Choisissez le jour et l'heure qui vous conviennent : nous vérifions qu'un professeur est disponible, puis nous vous confirmons par WhatsApp.</div>
-            <div style="margin-top:0.8rem;">
-              <div class="frow">
-                <div class="fg"><label>Jour souhaité <span class="req">*</span></label><input type="date" id="fTrialDate"></div>
-                <div class="fg"><label>Heure souhaitée <span class="req">*</span></label><input type="time" id="fTrialTime" step="900"></div>
-              </div>
-              <div class="hint" id="trialTz"></div>
-            </div>
-          </div>
-
           <button class="btn-back" onclick="goStep(1)">← Retour</button>
           <button class="btn-next" onclick="goStep(3)">Confirmer →</button>
         </div>
@@ -328,20 +332,20 @@ footer{background:var(--green-deep);color:var(--white);}
             <div class="sum-row"><span class="sl">Nom</span><span class="sv" id="sumNom">–</span></div>
             <div class="sum-row"><span class="sl">WhatsApp</span><span class="sv" id="sumWA">–</span></div>
             <div class="sum-row"><span class="sl">Email</span><span class="sv" id="sumEmail">–</span></div>
-            <div class="sum-row sum-cours"><span class="sl">Cours</span><span class="sv" id="sumCourse">–</span></div>
-            <div class="sum-row sum-cours"><span class="sl">Format</span><span class="sv" id="sumFormat">–</span></div>
-            <div class="sum-row sum-cours"><span class="sl">Heures</span><span class="sv" id="sumHeures">–</span></div>
-            <div class="sum-row" id="sumTrialRow" style="display:none;"><span class="sl">🎁 Cours gratuit (20 min)</span><span class="sv" id="sumTrial">–</span></div>
-            <div class="sum-row sum-cours"><span class="sl">Cours</span><span class="sv" id="sumPrixCours">–</span></div>
-            <div class="sum-row sum-cours"><span class="sl">PDF du niveau</span><span class="sv">Prix communiqué par l'école</span></div>
-            <div class="sum-row sum-cours"><span class="sl">Frais inscription</span><span class="sv">5€ <em style="font-size:0.75em;color:var(--text-muted);">*1ère fois uniquement</em></span></div>
-            <div class="sum-row total sum-cours"><span class="sl">Total (hors PDF)</span><span class="sv" id="sumTotal">–</span></div>
+            <div class="sum-row"><span class="sl">Cours</span><span class="sv" id="sumCourse">–</span></div>
+            <div class="sum-row"><span class="sl">Format</span><span class="sv" id="sumFormat">–</span></div>
+            <div class="sum-row"><span class="sl">Heures</span><span class="sv" id="sumHeures">–</span></div>
+            <div class="sum-row"><span class="sl">Cours</span><span class="sv" id="sumPrixCours">–</span></div>
+            <div class="sum-row"><span class="sl">PDF du niveau</span><span class="sv">Prix communiqué par l'école</span></div>
+            <div class="sum-row"><span class="sl">Frais inscription</span><span class="sv">5€ <em style="font-size:0.75em;color:var(--text-muted);">*1ère fois uniquement</em></span></div>
+            <div class="sum-row total"><span class="sl">Total (hors PDF)</span><span class="sv" id="sumTotal">–</span></div>
           </div>
           <p id="payNote" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:1rem;">Après validation, vous recevrez un email avec le lien de paiement PayPal.</p>
-          <p id="essaiNote" style="display:none;font-size:0.78rem;color:var(--text-muted);margin-bottom:1rem;">Aucun paiement n'est nécessaire pour l'essai gratuit. Vous recevrez un email de confirmation, puis nous vous confirmons l'horaire par WhatsApp.</p>
           <button class="btn-back" onclick="goStep(2)">← Modifier</button>
           <button class="btn-next" id="submitBtn" onclick="doSubmit()">✓ Valider mon inscription</button>
         </div>
+
+        </div><!-- /stdForm -->
 
         <!-- SUCCESS -->
         <div class="form-success" id="formSuccess">
@@ -385,7 +389,6 @@ const PRICING={coran:{individual:{4:27,8:52,16:100,20:120,40:220},binome:{4:24,8
 const CNAMES={coran:'📘 Coran Immersion',arabe:'📗 Arabe Immersion',double_immersion:'⭐ Double Immersion'};
 const FNAMES={individual:'Individuel',binome:'Binôme',groupe:'Groupe'};
 let sCourse='',sFormat='',sHours=0,currentStep=1;
-let sMode='cours'; // 'cours' (inscription normale) ou 'essai' ; vide tant que le visiteur du lien n'a pas choisi
 let offerOn=false;
 
 window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',scrollY>20));
@@ -398,7 +401,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   initOffer();
   if(c){
     const el=document.querySelector(`.course-opt input[value="${c}"]`);
-    if(el){el.checked=true;pickCourse(c,el.closest('.course-opt'));if(offerOn)pickMode('cours');}
+    if(el){el.checked=true;pickCourse(c,el.closest('.course-opt'));if(offerOn)openFullForm();}
   }
   if(f){
     const el=document.querySelector(`.fchip:nth-child(${f==='individual'?1:f==='binome'?2:3})`);
@@ -435,37 +438,97 @@ function readOffer(){
   return {on:false,src:src};
 }
 let offerSrc='';
+const DIAL={'Africa/Dakar':'+221','Europe/Paris':'+33','Africa/Algiers':'+213','Africa/Abidjan':'+225','Africa/Casablanca':'+212','Africa/Tunis':'+216','Europe/Brussels':'+32','Europe/Zurich':'+41','Europe/London':'+44','America/Montreal':'+1','America/Toronto':'+1','America/New_York':'+1','Africa/Bamako':'+223','Africa/Conakry':'+224','Africa/Nouakchott':'+222','Africa/Douala':'+237','Africa/Libreville':'+241','Africa/Lome':'+228','Africa/Porto-Novo':'+229','Africa/Ouagadougou':'+226','Africa/Niamey':'+227','Africa/Kinshasa':'+243','Indian/Reunion':'+262','Indian/Mayotte':'+262'};
 function initOffer(){
   const o=readOffer();offerOn=o.on;offerSrc=o.src;
   if(!offerOn)return; // visiteur direct : formulaire normal, rien de l'offre
-  sMode='';
   document.getElementById('offerBanner').style.display='block';
   {
     const txt='Salam aleykoum, je voudrais mon essai gratuit de 20 minutes de Coran.\nPrénom : \nFrère / Sœur : \nJour et heure souhaités (heure de mon pays) : \nEmail (facultatif, pour recevoir vos actualités) : '+(offerSrc?'\n(Source : '+offerSrc+')':'');
     document.getElementById('offerWA').href='https://wa.me/213659668685?text='+encodeURIComponent(txt);
   }
-  document.getElementById('choiceBox').style.display='block';
-  document.getElementById('courseBlocks').style.display='none';
-}
-function pickMode(m){
-  sMode=m;
-  document.querySelectorAll('input[name="fmode"]').forEach(r=>{r.checked=r.value===m;});
-  document.getElementById('courseBlocks').style.display=m==='cours'?'block':'none';
-  document.getElementById('trialBlock').style.display=m==='essai'?'block':'none';
-  if(m!=='essai')return;
-  const pad=n=>String(n).padStart(2,'0');
-  const fmt=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
-  const a=new Date();a.setDate(a.getDate()+1);
-  const b=new Date();b.setDate(b.getDate()+30);
-  const d=document.getElementById('fTrialDate');
-  d.min=fmt(a);d.max=fmt(b);
+  // mini-formulaire à la place du formulaire complet
+  document.getElementById('miniForm').style.display='block';
+  document.getElementById('stdForm').style.display='none';
   let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
-  document.getElementById('trialTz').textContent='Indiquez l\'heure de votre pays'+(tz?' (fuseau détecté : '+tz+')':'')+'. Du lendemain à dans 30 jours.';
+  document.getElementById('mWA').value=((offerSrc==='senegal'?'+221':DIAL[tz])||'+')+' ';
+  document.getElementById('mTz').textContent='Indiquez le jour et l\'heure de votre pays'+(tz?' (fuseau détecté : '+tz+')':'')+'.';
+  const pad=n=>String(n).padStart(2,'0');
+  const dsel=document.getElementById('mDay');
+  dsel.innerHTML='<option value="">— Choisir —</option>';
+  for(let i=1;i<=14;i++){
+    const d=new Date();d.setDate(d.getDate()+i);
+    const v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    let lbl=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+    if(i===1)lbl='Demain · '+lbl;else if(i===2)lbl='Après-demain · '+lbl;
+    const op=document.createElement('option');op.value=v;op.textContent=lbl;dsel.appendChild(op);
+  }
+  const hsel=document.getElementById('mHour');
+  hsel.innerHTML='<option value="">— Choisir —</option>';
+  for(let h=8;h<=22;h++)for(const m of [0,30]){
+    if(h===22&&m===30)continue;
+    const op=document.createElement('option');op.value=pad(h)+':'+pad(m);op.textContent=pad(h)+'h'+pad(m);hsel.appendChild(op);
+  }
 }
-function trialData(){
-  if(sMode!=='essai')return null;
-  return {date:document.getElementById('fTrialDate').value,time:document.getElementById('fTrialTime').value};
+function openFullForm(){
+  document.getElementById('miniForm').style.display='none';
+  document.getElementById('offerBanner').style.display='none';
+  document.getElementById('stdForm').style.display='block';
+  document.getElementById('backToMini').style.display='block';
+  document.getElementById('stdForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
+function backToMini(){
+  document.getElementById('stdForm').style.display='none';
+  document.getElementById('miniForm').style.display='block';
+  document.getElementById('offerBanner').style.display='block';
+}
+function showTrialSuccess(data,prenom){
+  document.getElementById('miniForm').style.display='none';
+  document.getElementById('offerBanner').style.display='none';
+  document.getElementById('stdForm').style.display='none';
+  document.getElementById('formSuccess').style.display='block';
+  document.getElementById('successTitle').textContent='Demande enregistrée !';
+  const t=document.getElementById('successText');
+  t.textContent='';
+  t.append('Merci ');
+  const st=document.createElement('strong');st.textContent=prenom;t.append(st);
+  t.append(' ! Votre demande d\'essai gratuit est bien enregistrée. Aucun paiement n\'est demandé. Nous vérifions qu\'un professeur est disponible, puis nous vous confirmons l\'horaire par WhatsApp (ou nous vous proposons un autre horaire).');
+  document.getElementById('payBox').style.display='none';
+  document.getElementById('spaceLink').style.display='none';
+  if(data.free_trial&&data.free_trial.label){
+    document.getElementById('trialDoneLabel').textContent=data.free_trial.label;
+    document.getElementById('trialDone').style.display='block';
+  }
+  document.getElementById('formSuccess').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function miniSubmit(){
+  const err=document.getElementById('miniErr'),btn=document.getElementById('miniBtn');
+  err.style.display='none';
+  const bad=m=>{err.textContent=m;err.style.display='block';};
+  const prenom=document.getElementById('mPrenom').value.trim();
+  const wa=document.getElementById('mWA').value.trim();
+  const g=document.querySelector('input[name="mg"]:checked');
+  const day=document.getElementById('mDay').value,hour=document.getElementById('mHour').value;
+  const email=document.getElementById('mEmail').value.trim();
+  if(!prenom)return bad('Veuillez indiquer votre prénom.');
+  if(!/^(\+|00)/.test(wa)||wa.replace(/\D/g,'').length<8)return bad('Indiquez votre numéro WhatsApp avec l\'indicatif du pays (ex. +221 77 000 00 00).');
+  if(!g)return bad('Veuillez choisir : frère ou sœur.');
+  if(!day||!hour)return bad('Veuillez choisir le jour et l\'heure de votre essai gratuit.');
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return bad('Cette adresse email ne semble pas valide (vous pouvez aussi la laisser vide).');
+  const body={prenom:prenom,whatsapp:wa,gender:g.value,trial_only:true,trial_requested:true,trial_date:day,trial_time:hour,trial_source:offerSrc||''};
+  if(email)body.email=email;
+  try{body.trial_tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  btn.disabled=true;btn.textContent='Envoi…';
+  try{
+    const res=await fetch('/api/students',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Erreur lors de l\'envoi.');
+    showTrialSuccess(data,prenom);
+  }catch(e){
+    bad(e.message);btn.disabled=false;btn.textContent='🎁 Réserver mon essai gratuit';
+  }
+}
+
 function pickFormat(val,el){
   sFormat=val;sHours=0;
   document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('selected'));
@@ -494,17 +557,9 @@ function goStep(n){
       }
     }
     if(currentStep===2){
-      if(!sMode){err.textContent='Veuillez choisir : essai gratuit ou inscription à un cours.';err.style.display='block';return;}
-      if(sMode==='essai'){
-        const tr=trialData();
-        const dEl=document.getElementById('fTrialDate');
-        if(!tr.date||!tr.time){err.textContent='Veuillez choisir le jour et l\'heure de votre essai gratuit.';err.style.display='block';return;}
-        if(tr.date<dEl.min||tr.date>dEl.max){err.textContent='Le jour de l\'essai doit être entre demain et dans 30 jours.';err.style.display='block';return;}
-      }else{
-        if(!sCourse){err.textContent='Veuillez choisir un cours.';err.style.display='block';return;}
-        if(!sFormat){err.textContent='Veuillez choisir un format.';err.style.display='block';return;}
-        if(!sHours){err.textContent='Veuillez choisir un nombre d\'heures.';err.style.display='block';return;}
-      }
+      if(!sCourse){err.textContent='Veuillez choisir un cours.';err.style.display='block';return;}
+      if(!sFormat){err.textContent='Veuillez choisir un format.';err.style.display='block';return;}
+      if(!sHours){err.textContent='Veuillez choisir un nombre d\'heures.';err.style.display='block';return;}
       fillSummary();
     }
   }
@@ -530,18 +585,8 @@ function fillSummary(){
   document.getElementById('sumCourse').textContent=CNAMES[sCourse]||sCourse;
   document.getElementById('sumFormat').textContent=FNAMES[sFormat]||sFormat;
   document.getElementById('sumHeures').textContent=sHours+'h';
-  const tr=trialData();
-  const essai=sMode==='essai';
-  document.querySelectorAll('.sum-cours').forEach(r=>{r.style.display=essai?'none':'';});
-  document.getElementById('sumTrialRow').style.display=tr?'flex':'none';
-  if(tr)document.getElementById('sumTrial').textContent=tr.date.split('-').reverse().join('/')+' à '+tr.time;
-  document.getElementById('payNote').style.display=essai?'none':'block';
-  document.getElementById('essaiNote').style.display=essai?'block':'none';
-  document.getElementById('submitBtn').textContent=essai?'✓ Demander mon essai gratuit':'✓ Valider mon inscription';
-  if(!essai){
-    document.getElementById('sumPrixCours').textContent=price+'€';
-    document.getElementById('sumTotal').textContent=(price+5)+'€';
-  }
+  document.getElementById('sumPrixCours').textContent=price+'€';
+  document.getElementById('sumTotal').textContent=(price+5)+'€';
 }
 
 async function doSubmit(){
@@ -557,18 +602,11 @@ async function doSubmit(){
     whatsapp:document.getElementById('fWA').value.trim(),
     email:document.getElementById('fEmail').value.trim(),
     password:document.getElementById('fPwd').value.trim(),
-    gender:gender?.value||''
+    gender:gender?.value||'',
+    course_type:sCourse,
+    format:sFormat,
+    hours:sHours
   };
-  const tr=trialData();
-  if(tr){
-    // essai gratuit seul : pas de cours choisi maintenant (il le choisira dans son espace)
-    body.trial_only=true;
-    body.trial_requested=true;body.trial_date=tr.date;body.trial_time=tr.time;
-    try{body.trial_tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
-    body.trial_source=offerSrc||'';
-  }else{
-    body.course_type=sCourse;body.format=sFormat;body.hours=sHours;
-  }
   try{
     const res=await fetch('/api/students',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json();
@@ -576,13 +614,6 @@ async function doSubmit(){
     document.getElementById('sp3').classList.remove('active');
     document.getElementById('formSuccess').style.display='block';
     document.getElementById('successPrenom').textContent=body.prenom;
-    if(data.trial_only){
-      document.getElementById('successTitle').textContent='Demande enregistrée !';
-      document.getElementById('successText').innerHTML='Merci <strong></strong> ! Votre demande d\'essai gratuit est bien enregistrée. Aucun paiement n\'est demandé. Vous allez recevoir un email, puis nous vous confirmons l\'horaire par WhatsApp. Une fois l\'essai confirmé, vous pourrez vous connecter à votre espace élève (avec l\'email et le mot de passe choisis) pour choisir votre cours.';
-      document.querySelector('#successText strong').textContent=body.prenom;
-      document.getElementById('payBox').style.display='none';
-      document.getElementById('spaceLink').style.display='none';
-    }
     if(data.free_trial&&data.free_trial.label){
       document.getElementById('trialDoneLabel').textContent=data.free_trial.label;
       document.getElementById('trialDone').style.display='block';
