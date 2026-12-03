@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="fr"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Test de niveau d'arabe gratuit — Médin'Immersion</title>
-<meta name="description" content="Teste ton niveau d'arabe en 2 minutes avec 10 questions. Gratuit, sans inscription. Découvre par quel niveau commencer parmi les 11 niveaux de Médin'Immersion.">
+<meta name="description" content="Teste ton niveau d'arabe en 2 minutes avec 10 questions adaptées à ton niveau. Gratuit, sans inscription. Découvre par quel niveau commencer parmi les 11 niveaux de Médin'Immersion.">
 <link rel="canonical" href="https://medinimmersion.com/test-niveau">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Amiri:wght@400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png">
 <style>
 :root{--green:#1B5E3A;--green-deep:#0F3D26;--gold:#B8953A;--gold-light:#D4A843;--cream:#FDFAF3;--beige:#EDE4C8;--text:#1A1A1A;--text-muted:#5A5247;--white:#FFFFFF;--danger:#A33A2B;}
@@ -18,13 +18,19 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .brand img{height:48px;}
 .brand small{display:block;margin-top:.35rem;font-size:.78rem;color:var(--gold);font-weight:600;letter-spacing:.04em;}
 [hidden]{display:none !important;}
-.ar{font-family:'Amiri',serif;direction:rtl;}
+/* Écriture arabe : police nette et droite (Noto Naskh Arabic = celle d'Android), jamais de gras/italique fabriqué */
+.ar{font-family:'Noto Naskh Arabic','Amiri',serif;direction:rtl;font-style:normal;font-synthesis:none;}
 h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-weight:700;color:var(--green-deep);text-align:center;margin-bottom:.75rem;}
 .salam{font-family:'Amiri',serif;font-size:1.5rem;color:var(--gold);text-align:center;direction:rtl;margin-bottom:.5rem;}
 .lead{color:var(--text-muted);font-size:.98rem;line-height:1.7;text-align:center;margin-bottom:1.25rem;}
 .pills{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.25rem;}
 .pill{background:var(--cream);border:1px solid var(--beige);color:var(--green-deep);font-size:.82rem;font-weight:600;padding:.4rem .8rem;border-radius:50px;}
-.tip{background:var(--cream);border-radius:14px;padding:.9rem 1rem;color:var(--text-muted);font-size:.88rem;line-height:1.6;margin-bottom:1.5rem;}
+.pick{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--green-deep);text-align:center;margin:0 0 .8rem;}
+.band{display:block;width:100%;text-align:left;background:var(--white);border:1.5px solid var(--beige);border-radius:16px;padding:.95rem 1.1rem;margin-bottom:.65rem;cursor:pointer;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;min-height:64px;}
+.band b{display:block;font-size:1.05rem;color:var(--green-deep);font-weight:700;}
+.band span{display:block;font-size:.86rem;color:var(--text-muted);margin-top:.2rem;line-height:1.45;}
+.band:active{background:var(--cream);border-color:var(--green);}
+.tip{background:var(--cream);border-radius:14px;padding:.9rem 1rem;color:var(--text-muted);font-size:.88rem;line-height:1.6;margin:.4rem 0 .2rem;}
 .btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--green-deep);padding:1rem 1.5rem;border-radius:50px;font:700 1rem 'DM Sans',sans-serif;text-decoration:none;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(184,149,58,.3);min-height:52px;}
 .btn:disabled{opacity:.6;cursor:default;}
 .btn-ghost{background:transparent;color:var(--green);border:1.5px solid var(--beige);box-shadow:none;font-weight:600;font-size:.92rem;margin-top:.7rem;}
@@ -32,13 +38,15 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
 .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:8px;transition:width .3s;}
 .count{font-size:.8rem;color:var(--text-muted);font-weight:600;margin-bottom:1.1rem;}
 .q{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;color:var(--green-deep);line-height:1.3;margin-bottom:1rem;}
-.big{background:var(--cream);border:1px solid var(--beige);border-radius:16px;padding:1rem;text-align:center;font-family:'Amiri',serif;direction:rtl;font-size:3.2rem;line-height:1.6;color:var(--green-deep);margin-bottom:1rem;}
+.big{background:var(--cream);border:1px solid var(--beige);border-radius:16px;padding:.8rem 1rem;text-align:center;font-family:'Noto Naskh Arabic','Amiri',serif;font-weight:600;font-style:normal;font-synthesis:none;direction:rtl;font-size:3.2rem;line-height:1.9;color:var(--green-deep);margin-bottom:1rem;}
 .big.mid{font-size:2.3rem;}
+.big.sm{font-size:1.85rem;}
 .opts{display:flex;flex-direction:column;gap:.6rem;}
 .opt{display:block;width:100%;text-align:left;background:var(--white);border:1.5px solid var(--beige);border-radius:14px;padding:.95rem 1rem;font:500 1rem 'DM Sans',sans-serif;color:var(--text);cursor:pointer;min-height:54px;-webkit-tap-highlight-color:transparent;}
-.opt.ar-opt{font-family:'Amiri',serif;font-size:1.7rem;direction:rtl;text-align:right;line-height:1.5;padding:.55rem 1rem;}
+.opt.ar-opt{font-family:'Noto Naskh Arabic','Amiri',serif;font-weight:600;font-style:normal;font-synthesis:none;font-size:1.6rem;direction:rtl;text-align:right;line-height:1.9;padding:.3rem 1rem;}
 .opt:active{background:var(--cream);}
 .opt.sel{border-color:var(--green);background:rgba(27,94,58,.08);font-weight:700;}
+.opt.ar-opt.sel{font-weight:600;}
 .opt.idk{border-style:dashed;color:var(--text-muted);font-size:.92rem;min-height:48px;}
 .opts.locked .opt{pointer-events:none;}
 .badge{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--green),#2A7A50);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:0 8px 32px rgba(27,94,58,.35);}
@@ -46,8 +54,10 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
 .badge span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:.15rem;}
 .score{text-align:center;color:var(--text-muted);font-size:.88rem;margin-bottom:1rem;}
 .rtitle{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--green-deep);text-align:center;line-height:1.25;margin-bottom:.6rem;}
-.rtext{color:var(--text-muted);font-size:.95rem;line-height:1.7;text-align:center;margin-bottom:.6rem;}
-.note{font-size:.8rem;color:var(--text-muted);text-align:center;margin-bottom:1.25rem;font-style:italic;}
+.rtext{color:var(--text-muted);font-size:.95rem;line-height:1.7;text-align:center;margin-bottom:.8rem;}
+.note{background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:.7rem .9rem;font-size:.85rem;color:var(--text-muted);text-align:center;margin-bottom:1.1rem;line-height:1.5;}
+.sug{margin:0 0 1.1rem;}
+.sug p{font-size:.88rem;color:var(--text-muted);text-align:center;line-height:1.55;margin-bottom:.1rem;}
 .mail{background:var(--cream);border:1px solid var(--beige);border-radius:18px;padding:1.1rem 1rem;margin-top:1.5rem;}
 .mail h2{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--green-deep);margin-bottom:.35rem;}
 .mail p.sub{font-size:.85rem;color:var(--text-muted);line-height:1.55;margin-bottom:.9rem;}
@@ -67,14 +77,17 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
 <main class="card" id="app">
   <div class="brand"><img src="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png" alt="Médin'Immersion"><small>L'apprentissage en action</small></div>
 
-  <!-- Accueil -->
+  <!-- Accueil : choix du niveau -->
   <section id="s-intro">
     <div class="salam" lang="ar">السَّلَامُ عَلَيْكُمْ</div>
     <h1>Test de niveau d'arabe</h1>
-    <p class="lead">Découvre en 2 minutes par quel niveau commencer parmi les 11 niveaux de Médin'Immersion.</p>
+    <p class="lead">Réponds à 10 questions adaptées à ton niveau pour savoir par quel niveau commencer parmi les 11 niveaux de Médin'Immersion.</p>
     <div class="pills"><span class="pill">10 questions</span><span class="pill">2 minutes</span><span class="pill">Gratuit</span></div>
+    <h2 class="pick">Quel est ton niveau actuel ?</h2>
+    <button class="band" type="button" data-band="debutant"><b>Débutant</b><span>Je ne lis pas encore l'arabe, ou avec beaucoup de difficulté.</span></button>
+    <button class="band" type="button" data-band="intermediaire"><b>Intermédiaire</b><span>Je lis l'arabe et je connais déjà des mots et des phrases simples.</span></button>
+    <button class="band" type="button" data-band="avance"><b>Avancé</b><span>Je comprends des textes et je connais des règles de grammaire.</span></button>
     <p class="tip">Tu ne sais pas ? Choisis « Je ne sais pas » plutôt que de deviner : ton résultat sera plus juste.</p>
-    <button class="btn" id="start" type="button">Commencer le test</button>
   </section>
 
   <!-- Questions -->
@@ -92,7 +105,8 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     <h1 class="rtitle" id="rTitle" style="font-size:1.6rem"></h1>
     <p class="score" id="rScore"></p>
     <p class="rtext" id="rText"></p>
-    <p class="note">Résultat indicatif : ton niveau exact se précise au fil des cours.</p>
+    <div class="sug" id="sug" hidden><p id="sugText"></p><button class="btn btn-ghost" id="sugBtn" type="button"></button></div>
+    <p class="note">Ce résultat est une première estimation : ton niveau sera confirmé avec un professeur.</p>
     <a class="btn" id="cta" href="/inscription">Commencer mes cours</a>
     <a class="btn btn-ghost" href="/nos-cours">Voir les cours</a>
 
@@ -123,37 +137,93 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
 (function(){
   'use strict';
 
-  // ── Questions : 3 de lecture, 3 de vocabulaire de base, 2 de grammaire, 2 plus avancées ──
-  // opts : le texte ; c = index de la bonne réponse ; ar = les choix sont en arabe
-  var QUESTIONS = [
-    { tier:'A', q:'Comment s\'appelle cette lettre ?', big:'ش', opts:['Sîn','Chîn','Nûn','Tâ'], c:1 },
-    { tier:'A', q:'Comment se lit cette syllabe ?', big:'بُ', opts:['bi','ba','bou','bâ'], c:2 },
-    { tier:'A', q:'Quel mot contient un son long « â » ?', opts:['دَرْسٌ','كِتَابٌ','مُدَرِّسٌ','قَلَمٌ'], ar:true, c:1 },
-    { tier:'B', q:'Que signifie ce mot ?', big:'أَخٌ', mid:true, opts:['Un père','Un frère','Un oncle','Un ami'], c:1 },
-    { tier:'B', q:'Que signifie ce mot ?', big:'ثَلَاثَةٌ', mid:true, opts:['Deux','Trois','Cinq','Sept'], c:1 },
-    { tier:'B', q:'Que signifie ce mot ?', big:'أَزْرَقُ', mid:true, opts:['Rouge','Bleu','Vert','Blanc'], c:1 },
-    { tier:'C', q:'Comment dit-on « Ceci est un livre » ?', opts:['هَذَا كِتَابٌ','هَذِهِ كِتَابٌ','هِيَ كِتَابٌ','هُمْ كِتَابٌ'], ar:true, c:0 },
-    { tier:'C', q:'Que signifie ce verbe ?', big:'كَتَبَ', mid:true, opts:['Il écrit','Il a écrit','Écris !','Une écriture'], c:1 },
-    { tier:'D', q:'Que signifie ce mot ?', big:'طَبِيبٌ', mid:true, opts:['Un médecin','Un professeur','Un cuisinier','Un chauffeur'], c:0 },
-    { tier:'D', q:'Quel est le pluriel de « كِتَابٌ » (livre) ?', opts:['كِتَابُونَ','كُتُبٌ','كِتَابَانِ','كَاتِبُونَ'], ar:true, c:1 }
-  ];
+  // ── 3 parcours de 10 questions, du plus simple au plus difficile ──
+  // t = palier (0 à 3) ; opts = les choix ; c = index de la bonne réponse
+  // ar = choix en arabe ; big = mot/phrase arabe affiché en grand (mid = moyen, sm = petit pour une phrase)
+  var BANK = {
+    debutant: [
+      // Palier 1 — niveau 1 : lecture
+      { t:0, q:'Comment s\'appelle cette lettre ?', big:'ش', opts:['Sîn','Chîn','Nûn','Tâ'], c:1 },
+      { t:0, q:'Comment se lit cette syllabe ?', big:'بُ', opts:['bi','ba','bou','bâ'], c:2 },
+      { t:0, q:'Comment se lit ce mot ?', big:'مُدَرِّسٌ', mid:true, opts:['moudarisoun','moudarrisoun','moudârisoun','madrasatoun'], c:1 },
+      // Palier 2 — niveau 2 : vocabulaire de base
+      { t:1, q:'Que signifie ce mot ?', big:'ثَلَاثَةٌ', mid:true, opts:['Deux','Trois','Cinq','Sept'], c:1 },
+      { t:1, q:'Que signifie ce mot ?', big:'أَزْرَقُ', mid:true, opts:['Rouge','Bleu','Vert','Blanc'], c:1 },
+      { t:1, q:'Que signifie ce mot ?', big:'الشِّتَاءُ', mid:true, opts:['L\'été','L\'hiver','Le printemps','L\'automne'], c:1 },
+      // Palier 3 — niveau 3 : bases de la phrase
+      { t:2, q:'Comment dit-on « Ceci est un livre » ?', opts:['هَذَا كِتَابٌ','هَذِهِ كِتَابٌ','هِيَ كِتَابٌ','هُمْ كِتَابٌ'], ar:true, c:0 },
+      { t:2, q:'Que signifie ce verbe ?', big:'كَتَبَ', mid:true, opts:['Il écrit','Il a écrit','Écris !','Une écriture'], c:1 },
+      // Palier 4 — niveau 4 : vocabulaire en contexte
+      { t:3, q:'Que signifie ce mot ?', big:'طَبِيبٌ', mid:true, opts:['Un médecin','Un professeur','Un cuisinier','Un chauffeur'], c:0 },
+      { t:3, q:'Que signifie ce mot ?', big:'مِلْعَقَةٌ', mid:true, opts:['Une cuillère','Une fourchette','Un couteau','Une assiette'], c:0 }
+    ],
+    intermediaire: [
+      // Palier 1 — niveau 3 : construire une phrase
+      { t:0, q:'Comment dit-on « Ceci est une grande voiture » ?', opts:['هَذِهِ سَيَّارَةٌ كَبِيرَةٌ','هَذَا سَيَّارَةٌ كَبِيرَةٌ','هَذِهِ سَيَّارَةٌ كَبِيرٌ','هَذَا سَيَّارَةٌ كَبِيرٌ'], ar:true, c:0 },
+      { t:0, q:'Comment dit-on « Elle a mangé » ?', opts:['أَكَلَتْ','أَكَلَ','تَأْكُلُ','كُلِي'], ar:true, c:0 },
+      { t:0, q:'Que signifie ce pronom ?', big:'أَنْتِ', opts:['Toi (masculin)','Toi (féminin)','Elle','Moi'], c:1 },
+      // Palier 2 — niveau 4 : vocabulaire (restaurant, transports) et textes sur le Coran
+      { t:1, q:'Que signifie ce mot ?', big:'مَطَارٌ', mid:true, opts:['Un aéroport','Une gare','Un port','Un hôtel'], c:0 },
+      { t:1, q:'Que signifie cette expression ?', big:'قَائِمَةُ الطَّعَامِ', mid:true, opts:['Le menu','La cuisine','L\'addition','Le serveur'], c:0 },
+      { t:1, q:'Comment dit-on « le noble Coran » ?', opts:['الْقُرْآنُ الْكَرِيمُ','الْقُرْآنُ الْكَرِيمَةُ','قُرْآنٌ الْكَرِيمُ','الْكَرِيمُ الْقُرْآنُ'], ar:true, c:0 },
+      // Palier 3 — niveau 5 : hôpital, pharmacie, rhétorique
+      { t:2, q:'Que signifie ce mot ?', big:'صَيْدَلِيَّةٌ', mid:true, opts:['Une pharmacie','Une bibliothèque','Une boulangerie','Un hôpital'], c:0 },
+      { t:2, q:'Dans la phrase « Il est comme le lion en courage », quelle figure de style est utilisée ?', big:'هُوَ كَالْأَسَدِ فِي الشَّجَاعَةِ', sm:true, opts:['Une comparaison','Une métaphore','Une antithèse','Une répétition'], c:0 },
+      // Palier 4 — niveau 6 : grammaire et morphologie
+      { t:3, q:'Comment dit-on « Les professeurs sont arrivés » ?', opts:['وَصَلَ الْمُعَلِّمُونَ','وَصَلُوا الْمُعَلِّمُونَ','وَصَلَتِ الْمُعَلِّمُونَ','وَصَلْنَ الْمُعَلِّمُونَ'], ar:true, c:0 },
+      { t:3, q:'Quel mot est le participe actif (« celui qui écrit ») du verbe كَتَبَ ?', opts:['كَاتِبٌ','مَكْتُوبٌ','مَكْتَبٌ','كِتَابَةٌ'], ar:true, c:0 }
+    ],
+    avance: [
+      // Palier 1 — niveau 6 : vocabulaire et formes du verbe
+      { t:0, q:'Que signifie cette expression ?', big:'إِسْعَافَاتٌ أَوَّلِيَّةٌ', sm:true, opts:['Premiers secours','Première classe','Premiers jours','Soins dentaires'], c:0 },
+      { t:0, q:'Que signifie cette expression ?', big:'حَفْلُ الزَّوَاجِ', mid:true, opts:['La cérémonie de mariage','La fête de l\'Aïd','La remise des diplômes','Le repas d\'anniversaire'], c:0 },
+      { t:0, q:'Quel verbe signifie « il a enseigné » ?', opts:['عَلَّمَ','تَعَلَّمَ','عَلِمَ','أَعْلَمَ'], ar:true, c:0 },
+      // Palier 2 — niveau 7 : vocabulaire de la vie courante et négation du passé
+      { t:1, q:'Que signifie ce mot ?', big:'ثَلَّاجَةٌ', mid:true, opts:['Un réfrigérateur','Un four','Une machine à laver','Un ventilateur'], c:0 },
+      { t:1, q:'Que signifie ce mot ?', big:'تَأْشِيرَةٌ', mid:true, opts:['Un visa','Un billet d\'avion','Un passeport','Une valise'], c:0 },
+      { t:1, q:'Comment dit-on « Il n\'a pas écrit la lettre » ?', opts:['لَمْ يَكْتُبِ الرِّسَالَةَ','لَمْ يَكْتُبُ الرِّسَالَةَ','لَنْ يَكْتُبَ الرِّسَالَةَ','لَا كَتَبَ الرِّسَالَةَ'], ar:true, c:0 },
+      // Palier 3 — niveau 8 : météo et voix passive
+      { t:2, q:'Que signifie ce mot ?', big:'غَائِمٌ', mid:true, opts:['Nuageux','Ensoleillé','Pluvieux','Glacial'], c:0 },
+      { t:2, q:'Comment dit-on « Le livre a été écrit » ?', opts:['كُتِبَ الْكِتَابُ','كَتَبَ الْكِتَابُ','كُتِبَ الْكِتَابَ','كَاتِبٌ الْكِتَابُ'], ar:true, c:0 },
+      // Palier 4 — niveau 9 : syntaxe et morphologie
+      { t:3, q:'Quelle phrase est correcte : « Certes, l\'étudiant est assidu » ?', opts:['إِنَّ الطَّالِبَ مُجْتَهِدٌ','إِنَّ الطَّالِبُ مُجْتَهِدٌ','إِنَّ الطَّالِبَ مُجْتَهِدًا','إِنَّ الطَّالِبِ مُجْتَهِدٌ'], ar:true, c:0 },
+      { t:3, q:'Quel est le nom d\'action (masdar) de ce verbe : « extraire » ?', big:'اِسْتَخْرَجَ', mid:true, opts:['اِسْتِخْرَاجٌ','إِخْرَاجٌ','تَخْرِيجٌ','خُرُوجٌ'], ar:true, c:0 }
+    ]
+  };
+
+  // lv = niveau de Médin'Immersion que le palier représente ; over = résultat si tout est réussi
+  var BANDS = {
+    debutant:      { nom:'Débutant',      tiers:[1,2,3,4], over:{ lv:5,  num:'5+',  next:'intermediaire', titre:'Tu dépasses le niveau débutant',      texte:'Tu as réussi tout le parcours débutant : il est trop facile pour toi. Refais le test avec le parcours « Intermédiaire » pour trouver ton niveau exact.' } },
+    intermediaire: { nom:'Intermédiaire', tiers:[3,4,5,6], prev:'debutant',      over:{ lv:7,  num:'7+',  next:'avance',        titre:'Tu dépasses le niveau intermédiaire', texte:'Tu as réussi tout le parcours intermédiaire : il est trop facile pour toi. Refais le test avec le parcours « Avancé » pour trouver ton niveau exact.' } },
+    avance:        { nom:'Avancé',        tiers:[6,7,8,9], prev:'intermediaire', over:{ lv:10, num:'10+', next:null } }
+  };
 
   // ── Résultats (d'après les livres des 11 niveaux) ──
   var LEVELS = {
-    1:{ num:'1',  titre:'Tu commences par la lecture',
+    1:{ titre:'Tu commences par la lecture',
         texte:'Tu vas apprendre à lire l\'arabe avec une prononciation soignée : les lettres, leurs points d\'articulation, puis une lecture fluide et une écriture correcte.' },
-    2:{ num:'2',  titre:'Tu sais lire : place au vocabulaire',
+    2:{ titre:'Tu sais lire : place au vocabulaire',
         texte:'Tu vas construire ton vocabulaire de base : la famille, les chiffres, les couleurs, les jours, le corps, les vêtements, la maison, l\'école, la mosquée…' },
-    3:{ num:'3',  titre:'Tu es prêt(e) pour la grammaire',
+    3:{ titre:'Tu es prêt(e) pour la grammaire',
         texte:'Tu vas apprendre à construire des phrases : les types de mots, les pronoms démonstratifs et les différents temps, avec des textes et des exercices après chaque leçon.' },
-    4:{ num:'4',  titre:'Tu enrichis ton vocabulaire en contexte',
+    4:{ titre:'Tu enrichis ton vocabulaire en contexte',
         texte:'Tu vas élargir ton vocabulaire (cuisine, restaurant, transports, médecine…) à travers des textes sur la langue arabe, le Prophète صلى الله عليه وسلم et le noble Coran.' },
-    5:{ num:'5+', titre:'Tu as déjà une belle base',
-        texte:'Tu peux viser les niveaux avancés : textes plus riches, biographies, rhétorique et poésie, grammaire et morphologie. Ton niveau exact se précisera avec ton professeur.' }
+    5:{ titre:'Tu abordes des textes plus riches',
+        texte:'Tu vas découvrir de nouveaux textes : la connaissance de ton Seigneur, la biographie d\'Abû Bakr رضي الله عنه, l\'hôpital et la pharmacie, avec une introduction à la rhétorique et à la poésie.' },
+    6:{ titre:'Tu entres dans la grammaire et la morphologie',
+        texte:'Tu vas enrichir ton vocabulaire (premiers secours, cérémonie de mariage, hôtel) avec des textes sur l\'imam al-Bukhary et le comportement de l\'étudiant en science, et de nombreuses règles de grammaire, de morphologie et de poésie.' },
+    7:{ titre:'Tu consolides ta grammaire et ton vocabulaire',
+        texte:'Tu vas travailler le vocabulaire des équipements de la maison et de la demande de visa, avec des textes sur la biographie d\'Omar رضي الله عنه, le jour de l\'Aïd et le sens du Tawhid, et de nouvelles règles de grammaire et de poésie.' },
+    8:{ titre:'Tu vas vers des textes plus profonds',
+        texte:'Tu vas lire des textes sur le sentier vers Allah, la biographie de Cheikh Ibn Taymiyyah رحمه الله et le rôle de la femme dans la communauté, avec la météo et le sport comme champs lexicaux.' },
+    9:{ titre:'Tu approches de la fin du parcours',
+        texte:'Tu vas étudier la biographie d\'Othman et d\'Ali رضي الله عنهما et celle des compagnons, la vie d\'ici-bas et l\'éducation des enfants, avec de nombreuses règles de grammaire et de morphologie.' },
+    10:{ titre:'Tu as un très bon niveau',
+        texte:'Tu peux viser les derniers niveaux : le niveau 10 (naissance, poème sur l\'Andalousie, grammaire et morphologie) et le niveau 11, qui reprend tous les textes pour perfectionner ton expression.' }
   };
 
   var $ = function(id){ return document.getElementById(id); };
-  var state = { i:0, answers:[], level:1, score:0 };
+  var state = { band:'debutant', i:0, answers:[], level:1, score:0 };
 
   function show(id){
     ['s-intro','s-quiz','s-result'].forEach(function(s){ $(s).hidden = (s !== id); });
@@ -167,13 +237,14 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
   }
 
   function renderQuestion(){
-    var q = QUESTIONS[state.i];
-    $('count').textContent = 'Question ' + (state.i+1) + ' sur ' + QUESTIONS.length;
-    $('barFill').style.width = (state.i / QUESTIONS.length * 100) + '%';
+    var qs = BANK[state.band];
+    var q = qs[state.i];
+    $('count').textContent = 'Parcours ' + BANDS[state.band].nom.toLowerCase() + ' · Question ' + (state.i+1) + ' sur ' + qs.length;
+    $('barFill').style.width = (state.i / qs.length * 100) + '%';
     $('bar').setAttribute('aria-valuenow', String(state.i));
     $('qText').textContent = q.q;
     var big = $('qBig');
-    if (q.big){ big.hidden = false; big.textContent = q.big; big.className = 'big' + (q.mid ? ' mid' : ''); } else { big.hidden = true; }
+    if (q.big){ big.hidden = false; big.textContent = q.big; big.className = 'big' + (q.mid ? ' mid' : '') + (q.sm ? ' sm' : ''); } else { big.hidden = true; }
     var box = $('opts'); box.innerHTML = ''; box.className = 'opts';
     shuffled(q.opts.length).forEach(function(idx){
       var b = document.createElement('button');
@@ -197,47 +268,67 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     state.answers[state.i] = idx;
     setTimeout(function(){
       state.i++;
-      if (state.i >= QUESTIONS.length) finish(); else renderQuestion();
+      if (state.i >= BANK[state.band].length) finish(); else renderQuestion();
     }, 320);
   }
 
-  // Niveau : on passe chaque palier à la suite ; le premier non réussi donne le niveau.
-  function compute(answers){
-    var by = { A:0, B:0, C:0, D:0 }, n = { A:0, B:0, C:0, D:0 }, total = 0;
-    QUESTIONS.forEach(function(q, k){
-      n[q.tier]++;
-      if (answers[k] === q.c){ by[q.tier]++; total++; }
+  // Niveau : on passe chaque palier à la suite (2 bonnes réponses sur 3, ou 2 sur 2) ;
+  // le premier palier non réussi donne le niveau. Tout réussi = on dépasse le parcours.
+  function compute(answers, bandKey){
+    var B = BANDS[bandKey], qs = BANK[bandKey];
+    var got = [0,0,0,0], tot = [0,0,0,0], score = 0;
+    qs.forEach(function(q, k){
+      tot[q.t]++;
+      if (answers[k] === q.c){ got[q.t]++; score++; }
     });
-    var level;
-    if (by.A < 2) level = 1;
-    else if (by.B < 2) level = 2;
-    else if (by.C < n.C) level = 3;
-    else if (by.D < n.D) level = 4;
-    else level = 5;
-    return { level: level, score: total };
+    for (var t=0; t<B.tiers.length; t++){
+      var need = tot[t] >= 3 ? 2 : tot[t];
+      if (got[t] < need) return { level:B.tiers[t], score:score, maxed:false, failed:t };
+    }
+    return { level:B.over.lv, score:score, maxed:true, failed:-1 };
+  }
+
+  function startBand(key){
+    state.band = key; state.i = 0; state.answers = [];
+    show('s-quiz'); renderQuestion();
   }
 
   function finish(){
-    var r = compute(state.answers);
+    var B = BANDS[state.band];
+    var r = compute(state.answers, state.band);
     state.level = r.level; state.score = r.score;
-    var lv = LEVELS[r.level];
+    var num, titre, texte, lv = LEVELS[r.level];
+    if (r.maxed && B.over.next){ num = B.over.num; titre = B.over.titre; texte = B.over.texte; }
+    else if (r.maxed){ num = B.over.num; titre = lv.titre; texte = lv.texte; }
+    else { num = String(r.level); titre = lv.titre; texte = lv.texte; }
     $('barFill').style.width = '100%';
-    $('rNum').textContent = lv.num;
-    $('rTitle').textContent = lv.titre;
-    $('rScore').textContent = 'Tu as répondu juste à ' + r.score + ' question' + (r.score > 1 ? 's' : '') + ' sur ' + QUESTIONS.length + '.';
-    $('rText').textContent = lv.texte;
+    $('rNum').textContent = num;
+    $('rTitle').textContent = titre;
+    $('rScore').textContent = 'Tu as répondu juste à ' + r.score + ' question' + (r.score > 1 ? 's' : '') + ' sur ' + BANK[state.band].length + ' (parcours ' + B.nom.toLowerCase() + ').';
+    $('rText').textContent = texte;
+
+    // Proposition de refaire le test avec un autre parcours
+    var sugKey = null, sugText = '', sugPrimary = false;
+    if (r.maxed && B.over.next){ sugKey = B.over.next; sugText = 'Pour un résultat plus précis, essaie le parcours suivant.'; sugPrimary = true; }
+    else if (!r.maxed && r.failed === 0 && r.score <= 3 && B.prev){ sugKey = B.prev; sugText = 'Ce parcours te semble difficile ? Tu peux refaire le test avec un parcours plus simple.'; }
+    var sug = $('sug');
+    if (sugKey){
+      sug.hidden = false;
+      $('sugText').textContent = sugText;
+      var sb = $('sugBtn'); sb.textContent = 'Refaire le test : parcours ' + BANDS[sugKey].nom.toLowerCase();
+      sb.className = 'btn' + (sugPrimary ? '' : ' btn-ghost');
+      sb.onclick = function(){ startBand(sugKey); };
+    } else { sug.hidden = true; }
+
     $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Teste ton niveau d\'arabe en 2 minutes (gratuit) : ' + location.origin + '/test-niveau');
     show('s-result');
   }
 
-  $('start').addEventListener('click', function(){
-    state.i = 0; state.answers = [];
-    show('s-quiz'); renderQuestion();
+  var bandBtns = document.querySelectorAll('.band');
+  Array.prototype.forEach.call(bandBtns, function(b){
+    b.addEventListener('click', function(){ startBand(b.getAttribute('data-band')); });
   });
-  $('retry').addEventListener('click', function(){
-    state.i = 0; state.answers = [];
-    show('s-quiz'); renderQuestion();
-  });
+  $('retry').addEventListener('click', function(){ show('s-intro'); });
 
   // ── Envoi du résultat par email ──
   $('mailForm').addEventListener('submit', function(e){
@@ -250,7 +341,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     var btn = $('send'); btn.disabled = true; btn.textContent = 'Envoi…';
     fetch('/api/test-niveau', {
       method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ prenom:prenom, email:email, consent:true, niveau:state.level, score:state.score, website:$('website').value })
+      body: JSON.stringify({ prenom:prenom, email:email, consent:true, niveau:state.level, score:state.score, bande:state.band, website:$('website').value })
     }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, d:d }; }); })
     .then(function(res){
       if (!res.ok){ err.textContent = (res.d && res.d.error) || 'Une erreur est survenue. Réessaie dans un instant.'; btn.disabled = false; btn.textContent = 'Recevoir mon résultat'; return; }
@@ -264,7 +355,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
   });
 
   // Pour les tests automatiques
-  window.__niveau = { compute: compute, QUESTIONS: QUESTIONS };
+  window.__niveau = { compute: compute, BANK: BANK, BANDS: BANDS, LEVELS: LEVELS };
 })();
 </script>
 </body></html>
