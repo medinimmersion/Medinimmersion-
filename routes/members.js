@@ -131,31 +131,15 @@ module.exports = function (pool, opts) {
   });
 
   // POST /api/member/forgot-by-phone
-  router.post('/api/member/forgot-by-phone', async (req, res) => {
-    try {
-      const { phone } = req.body;
-      if (!phone || !phone.trim()) return res.status(400).json({ error: 'Numéro de téléphone requis' });
-
-      const result = await pool.query('SELECT id, nom, prenom, whatsapp FROM students WHERE whatsapp = $1', [phone.trim()]);
-      if (result.rows.length === 0) {
-        return res.json({ success: true, message: 'Contactez-nous par email.', email: 'contact.medinimmersion@gmail.com' });
-      }
-
-      const student = result.rows[0];
-      await pool.query('UPDATE password_reset_tokens SET used = TRUE WHERE student_id = $1 AND used = FALSE', [student.id]);
-
-      const token = crypto.randomBytes(48).toString('hex');
-      await pool.query('INSERT INTO password_reset_tokens (student_id, token, expires_at) VALUES ($1, $2, $3)',
-        [student.id, token, new Date(Date.now() + 3600000)]);
-
-      const baseUrl = process.env.APP_URL || 'https://medinimmersion.com';
-      const resetUrl = `${baseUrl}/reset-password?token=${token}`;
-      const waText = encodeURIComponent(`Salam ${student.prenom}, votre lien MedinImmersion (1h) : ${resetUrl}`);
-      const waLink = `https://wa.me/${student.whatsapp.replace(/\u002B|\/|\u0020/g,'')}?text=${waText}`;
-
-      console.log('[reset-phone] WA link for student', student.id);
-      res.json({ success: true, whatsapp_link: waLink, reset_url: resetUrl, student_name: `${student.prenom} ${student.nom}` });
-    } catch (err) { console.error('[forgot-by-phone]', err); res.status(500).json({ error: 'Erreur serveur' }); }
+  // Sécurité : ce point d'entrée donnait le lien de réinitialisation à quiconque connaissait un numéro WhatsApp
+  // (prise de contrôle d'un compte). Il ne crée plus de lien et ne révèle plus si un numéro existe :
+  // la réinitialisation se fait par email (« Mot de passe oublié »), ou par le gérant (lien envoyé sur WhatsApp).
+  router.post('/api/member/forgot-by-phone', authLimiter || ((req, res, next) => next()), async (req, res) => {
+    res.json({
+      success: true,
+      message: 'Pour changer votre mot de passe, utilisez « Mot de passe oublié » avec votre adresse email. Sans email, contactez-nous sur WhatsApp.',
+      email: 'contact.medinimmersion@gmail.com',
+    });
   });
 
   // ── Alias /api/member/* pour l'espace élève (lecture vraies tables) ──
