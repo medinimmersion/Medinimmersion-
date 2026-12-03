@@ -287,13 +287,20 @@ module.exports = (pool) => {
   const baseUrl = process.env.TELEGRAM_WEBHOOK_BASE || process.env.RENDER_EXTERNAL_URL;
   if (baseUrl) {
     (async () => {
-      botUsername = (await api('getMe')).username;
+      const me = await api('getMe');
+      botUsername = me.username;
       await api('setWebhook', {
         url: baseUrl.replace(/\/$/, '') + WEBHOOK_PATH,
         secret_token: secret,
         allowed_updates: ['message', 'callback_query'],
       });
       console.log('[telegram-quiz] bot branché ✓');
+      // Diagnostic (sans secret) : le bot est-il administrateur du canal, avec le droit de publier ?
+      try {
+        const m = await api('getChatMember', { chat_id: CHANNEL, user_id: me.id });
+        const ok = m.status === 'creator' || (m.status === 'administrator' && m.can_post_messages === true);
+        console.log(`[telegram-quiz] bot @${me.username} dans ${CHANNEL} : ${m.status}, publication ${ok ? 'autorisée ✓' : 'NON autorisée ✗'}`);
+      } catch (err) { logError('canal (le bot est-il administrateur du canal ?)', err); }
     })().catch(err => logError('branchement', err));
   }
 
