@@ -1,5 +1,16 @@
 [
   {
+    "slot": "cuisine-01",
+    "at": "2026-12-03T10:00:00Z",
+    "word": "المَطْبَخُ",
+    "answers": [
+      "la cuisine",
+      "cuisine"
+    ],
+    "video": "https://static.metricool.com/planner/202612/6653503-file-7625910275045127509.mp4",
+    "text": "Alors, tu connais vraiment l'arabe ou tu fais semblant ? 🤔\nThème : la cuisine 🍳 — Introduction\nQue signifie ce mot ?\nÉcris ta réponse avec le bouton ci-dessous 👇\nApprends l'arabe et le Coran en ligne : www.medinimmersion.com"
+  },
+  {
     "slot": "cuisine-03",
     "at": "2026-12-03T10:00:00Z",
     "word": "صَحْنٌ",
