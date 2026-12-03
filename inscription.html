@@ -286,6 +286,22 @@ footer{background:var(--green-deep);color:var(--white);}
             </div>
           </div>
 
+          <!-- Offre : 20 minutes de Coran gratuites (visible seulement pour Coran et Double Immersion) -->
+          <div class="fg" id="trialBox" style="display:none;background:var(--cream);border:2px solid var(--gold-pale);border-radius:16px;padding:1rem;">
+            <label style="display:flex;gap:0.6rem;align-items:flex-start;cursor:pointer;font-weight:700;color:var(--green);">
+              <input type="checkbox" id="fTrial" onchange="toggleTrial()" style="margin-top:0.2rem;width:18px;height:18px;flex:none;">
+              <span>🎁 Je souhaite mes 20 minutes de Coran gratuites</span>
+            </label>
+            <div class="hint">Rien à payer pour ce cours. Choisissez le jour et l'heure qui vous conviennent : nous vérifions qu'un professeur est disponible, puis nous vous confirmons.</div>
+            <div id="trialFields" style="display:none;margin-top:0.8rem;">
+              <div class="frow">
+                <div class="fg"><label>Jour souhaité <span class="req">*</span></label><input type="date" id="fTrialDate"></div>
+                <div class="fg"><label>Heure souhaitée <span class="req">*</span></label><input type="time" id="fTrialTime" step="900"></div>
+              </div>
+              <div class="hint" id="trialTz"></div>
+            </div>
+          </div>
+
           <button class="btn-back" onclick="goStep(1)">← Retour</button>
           <button class="btn-next" onclick="goStep(3)">Confirmer →</button>
         </div>
@@ -302,6 +318,7 @@ footer{background:var(--green-deep);color:var(--white);}
             <div class="sum-row"><span class="sl">Cours</span><span class="sv" id="sumCourse">–</span></div>
             <div class="sum-row"><span class="sl">Format</span><span class="sv" id="sumFormat">–</span></div>
             <div class="sum-row"><span class="sl">Heures</span><span class="sv" id="sumHeures">–</span></div>
+            <div class="sum-row" id="sumTrialRow" style="display:none;"><span class="sl">🎁 Cours gratuit (20 min)</span><span class="sv" id="sumTrial">–</span></div>
             <div class="sum-row"><span class="sl">Cours</span><span class="sv" id="sumPrixCours">–</span></div>
             <div class="sum-row"><span class="sl">PDF du niveau</span><span class="sv">Prix communiqué par l'école</span></div>
             <div class="sum-row"><span class="sl">Frais inscription</span><span class="sv">5€ <em style="font-size:0.75em;color:var(--text-muted);">*1ère fois uniquement</em></span></div>
@@ -317,6 +334,10 @@ footer{background:var(--green-deep);color:var(--white);}
           <div class="success-check">✅</div>
           <div class="success-title">Inscription enregistrée !</div>
           <p class="success-text">Merci <strong id="successPrenom"></strong> ! Votre inscription a bien été prise en compte. Vous allez recevoir un email de confirmation avec le lien de paiement.</p>
+          <div id="trialDone" style="display:none;background:var(--cream);border:2px solid var(--gold-pale);border-radius:16px;padding:1.2rem;margin-bottom:1rem;text-align:left;">
+            <p style="font-weight:700;color:var(--green);margin-bottom:0.5rem;font-size:0.9rem;">🎁 Votre cours gratuit de 20 minutes de Coran</p>
+            <p style="font-size:0.85rem;line-height:1.6;">Demande reçue pour : <strong id="trialDoneLabel"></strong> (heure de votre pays). Nous vérifions qu'un professeur est disponible à cette heure : vous recevrez la confirmation par WhatsApp, ou une proposition d'un autre horaire. Aucun paiement n'est nécessaire pour ce cours gratuit ; le paiement ci-dessous concerne vos cours réguliers.</p>
+          </div>
           <div style="background:var(--cream);border:2px solid var(--gold-pale);border-radius:16px;padding:1.5rem;margin-bottom:1rem;">
             <p style="font-weight:700;color:var(--green);margin-bottom:0.75rem;font-size:0.9rem;">💳 Finaliser le paiement</p>
             <a href="https://paypal.me/medinimmersion" target="_blank" class="paypal-btn">
@@ -374,6 +395,33 @@ function pickCourse(val,el){
   document.querySelectorAll('.course-opt').forEach(o=>o.style.borderColor='');
   el.querySelector('input').checked=true;
   renderHours();
+  updateTrialBox();
+}
+// Offre « 20 minutes de Coran gratuites » : visible seulement pour Coran et Double Immersion
+function updateTrialBox(){
+  const ok=sCourse==='coran'||sCourse==='double_immersion';
+  const box=document.getElementById('trialBox');
+  if(!box)return;
+  box.style.display=ok?'block':'none';
+  if(!ok){document.getElementById('fTrial').checked=false;toggleTrial();}
+}
+function toggleTrial(){
+  const on=document.getElementById('fTrial').checked;
+  document.getElementById('trialFields').style.display=on?'block':'none';
+  if(!on)return;
+  const pad=n=>String(n).padStart(2,'0');
+  const fmt=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+  const a=new Date();a.setDate(a.getDate()+1);
+  const b=new Date();b.setDate(b.getDate()+30);
+  const d=document.getElementById('fTrialDate');
+  d.min=fmt(a);d.max=fmt(b);
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  document.getElementById('trialTz').textContent='Indiquez l\'heure de votre pays'+(tz?' (fuseau détecté : '+tz+')':'')+'. Du lendemain à dans 30 jours.';
+}
+function trialData(){
+  if(!(sCourse==='coran'||sCourse==='double_immersion'))return null;
+  if(!document.getElementById('fTrial').checked)return null;
+  return {date:document.getElementById('fTrialDate').value,time:document.getElementById('fTrialTime').value};
 }
 function pickFormat(val,el){
   sFormat=val;sHours=0;
@@ -406,6 +454,12 @@ function goStep(n){
       if(!sCourse){err.textContent='Veuillez choisir un cours.';err.style.display='block';return;}
       if(!sFormat){err.textContent='Veuillez choisir un format.';err.style.display='block';return;}
       if(!sHours){err.textContent='Veuillez choisir un nombre d\'heures.';err.style.display='block';return;}
+      const tr=trialData();
+      if(tr){
+        const dEl=document.getElementById('fTrialDate');
+        if(!tr.date||!tr.time){err.textContent='Veuillez choisir le jour et l\'heure de votre cours gratuit.';err.style.display='block';return;}
+        if(tr.date<dEl.min||tr.date>dEl.max){err.textContent='Le jour du cours gratuit doit être entre demain et dans 30 jours.';err.style.display='block';return;}
+      }
       fillSummary();
     }
   }
@@ -431,6 +485,9 @@ function fillSummary(){
   document.getElementById('sumCourse').textContent=CNAMES[sCourse]||sCourse;
   document.getElementById('sumFormat').textContent=FNAMES[sFormat]||sFormat;
   document.getElementById('sumHeures').textContent=sHours+'h';
+  const tr=trialData();
+  document.getElementById('sumTrialRow').style.display=tr?'flex':'none';
+  if(tr)document.getElementById('sumTrial').textContent=tr.date.split('-').reverse().join('/')+' à '+tr.time;
   document.getElementById('sumPrixCours').textContent=price+'€';
   document.getElementById('sumTotal').textContent=(price+5)+'€';
 }
@@ -453,6 +510,12 @@ async function doSubmit(){
     format:sFormat,
     hours:sHours
   };
+  const tr=trialData();
+  if(tr){
+    body.trial_requested=true;body.trial_date=tr.date;body.trial_time=tr.time;
+    try{body.trial_tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+    try{body.trial_source=(new URLSearchParams(location.search).get('s')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);}catch(e){}
+  }
   try{
     const res=await fetch('/api/students',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json();
@@ -460,6 +523,10 @@ async function doSubmit(){
     document.getElementById('sp3').classList.remove('active');
     document.getElementById('formSuccess').style.display='block';
     document.getElementById('successPrenom').textContent=body.prenom;
+    if(data.free_trial&&data.free_trial.label){
+      document.getElementById('trialDoneLabel').textContent=data.free_trial.label;
+      document.getElementById('trialDone').style.display='block';
+    }
   }catch(e){
     err.textContent=e.message;err.style.display='block';
     btn.textContent='✓ Valider mon inscription';btn.disabled=false;

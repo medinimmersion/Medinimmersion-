@@ -105,6 +105,7 @@ a{color:inherit;}
   <div class="tabs">
     <button class="tab gold on" data-p="eleves">👥 Élèves</button>
     <button class="tab" data-p="validation">✅ Validation</button>
+    <button class="tab" data-p="gratuits">🎁 Cours gratuits<span id="gratuitsCount"></span></button>
     <button class="tab" data-p="profs">👨‍🏫 Professeurs</button>
     <button class="tab" data-p="planning">🗓️ Planning</button>
     <button class="tab" data-p="groupes">👥 Groupes</button>
@@ -146,6 +147,12 @@ a{color:inherit;}
     <h2>Validation des inscriptions</h2>
     <p class="sub">Valide ou refuse les nouvelles inscriptions en attente.</p>
     <div id="listValidation" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-gratuits">
+    <h2>Cours gratuits (20 min de Coran)</h2>
+    <p class="sub">Demandes faites à l'inscription. « Confirmer » ouvre WhatsApp avec le message déjà écrit et prévient aussi l'élève par email. Les heures sont affichées dans le fuseau de l'élève, puis à Alger.</p>
+    <div id="listGratuits" class="loading">Chargement…</div>
   </div>
 
   <div class="panel" id="p-profs">
@@ -450,7 +457,7 @@ async function boot(){
     const r=await fetch('/api/admin/stats',{headers:H()});
     if(!r.ok) throw 0;
     $('login').style.display='none'; $('app').style.display='block';
-    loadStats(); loadEleves(); loadValidation(); loadProfs(); loadPaiements(); loadRemu(); loadNotifications();
+    loadStats(); loadEleves(); loadValidation(); loadProfs(); loadPaiements(); loadRemu(); loadNotifications(); loadFreeTrials();
   }catch{ showLogin(); }
 }
 function showLogin(){ $('login').style.display='flex'; $('app').style.display='none'; }
@@ -479,6 +486,44 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   if(t.dataset.p==='kalam') loadKalamTimes();
   if(t.dataset.p==='maint') loadMaint();
 });
+
+// ── Cours gratuits (20 min de Coran) ──
+const TRIAL_STATUS = { pending:['⏳ À traiter','b-warn'], confirmed:['✅ Confirmé','b-ok'], declined:['↔️ Autre horaire demandé','b-info'] };
+async function loadFreeTrials(){
+  const box=$('listGratuits'); if(!box) return;
+  try{
+    const r=await fetch('/api/admin/free-trials',{headers:H()});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const list=await r.json();
+    const pending=list.filter(x=>x.status==='pending').length;
+    const c=$('gratuitsCount'); if(c) c.textContent=pending?' ('+pending+')':'';
+    if(!list.length){ box.className=''; box.innerHTML='<p class="sub">Aucune demande pour le moment.</p>'; return; }
+    box.className='';
+    box.innerHTML=list.map(x=>{
+      const st=TRIAL_STATUS[x.status]||TRIAL_STATUS.pending;
+      const course=x.course_type==='double_immersion'?'Double Immersion':'Coran';
+      return `<div class="row">
+        <div class="r-top"><div><div class="name">${esc(x.prenom)} ${esc(x.nom)}${x.kounia?' ('+esc(x.kounia)+')':''}</div>
+          <div class="meta">${esc(course)} · demande : <strong>${esc(x.student_label)}</strong> (${esc(x.tz)})<br>À Alger : <strong>${esc(x.owner_label)}</strong>${x.source?'<br>Source : '+esc(x.source):''}<br>WhatsApp : ${esc(x.whatsapp)}</div></div>
+          <span class="badge ${st[1]}">${st[0]}</span></div>
+        <div class="acts">
+          <a class="btn btn-ok" href="${esc(x.wa_confirm)}" target="_blank" rel="noopener" onclick="setTrial(${x.id},'confirmed')">✅ Confirmer + WhatsApp</a>
+          <a class="btn btn-info" href="${esc(x.wa_decline)}" target="_blank" rel="noopener" onclick="setTrial(${x.id},'declined')">↔️ Autre horaire + WhatsApp</a>
+          ${x.status!=='pending'?`<button class="btn btn-soft" onclick="setTrial(${x.id},'pending',true)">Remettre à traiter</button>`:''}
+        </div></div>`;
+    }).join('');
+  }catch(e){ box.className=''; box.innerHTML='<p class="sub" style="color:#c0392b;">Impossible de charger : '+esc(e.message)+'</p>'; }
+}
+document.querySelector('.tab[data-p="gratuits"]').addEventListener('click',()=>loadFreeTrials());
+async function setTrial(id,status,reload){
+  try{
+    const r=await fetch('/api/admin/free-trials/'+id,{method:'PUT',headers:H(),keepalive:true,body:JSON.stringify({status})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    toast(status==='confirmed'?(d.emailed?'Confirmé · email envoyé à l\'élève':'Confirmé'):status==='declined'?(d.emailed?'Autre horaire · email envoyé':'Autre horaire demandé'):'Remis à traiter');
+    setTimeout(loadFreeTrials, reload?0:800);
+  }catch(e){ toast('Erreur : '+e.message); }
+}
 
 let _maint = { site:false, kalam:false };
 
