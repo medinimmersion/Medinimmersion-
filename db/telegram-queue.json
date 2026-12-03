@@ -11,8 +11,18 @@
     "text": "Alors, tu connais vraiment l'arabe ou tu fais semblant ? 🤔\nThème : la cuisine 🍳 — Introduction\nQue signifie ce mot ?\nÉcris ta réponse avec le bouton ci-dessous 👇\nApprends l'arabe et le Coran en ligne : www.medinimmersion.com"
   },
   {
-    "slot": "cuisine-03",
-    "at": "2026-12-03T10:00:00Z",
+    "slot": "cuisine-02",
+    "at": "2026-12-03T16:50:00Z",
+    "word": "مِلْعَقَةٌ",
+    "answers": [
+      "une cuillère"
+    ],
+    "video": "https://static.metricool.com/planner/202612/6653503-file-1864102385460837239.mp4",
+    "text": "Alors, tu connais vraiment l'arabe ou tu fais semblant ? 🤔\nThème : la cuisine 🍳 — Mot 2/10\nQue signifie ce mot ?\nÉcris ta réponse avec le bouton ci-dessous 👇\nApprends l'arabe et le Coran en ligne : www.medinimmersion.com"
+  },
+  {
+    "slot": "cuisine-03b",
+    "at": "2026-12-04T16:50:00Z",
     "word": "صَحْنٌ",
     "answers": [
       "une assiette"
@@ -22,7 +32,7 @@
   },
   {
     "slot": "cuisine-04",
-    "at": "2026-12-04T16:50:00Z",
+    "at": "2026-12-05T16:50:00Z",
     "word": "كُوبٌ",
     "answers": [
       "un verre",
@@ -33,7 +43,7 @@
   },
   {
     "slot": "cuisine-05",
-    "at": "2026-12-05T16:50:00Z",
+    "at": "2026-12-07T16:50:00Z",
     "word": "قِدْرٌ",
     "answers": [
       "une marmite",
@@ -44,7 +54,7 @@
   },
   {
     "slot": "cuisine-06",
-    "at": "2026-12-07T16:50:00Z",
+    "at": "2026-12-09T16:50:00Z",
     "word": "مِقْلَاةٌ",
     "answers": [
       "une poêle"
@@ -54,7 +64,7 @@
   },
   {
     "slot": "cuisine-07",
-    "at": "2026-12-09T16:50:00Z",
+    "at": "2026-12-11T16:50:00Z",
     "word": "سِكِّينٌ",
     "answers": [
       "un couteau"
@@ -64,7 +74,7 @@
   },
   {
     "slot": "cuisine-08",
-    "at": "2026-12-11T16:50:00Z",
+    "at": "2026-12-13T16:50:00Z",
     "word": "شَوْكَةٌ",
     "answers": [
       "une fourchette"
@@ -74,7 +84,7 @@
   },
   {
     "slot": "cuisine-09",
-    "at": "2026-12-13T16:50:00Z",
+    "at": "2026-12-15T16:50:00Z",
     "word": "خُبْزٌ",
     "answers": [
       "du pain"
@@ -84,7 +94,7 @@
   },
   {
     "slot": "cuisine-10",
-    "at": "2026-12-15T16:50:00Z",
+    "at": "2026-12-17T16:50:00Z",
     "word": "مَاءٌ",
     "answers": [
       "de l'eau"
