@@ -360,6 +360,13 @@ module.exports = (pool) => {
         const ok = m.status === 'creator' || (m.status === 'administrator' && m.can_post_messages === true);
         console.log(`[telegram-quiz] bot @${me.username} dans ${CHANNEL} : ${m.status}, publication ${ok ? 'autorisée ✓' : 'NON autorisée ✗'}`);
       } catch (err) { logError('canal (le bot est-il administrateur du canal ?)', err); }
+      // Diagnostic de la chaîne (utile avant une publicité : Telegram veut une chaîne publique, avec photo et description).
+      try {
+        const chat = await api('getChat', { chat_id: CHANNEL });
+        const count = await api('getChatMemberCount', { chat_id: CHANNEL });
+        console.log(`[telegram-quiz] chaîne ${CHANNEL} : ${chat.username ? 'publique' : 'privée'}, ${count} abonnés, ` +
+          `photo ${chat.photo ? 'oui' : 'NON'}, description ${chat.description ? `oui (${String(chat.description).length} car.)` : 'NON'}`);
+      } catch (err) { logError('diagnostic de la chaîne', err); }
     })().catch(err => logError('branchement', err));
   }
 
