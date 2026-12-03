@@ -12,6 +12,8 @@
 
 const express = require('express');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const fetch = require('node-fetch');
 
 const CHANNEL = process.env.TELEGRAM_CHANNEL || '@medinimmersion';
@@ -135,6 +137,11 @@ module.exports = (pool) => {
         await pool.query(`CREATE TABLE IF NOT EXISTS telegram_quiz_pending (
           user_id TEXT PRIMARY KEY,
           quiz_id INTEGER NOT NULL
+        )`);
+        await pool.query(`CREATE TABLE IF NOT EXISTS telegram_quiz_queue (
+          slot TEXT PRIMARY KEY,
+          quiz_id INTEGER,
+          published_at TIMESTAMP DEFAULT NOW()
         )`);
       })().catch(err => { tables = null; throw err; });
     }
@@ -303,6 +310,86 @@ module.exports = (pool) => {
       } catch (err) { logError('canal (le bot est-il administrateur du canal ?)', err); }
     })().catch(err => logError('branchement', err));
   }
+
+  // ─── PUBLICATION PROGRAMMÉE ──────────────────────────────────
+  // Le site publie tout seul, à l'heure indiquée, les quiz listés dans db/telegram-queue.json :
+  //   [{ "slot": "cuisine-03", "at": "2026-12-03T16:50:00Z", "word": "صَحْنٌ",
+  //      "answers": ["une assiette", "assiette"], "video": "https://…/video.mp4", "text": "…" }]
+  // Un créneau (slot) n'est publié qu'une fois ; il part au plus tard 20 h après l'heure prévue.
+  const QUEUE_FILE = path.join(__dirname, '..', 'db', 'telegram-queue.json');
+  const MAX_LATE_MS = 20 * 3600 * 1000;
+  const MAX_TRIES = 5;
+  const queueFailures = new Map();
+
+  function loadQueue() {
+    try {
+      const list = JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8'));
+      return Array.isArray(list) ? list : [];
+    } catch (err) {
+      if (err.code !== 'ENOENT') logError('file de programmation illisible', err);
+      return [];
+    }
+  }
+
+  async function publishQueued(item) {
+    await ensureTables();
+    // Verrou : un seul envoi par créneau, même si le site redémarre ou tourne en double.
+    const claim = await pool.query(
+      `INSERT INTO telegram_quiz_queue (slot) VALUES ($1) ON CONFLICT DO NOTHING RETURNING slot`, [item.slot]);
+    if (!claim.rows.length) return;
+    try {
+      botUsername = (await api('getMe')).username;
+      const text = item.text || DEFAULT_TEXT;
+      const ins = await pool.query(
+        `INSERT INTO telegram_quiz (word, answers, post_text, media_type, file_id, status)
+         VALUES ($1, $2, $3, 'video', $4, 'published') RETURNING id`,
+        [item.word, JSON.stringify(item.answers), text, item.video]);
+      const id = ins.rows[0].id;
+      try {
+        await api('sendVideo', {
+          chat_id: CHANNEL, video: item.video, caption: text,
+          reply_markup: { inline_keyboard: [[
+            { text: '✍️ Écrire ma réponse', url: `https://t.me/${botUsername}?start=q${id}` },
+          ]] },
+        });
+      } catch (err) {
+        await pool.query('DELETE FROM telegram_quiz WHERE id = $1', [id]);
+        throw err;
+      }
+      await pool.query('UPDATE telegram_quiz_queue SET quiz_id = $2 WHERE slot = $1', [item.slot, id]);
+      console.log(`[telegram-quiz] « ${item.slot} » publié dans ${CHANNEL} ✓`);
+    } catch (err) {
+      await pool.query('DELETE FROM telegram_quiz_queue WHERE slot = $1', [item.slot]).catch(() => {});
+      throw err;
+    }
+  }
+
+  let queueRunning = false;
+  async function queueTick() {
+    if (queueRunning) return;
+    queueRunning = true;
+    try {
+      const now = Date.now();
+      for (const item of loadQueue()) {
+        const at = Date.parse(item && item.at);
+        if (!item || !item.slot || !item.word || !item.video || !Array.isArray(item.answers) || !item.answers.length || !at) continue;
+        if (at > now || now - at > MAX_LATE_MS) continue;
+        if ((queueFailures.get(item.slot) || 0) >= MAX_TRIES) continue;
+        try {
+          await publishQueued(item);
+        } catch (err) {
+          queueFailures.set(item.slot, (queueFailures.get(item.slot) || 0) + 1);
+          logError(`publication programmée « ${item.slot} » (essai ${queueFailures.get(item.slot)}/${MAX_TRIES})`, err);
+        }
+      }
+    } catch (err) {
+      logError('publication programmée', err);
+    } finally {
+      queueRunning = false;
+    }
+  }
+  setTimeout(queueTick, 10 * 1000);
+  setInterval(queueTick, 60 * 1000);
 
   return router;
 };
