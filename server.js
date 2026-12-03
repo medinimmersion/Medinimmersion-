@@ -511,6 +511,7 @@ const routeFiles = [
   'kalam-signup',
   'boutique',
   'gerant-notifications',
+  'telegram-quiz',
 ];
 
 for (const name of routeFiles) {
