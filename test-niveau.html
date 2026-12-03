@@ -59,6 +59,8 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
 .sug{margin:0 0 1.1rem;}
 .sug p{font-size:.88rem;color:var(--text-muted);text-align:center;line-height:1.55;margin-bottom:.1rem;}
 .mail{background:var(--cream);border:1px solid var(--beige);border-radius:18px;padding:1.1rem 1rem;margin-top:1.5rem;}
+.mail.first{margin-top:1rem;}
+.ok.sent{margin:.9rem 0 .2rem;}
 .mail h2{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--green-deep);margin-bottom:.35rem;}
 .mail p.sub{font-size:.85rem;color:var(--text-muted);line-height:1.55;margin-bottom:.9rem;}
 .mail label.f{display:block;font-size:.8rem;font-weight:600;color:var(--green-deep);margin:.6rem 0 .25rem;}
@@ -99,6 +101,26 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     <div class="opts" id="opts"></div>
   </section>
 
+  <!-- Dernière étape : l'email d'abord, le résultat ensuite -->
+  <section id="s-gate" hidden>
+    <div class="badge"><span>Test</span><b>✓</b></div>
+    <h1 class="rtitle" style="font-size:1.6rem">Ton résultat est prêt !</h1>
+    <p class="rtext">Entre ton prénom et ton email pour découvrir ton niveau. Nous t'envoyons aussi ton résultat par email.</p>
+    <div class="mail first">
+      <form id="mailForm" novalidate>
+        <label class="f" for="prenom">Prénom</label>
+        <input type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="60" required>
+        <label class="f" for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required>
+        <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="check"><input type="checkbox" id="consent"><span>J'accepte de recevoir mon résultat et des messages de Médin'Immersion par email. Je peux me désinscrire à tout moment.</span></label>
+        <button class="btn" id="send" type="submit">Voir mon niveau</button>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn btn-ghost" id="skip" type="button" hidden>Voir mon résultat quand même</button>
+      </form>
+    </div>
+  </section>
+
   <!-- Résultat -->
   <section id="s-result" hidden>
     <div class="badge"><span>Niveau</span><b id="rNum">1</b></div>
@@ -110,21 +132,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     <a class="btn" id="cta" href="/inscription">Commencer mes cours</a>
     <a class="btn btn-ghost" href="/nos-cours">Voir les cours</a>
 
-    <div class="mail" id="mailBox">
-      <h2>Recevoir mon résultat par email</h2>
-      <p class="sub">Garde ton niveau et reçois ce qu'il faut pour bien commencer.</p>
-      <form id="mailForm" novalidate>
-        <label class="f" for="prenom">Prénom</label>
-        <input type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="60" required>
-        <label class="f" for="email">Email</label>
-        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required>
-        <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="check"><input type="checkbox" id="consent"><span>J'accepte de recevoir mon résultat et des messages de Médin'Immersion par email. Je peux me désinscrire à tout moment.</span></label>
-        <button class="btn" id="send" type="submit">Recevoir mon résultat</button>
-        <p class="err" id="err" role="alert"></p>
-      </form>
-      <div class="ok" id="okMsg" hidden></div>
-    </div>
+    <div class="ok sent" id="sentMsg" hidden></div>
 
     <a class="btn btn-ghost" id="share" href="#" target="_blank" rel="noopener">Partager le test avec un ami</a>
     <button class="btn btn-ghost" id="retry" type="button">Refaire le test</button>
@@ -223,10 +231,10 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
   };
 
   var $ = function(id){ return document.getElementById(id); };
-  var state = { band:'debutant', i:0, answers:[], level:1, score:0 };
+  var state = { band:'debutant', i:0, answers:[], level:1, score:0, contact:null };
 
   function show(id){
-    ['s-intro','s-quiz','s-result'].forEach(function(s){ $(s).hidden = (s !== id); });
+    ['s-intro','s-quiz','s-gate','s-result'].forEach(function(s){ $(s).hidden = (s !== id); });
     window.scrollTo(0,0);
   }
 
@@ -321,6 +329,19 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
     } else { sug.hidden = true; }
 
     $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Teste ton niveau d\'arabe en 2 minutes (gratuit) : ' + location.origin + '/test-niveau');
+    // Le résultat n'apparaît qu'après la saisie de l'email (sauf si on l'a déjà donné pendant cette visite)
+    if (state.contact) showResult(''); else showGate();
+  }
+
+  function showGate(){
+    $('err').textContent = ''; $('skip').hidden = true;
+    var b = $('send'); b.disabled = false; b.textContent = 'Voir mon niveau';
+    show('s-gate');
+  }
+
+  function showResult(msg){
+    var m = $('sentMsg');
+    if (msg){ m.textContent = msg; m.hidden = false; } else { m.hidden = true; }
     show('s-result');
   }
 
@@ -330,29 +351,36 @@ h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-w
   });
   $('retry').addEventListener('click', function(){ show('s-intro'); });
 
-  // ── Envoi du résultat par email ──
+  // ── Email d'abord, résultat ensuite ──
   $('mailForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var err = $('err'); err.textContent = '';
+    var err = $('err'); err.textContent = ''; $('skip').hidden = true;
     var prenom = $('prenom').value.trim(), email = $('email').value.trim();
     if (!prenom){ err.textContent = 'Indique ton prénom.'; $('prenom').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = 'Cette adresse email ne semble pas valide.'; $('email').focus(); return; }
-    if (!$('consent').checked){ err.textContent = 'Coche la case pour recevoir ton résultat.'; return; }
-    var btn = $('send'); btn.disabled = true; btn.textContent = 'Envoi…';
+    if (!$('consent').checked){ err.textContent = 'Coche la case pour découvrir ton niveau.'; return; }
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Un instant…';
     fetch('/api/test-niveau', {
       method:'POST', headers:{ 'Content-Type':'application/json' },
       body: JSON.stringify({ prenom:prenom, email:email, consent:true, niveau:state.level, score:state.score, bande:state.band, website:$('website').value })
-    }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, d:d }; }); })
+    }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, status:r.status, d:d }; }); })
     .then(function(res){
-      if (!res.ok){ err.textContent = (res.d && res.d.error) || 'Une erreur est survenue. Réessaie dans un instant.'; btn.disabled = false; btn.textContent = 'Recevoir mon résultat'; return; }
-      $('mailForm').hidden = true; $('okMsg').hidden = false;
-      $('okMsg').textContent = res.d.already ? 'Un email t\'a déjà été envoyé récemment : pense à regarder tes spams.'
-        : (res.d.emailSent === false ? 'Ton résultat est enregistré. L\'email n\'a pas pu partir pour le moment : garde cette page ouverte.'
-        : 'C\'est envoyé ! Regarde ta boîte mail (et tes spams).');
+      if (!res.ok){
+        err.textContent = (res.d && res.d.error) || 'Une erreur est survenue. Réessaie dans un instant.';
+        btn.disabled = false; btn.textContent = 'Voir mon niveau';
+        if (res.status >= 500) $('skip').hidden = false; // problème de notre côté : on ne bloque pas la personne
+        return;
+      }
+      state.contact = { prenom:prenom, email:email };
+      showResult(res.d.already ? 'Un email t\'a déjà été envoyé récemment : pense à regarder tes spams.'
+        : (res.d.emailSent === false ? 'Ton résultat est enregistré. L\'email n\'a pas pu partir pour le moment.'
+        : 'Ton résultat vient d\'être envoyé par email : regarde ta boîte mail (et tes spams).'));
     }).catch(function(){
-      err.textContent = 'Connexion impossible. Vérifie ta connexion et réessaie.'; btn.disabled = false; btn.textContent = 'Recevoir mon résultat';
+      err.textContent = 'Connexion impossible. Vérifie ta connexion et réessaie.';
+      btn.disabled = false; btn.textContent = 'Voir mon niveau'; $('skip').hidden = false;
     });
   });
+  $('skip').addEventListener('click', function(){ showResult(''); });
 
   // Pour les tests automatiques
   window.__niveau = { compute: compute, BANK: BANK, BANDS: BANDS, LEVELS: LEVELS };
