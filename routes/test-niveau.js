@@ -1,0 +1,218 @@
+/**
+ * routes/test-niveau.js — Test de niveau gratuit (page /test-niveau)
+ *
+ * Le test lui-même tourne dans la page (test-niveau.html). Ce fichier ne sert qu'à garder
+ * le contact de la personne qui veut recevoir son résultat par email :
+ *   POST /api/test-niveau            enregistre le contact, envoie l'email de résultat, prévient le gérant
+ *   GET  /api/test-niveau/desinscription?t=…   désinscription en un clic (lien présent dans chaque email)
+ *   GET  /api/admin/test-niveau/leads          liste des contacts (gérant)
+ */
+'use strict';
+
+const crypto = require('crypto');
+
+const APP_URL = () => process.env.APP_URL || 'https://medinimmersion.com';
+
+// Contenu des résultats (d'après les livres des 11 niveaux de la boutique)
+const LEVELS = {
+  1: {
+    nom: 'Niveau 1',
+    titre: 'Tu commences par la lecture',
+    texte: 'Tu vas apprendre à lire l\'arabe avec une prononciation soignée : les lettres, leurs points d\'articulation, puis une lecture fluide et une écriture correcte.',
+  },
+  2: {
+    nom: 'Niveau 2',
+    titre: 'Tu sais lire : place au vocabulaire',
+    texte: 'Tu vas construire ton vocabulaire de base : la famille, les chiffres, les couleurs, les jours, le corps, les vêtements, la maison, l\'école, la mosquée…',
+  },
+  3: {
+    nom: 'Niveau 3',
+    titre: 'Tu es prêt(e) pour la grammaire',
+    texte: 'Tu vas apprendre à construire des phrases : les types de mots, les pronoms démonstratifs et les différents temps, avec des textes et des exercices après chaque leçon.',
+  },
+  4: {
+    nom: 'Niveau 4',
+    titre: 'Tu enrichis ton vocabulaire en contexte',
+    texte: 'Tu vas élargir ton vocabulaire (cuisine, restaurant, transports, médecine…) à travers des textes sur la langue arabe, le Prophète صلى الله عليه وسلم et le noble Coran.',
+  },
+  5: {
+    nom: 'Niveau 5 ou plus',
+    titre: 'Tu as déjà une belle base',
+    texte: 'Tu peux viser les niveaux avancés : textes plus riches, biographies, rhétorique et poésie, grammaire et morphologie. Ton niveau exact se précisera avec ton professeur.',
+  },
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
+}
+
+function buildEmail({ prenom, niveau, score, unsubUrl }) {
+  const lv = LEVELS[niveau];
+  const site = APP_URL();
+  const subject = `Ton niveau en arabe : ${lv.nom} — Médin'Immersion`;
+  const html = `<!DOCTYPE html><html lang="fr"><body style="margin:0;background:#FDFAF3;font-family:Arial,Helvetica,sans-serif;color:#1A1A1A;">
+<div style="max-width:560px;margin:0 auto;padding:24px 16px;">
+  <div style="background:#0F3D26;color:#fff;border-radius:16px 16px 0 0;padding:22px 24px;text-align:center;">
+    <div style="font-size:20px;font-weight:700;">Médin'Immersion</div>
+    <div style="font-size:13px;color:#D4A843;margin-top:4px;">L'apprentissage en action</div>
+  </div>
+  <div style="background:#fff;border-radius:0 0 16px 16px;padding:28px 24px;border:1px solid #EDE4C8;border-top:none;">
+    <p style="font-size:16px;margin:0 0 14px;">Salam ${escapeHtml(prenom)},</p>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 18px;">Merci d'avoir passé le test de niveau. Voici ton résultat (${score}/10 bonnes réponses) :</p>
+    <div style="background:#FDFAF3;border:1px solid #EDE4C8;border-radius:14px;padding:18px 20px;margin:0 0 18px;text-align:center;">
+      <div style="font-size:26px;font-weight:700;color:#1B5E3A;">${escapeHtml(lv.nom)}</div>
+      <div style="font-size:15px;color:#B8953A;font-weight:700;margin-top:4px;">${escapeHtml(lv.titre)}</div>
+    </div>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 18px;">${escapeHtml(lv.texte)}</p>
+    <p style="font-size:13px;line-height:1.6;color:#5A5247;margin:0 0 22px;">Ce résultat est indicatif : ton niveau exact se précise au fil des cours.</p>
+    <div style="text-align:center;margin:0 0 22px;">
+      <a href="${site}/inscription" style="display:inline-block;background:#B8953A;color:#0F3D26;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:50px;font-size:15px;">Commencer mes cours</a>
+    </div>
+    <p style="font-size:13px;line-height:1.6;color:#5A5247;margin:0;">Tu peux aussi voir <a href="${site}/nos-cours" style="color:#1B5E3A;">nos cours</a> et <a href="${site}/tarifs" style="color:#1B5E3A;">les tarifs</a>. Une question ? Écris-nous à contact.medinimmersion@gmail.com.</p>
+  </div>
+  <p style="font-size:11px;color:#8a8170;text-align:center;line-height:1.6;margin:16px 0 0;">Tu reçois cet email parce que tu as passé le test de niveau sur ${escapeHtml(site.replace(/^https?:\/\//, ''))} et accepté de recevoir nos messages.<br><a href="${unsubUrl}" style="color:#8a8170;">Me désinscrire</a></p>
+</div></body></html>`;
+  const text = `Salam ${prenom},\n\nVoici ton résultat au test de niveau (${score}/10) : ${lv.nom} — ${lv.titre}.\n\n${lv.texte}\n\nCe résultat est indicatif : ton niveau exact se précise au fil des cours.\n\nCommencer : ${site}/inscription\nNos cours : ${site}/nos-cours\n\nMédin'Immersion — L'apprentissage en action\nMe désinscrire : ${unsubUrl}\n`;
+  return { subject, html, text };
+}
+
+module.exports = function (pool, opts) {
+  const router = require('express').Router();
+  const sendEmail = opts && opts.sendEmail;
+
+  let tablePromise = null;
+  function ensureTable() {
+    if (!tablePromise) {
+      tablePromise = (async () => {
+        await pool.query(`CREATE TABLE IF NOT EXISTS level_test_leads (
+          id SERIAL PRIMARY KEY,
+          prenom TEXT NOT NULL,
+          email TEXT NOT NULL,
+          niveau INTEGER NOT NULL,
+          score INTEGER NOT NULL,
+          consent BOOLEAN NOT NULL DEFAULT FALSE,
+          unsub_token TEXT NOT NULL,
+          unsubscribed BOOLEAN NOT NULL DEFAULT FALSE,
+          email_sent BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`);
+        await pool.query('CREATE INDEX IF NOT EXISTS level_test_leads_email_idx ON level_test_leads (LOWER(email))');
+      })().catch(err => { tablePromise = null; throw err; });
+    }
+    return tablePromise;
+  }
+
+  // Limite simple en mémoire : 10 envois par heure et par visiteur (évite qu'on s'en serve pour inonder des boîtes mail).
+  const hits = new Map();
+  function tooMany(req) {
+    const ip = String(req.headers['cf-connecting-ip'] || req.ip || 'x');
+    const now = Date.now();
+    const list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
+    list.push(now);
+    hits.set(ip, list);
+    if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(t => now - t < 3600e3)) hits.delete(k);
+    return list.length > 10;
+  }
+
+  // Notification push sur le téléphone du gérant (sans email ni nom de famille : ça passe par un serveur tiers).
+  async function notifyPhone(title, message) {
+    const topic = process.env.NTFY_TOPIC;
+    if (!topic) return;
+    const fetchFn = typeof fetch === 'function' ? fetch : require('node-fetch');
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const r = await fetchFn('https://ntfy.sh/' + encodeURIComponent(topic), {
+        method: 'POST',
+        headers: { Title: title, Priority: 'default', Tags: 'mortar_board', Click: APP_URL() + '/admin-gerant.html' },
+        body: message,
+        signal: ctrl.signal,
+      });
+      if (!r.ok) console.error('[test-niveau] ntfy HTTP', r.status);
+    } catch (err) {
+      const hidden = String(err && err.message).split(topic).join('***').split(encodeURIComponent(topic)).join('***');
+      console.error('[test-niveau] ntfy échec :', hidden);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  router.post('/api/test-niveau', async (req, res) => {
+    try {
+      const b = req.body || {};
+      if (b.website) return res.json({ ok: true }); // champ piège : seuls les robots le remplissent
+      if (tooMany(req)) return res.status(429).json({ error: 'Trop de demandes. Réessaie un peu plus tard.' });
+
+      const prenom = String(b.prenom || '').replace(/[<>]/g, '').trim().slice(0, 60);
+      const email = String(b.email || '').trim().toLowerCase();
+      const niveau = Number(b.niveau);
+      const score = Number(b.score);
+      if (!prenom) return res.status(400).json({ error: 'Indique ton prénom.' });
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ error: 'Cette adresse email ne semble pas valide.' });
+      if (b.consent !== true) return res.status(400).json({ error: 'Coche la case pour recevoir ton résultat.' });
+      if (!Number.isInteger(niveau) || niveau < 1 || niveau > 5 || !Number.isInteger(score) || score < 0 || score > 10) {
+        return res.status(400).json({ error: 'Résultat invalide.' });
+      }
+
+      await ensureTable();
+      const recent = await pool.query(
+        `SELECT 1 FROM level_test_leads WHERE LOWER(email) = $1 AND email_sent = TRUE AND created_at > NOW() - INTERVAL '24 hours' LIMIT 1`, [email]);
+      if (recent.rows.length) return res.json({ ok: true, already: true });
+
+      const token = crypto.randomBytes(24).toString('hex');
+      const ins = await pool.query(
+        `INSERT INTO level_test_leads (prenom, email, niveau, score, consent, unsub_token)
+         VALUES ($1, $2, $3, $4, TRUE, $5) RETURNING id`,
+        [prenom, email, niveau, score, token]);
+      const id = ins.rows[0].id;
+
+      let emailSent = false;
+      if (typeof sendEmail === 'function') {
+        const unsubUrl = `${APP_URL()}/api/test-niveau/desinscription?t=${token}`;
+        const mail = buildEmail({ prenom, niveau, score, unsubUrl });
+        emailSent = !!(await sendEmail(email, mail.subject, mail.html, mail.text));
+        if (emailSent) await pool.query('UPDATE level_test_leads SET email_sent = TRUE WHERE id = $1', [id]);
+      }
+
+      notifyPhone('Nouveau test de niveau', `${prenom} : ${LEVELS[niveau].nom} (${score}/10)`).catch(() => {});
+      res.json({ ok: true, emailSent });
+    } catch (err) {
+      console.error('[test-niveau]', err.message);
+      res.status(500).json({ error: 'Une erreur est survenue. Réessaie dans un instant.' });
+    }
+  });
+
+  router.get('/api/test-niveau/desinscription', async (req, res) => {
+    let message = 'Ce lien n\'est pas valide.';
+    const t = String(req.query.t || '');
+    if (/^[a-f0-9]{48}$/.test(t)) {
+      try {
+        await ensureTable();
+        const r = await pool.query('UPDATE level_test_leads SET unsubscribed = TRUE WHERE unsub_token = $1 RETURNING id', [t]);
+        if (r.rows.length) message = 'Tu es bien désinscrit(e). Tu ne recevras plus d\'emails de notre part à ce sujet.';
+      } catch (err) {
+        console.error('[test-niveau/desinscription]', err.message);
+        message = 'Une erreur est survenue. Réessaie dans un instant.';
+      }
+    }
+    res.set('Cache-Control', 'no-store');
+    res.type('html').send(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Désinscription — Médin'Immersion</title></head><body style="margin:0;background:#0F3D26;font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;"><div style="background:#fff;border-radius:20px;padding:32px 24px;max-width:420px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#0F3D26;margin-bottom:12px;">Médin'Immersion</div><p style="font-size:15px;line-height:1.6;color:#1A1A1A;margin:0 0 20px;">${escapeHtml(message)}</p><a href="/" style="color:#1B5E3A;font-weight:700;">Retour au site</a></div></body></html>`);
+  });
+
+  router.get('/api/admin/test-niveau/leads', opts.requireAdmin, async (req, res) => {
+    try {
+      await ensureTable();
+      const r = await pool.query(
+        'SELECT id, prenom, email, niveau, score, consent, unsubscribed, email_sent, created_at FROM level_test_leads ORDER BY created_at DESC LIMIT 500');
+      res.json(r.rows);
+    } catch (err) {
+      console.error('[test-niveau/leads]', err.message);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  return router;
+};
+
+module.exports.buildEmail = buildEmail;
+module.exports.LEVELS = LEVELS;

@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Test de niveau d'arabe gratuit — Médin'Immersion</title>
+<meta name="description" content="Teste ton niveau d'arabe en 2 minutes avec 10 questions. Gratuit, sans inscription. Découvre par quel niveau commencer parmi les 11 niveaux de Médin'Immersion.">
+<link rel="canonical" href="https://medinimmersion.com/test-niveau">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png">
+<style>
+:root{--green:#1B5E3A;--green-deep:#0F3D26;--gold:#B8953A;--gold-light:#D4A843;--cream:#FDFAF3;--beige:#EDE4C8;--text:#1A1A1A;--text-muted:#5A5247;--white:#FFFFFF;--danger:#A33A2B;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--green-deep);min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:1rem;position:relative;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(184,149,58,0.16),transparent 60%);pointer-events:none;}
+.card{background:var(--white);border-radius:24px;padding:1.75rem 1.25rem 2rem;width:100%;max-width:520px;margin:1rem auto;position:relative;box-shadow:0 32px 100px rgba(0,0,0,0.35);}
+.brand{text-align:center;margin-bottom:1.25rem;}
+.brand img{height:48px;}
+.brand small{display:block;margin-top:.35rem;font-size:.78rem;color:var(--gold);font-weight:600;letter-spacing:.04em;}
+[hidden]{display:none !important;}
+.ar{font-family:'Amiri',serif;direction:rtl;}
+h1{font-family:'Cormorant Garamond',serif;font-size:2rem;line-height:1.15;font-weight:700;color:var(--green-deep);text-align:center;margin-bottom:.75rem;}
+.salam{font-family:'Amiri',serif;font-size:1.5rem;color:var(--gold);text-align:center;direction:rtl;margin-bottom:.5rem;}
+.lead{color:var(--text-muted);font-size:.98rem;line-height:1.7;text-align:center;margin-bottom:1.25rem;}
+.pills{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.25rem;}
+.pill{background:var(--cream);border:1px solid var(--beige);color:var(--green-deep);font-size:.82rem;font-weight:600;padding:.4rem .8rem;border-radius:50px;}
+.tip{background:var(--cream);border-radius:14px;padding:.9rem 1rem;color:var(--text-muted);font-size:.88rem;line-height:1.6;margin-bottom:1.5rem;}
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--green-deep);padding:1rem 1.5rem;border-radius:50px;font:700 1rem 'DM Sans',sans-serif;text-decoration:none;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(184,149,58,.3);min-height:52px;}
+.btn:disabled{opacity:.6;cursor:default;}
+.btn-ghost{background:transparent;color:var(--green);border:1.5px solid var(--beige);box-shadow:none;font-weight:600;font-size:.92rem;margin-top:.7rem;}
+.progress{height:8px;background:var(--beige);border-radius:8px;overflow:hidden;margin-bottom:.5rem;}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:8px;transition:width .3s;}
+.count{font-size:.8rem;color:var(--text-muted);font-weight:600;margin-bottom:1.1rem;}
+.q{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;color:var(--green-deep);line-height:1.3;margin-bottom:1rem;}
+.big{background:var(--cream);border:1px solid var(--beige);border-radius:16px;padding:1rem;text-align:center;font-family:'Amiri',serif;direction:rtl;font-size:3.2rem;line-height:1.6;color:var(--green-deep);margin-bottom:1rem;}
+.big.mid{font-size:2.3rem;}
+.opts{display:flex;flex-direction:column;gap:.6rem;}
+.opt{display:block;width:100%;text-align:left;background:var(--white);border:1.5px solid var(--beige);border-radius:14px;padding:.95rem 1rem;font:500 1rem 'DM Sans',sans-serif;color:var(--text);cursor:pointer;min-height:54px;-webkit-tap-highlight-color:transparent;}
+.opt.ar-opt{font-family:'Amiri',serif;font-size:1.7rem;direction:rtl;text-align:right;line-height:1.5;padding:.55rem 1rem;}
+.opt:active{background:var(--cream);}
+.opt.sel{border-color:var(--green);background:rgba(27,94,58,.08);font-weight:700;}
+.opt.idk{border-style:dashed;color:var(--text-muted);font-size:.92rem;min-height:48px;}
+.opts.locked .opt{pointer-events:none;}
+.badge{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--green),#2A7A50);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:0 8px 32px rgba(27,94,58,.35);}
+.badge b{font-family:'Cormorant Garamond',serif;font-size:2.4rem;line-height:1;}
+.badge span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:.15rem;}
+.score{text-align:center;color:var(--text-muted);font-size:.88rem;margin-bottom:1rem;}
+.rtitle{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--green-deep);text-align:center;line-height:1.25;margin-bottom:.6rem;}
+.rtext{color:var(--text-muted);font-size:.95rem;line-height:1.7;text-align:center;margin-bottom:.6rem;}
+.note{font-size:.8rem;color:var(--text-muted);text-align:center;margin-bottom:1.25rem;font-style:italic;}
+.mail{background:var(--cream);border:1px solid var(--beige);border-radius:18px;padding:1.1rem 1rem;margin-top:1.5rem;}
+.mail h2{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--green-deep);margin-bottom:.35rem;}
+.mail p.sub{font-size:.85rem;color:var(--text-muted);line-height:1.55;margin-bottom:.9rem;}
+.mail label.f{display:block;font-size:.8rem;font-weight:600;color:var(--green-deep);margin:.6rem 0 .25rem;}
+.mail input[type=text],.mail input[type=email]{width:100%;border:1.5px solid var(--beige);border-radius:12px;padding:.8rem .9rem;font:400 1rem 'DM Sans',sans-serif;background:#fff;color:var(--text);min-height:48px;}
+.mail input:focus{outline:2px solid var(--green);border-color:var(--green);}
+.check{display:flex;gap:.6rem;align-items:flex-start;margin:.9rem 0 1rem;font-size:.8rem;line-height:1.5;color:var(--text-muted);}
+.check input{margin-top:.2rem;width:20px;height:20px;flex-shrink:0;accent-color:var(--green);}
+.err{color:var(--danger);font-size:.85rem;margin:.6rem 0 0;min-height:1.2em;}
+.ok{background:rgba(27,94,58,.1);border:1px solid rgba(27,94,58,.3);color:var(--green-deep);border-radius:12px;padding:.9rem 1rem;font-size:.92rem;line-height:1.6;text-align:center;}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+.foot{text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:1.5rem;}
+.foot a{color:var(--green);}
+@media (min-width:520px){body{padding:2rem;}.card{padding:2.25rem 2rem 2.5rem;}}
+@media (prefers-reduced-motion:reduce){.progress>i{transition:none;}}
+</style></head><body>
+<main class="card" id="app">
+  <div class="brand"><img src="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png" alt="Médin'Immersion"><small>L'apprentissage en action</small></div>
+
+  <!-- Accueil -->
+  <section id="s-intro">
+    <div class="salam" lang="ar">السَّلَامُ عَلَيْكُمْ</div>
+    <h1>Test de niveau d'arabe</h1>
+    <p class="lead">Découvre en 2 minutes par quel niveau commencer parmi les 11 niveaux de Médin'Immersion.</p>
+    <div class="pills"><span class="pill">10 questions</span><span class="pill">2 minutes</span><span class="pill">Gratuit</span></div>
+    <p class="tip">Tu ne sais pas ? Choisis « Je ne sais pas » plutôt que de deviner : ton résultat sera plus juste.</p>
+    <button class="btn" id="start" type="button">Commencer le test</button>
+  </section>
+
+  <!-- Questions -->
+  <section id="s-quiz" hidden aria-live="polite">
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+    <div class="count" id="count"></div>
+    <h2 class="q" id="qText"></h2>
+    <div class="big" id="qBig" lang="ar" hidden></div>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- Résultat -->
+  <section id="s-result" hidden>
+    <div class="badge"><span>Niveau</span><b id="rNum">1</b></div>
+    <h1 class="rtitle" id="rTitle" style="font-size:1.6rem"></h1>
+    <p class="score" id="rScore"></p>
+    <p class="rtext" id="rText"></p>
+    <p class="note">Résultat indicatif : ton niveau exact se précise au fil des cours.</p>
+    <a class="btn" id="cta" href="/inscription">Commencer mes cours</a>
+    <a class="btn btn-ghost" href="/nos-cours">Voir les cours</a>
+
+    <div class="mail" id="mailBox">
+      <h2>Recevoir mon résultat par email</h2>
+      <p class="sub">Garde ton niveau et reçois ce qu'il faut pour bien commencer.</p>
+      <form id="mailForm" novalidate>
+        <label class="f" for="prenom">Prénom</label>
+        <input type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="60" required>
+        <label class="f" for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required>
+        <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="check"><input type="checkbox" id="consent"><span>J'accepte de recevoir mon résultat et des messages de Médin'Immersion par email. Je peux me désinscrire à tout moment.</span></label>
+        <button class="btn" id="send" type="submit">Recevoir mon résultat</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+      <div class="ok" id="okMsg" hidden></div>
+    </div>
+
+    <a class="btn btn-ghost" id="share" href="#" target="_blank" rel="noopener">Partager le test avec un ami</a>
+    <button class="btn btn-ghost" id="retry" type="button">Refaire le test</button>
+  </section>
+
+  <p class="foot">© Médin'Immersion · <a href="/">Retour au site</a></p>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  // ── Questions : 3 de lecture, 3 de vocabulaire de base, 2 de grammaire, 2 plus avancées ──
+  // opts : le texte ; c = index de la bonne réponse ; ar = les choix sont en arabe
+  var QUESTIONS = [
+    { tier:'A', q:'Comment s\'appelle cette lettre ?', big:'ش', opts:['Sîn','Chîn','Nûn','Tâ'], c:1 },
+    { tier:'A', q:'Comment se lit cette syllabe ?', big:'بُ', opts:['bi','ba','bou','bâ'], c:2 },
+    { tier:'A', q:'Quel mot contient un son long « â » ?', opts:['دَرْسٌ','كِتَابٌ','مُدَرِّسٌ','قَلَمٌ'], ar:true, c:1 },
+    { tier:'B', q:'Que signifie ce mot ?', big:'أَخٌ', mid:true, opts:['Un père','Un frère','Un oncle','Un ami'], c:1 },
+    { tier:'B', q:'Que signifie ce mot ?', big:'ثَلَاثَةٌ', mid:true, opts:['Deux','Trois','Cinq','Sept'], c:1 },
+    { tier:'B', q:'Que signifie ce mot ?', big:'أَزْرَقُ', mid:true, opts:['Rouge','Bleu','Vert','Blanc'], c:1 },
+    { tier:'C', q:'Comment dit-on « Ceci est un livre » ?', opts:['هَذَا كِتَابٌ','هَذِهِ كِتَابٌ','هِيَ كِتَابٌ','هُمْ كِتَابٌ'], ar:true, c:0 },
+    { tier:'C', q:'Que signifie ce verbe ?', big:'كَتَبَ', mid:true, opts:['Il écrit','Il a écrit','Écris !','Une écriture'], c:1 },
+    { tier:'D', q:'Que signifie ce mot ?', big:'طَبِيبٌ', mid:true, opts:['Un médecin','Un professeur','Un cuisinier','Un chauffeur'], c:0 },
+    { tier:'D', q:'Quel est le pluriel de « كِتَابٌ » (livre) ?', opts:['كِتَابُونَ','كُتُبٌ','كِتَابَانِ','كَاتِبُونَ'], ar:true, c:1 }
+  ];
+
+  // ── Résultats (d'après les livres des 11 niveaux) ──
+  var LEVELS = {
+    1:{ num:'1',  titre:'Tu commences par la lecture',
+        texte:'Tu vas apprendre à lire l\'arabe avec une prononciation soignée : les lettres, leurs points d\'articulation, puis une lecture fluide et une écriture correcte.' },
+    2:{ num:'2',  titre:'Tu sais lire : place au vocabulaire',
+        texte:'Tu vas construire ton vocabulaire de base : la famille, les chiffres, les couleurs, les jours, le corps, les vêtements, la maison, l\'école, la mosquée…' },
+    3:{ num:'3',  titre:'Tu es prêt(e) pour la grammaire',
+        texte:'Tu vas apprendre à construire des phrases : les types de mots, les pronoms démonstratifs et les différents temps, avec des textes et des exercices après chaque leçon.' },
+    4:{ num:'4',  titre:'Tu enrichis ton vocabulaire en contexte',
+        texte:'Tu vas élargir ton vocabulaire (cuisine, restaurant, transports, médecine…) à travers des textes sur la langue arabe, le Prophète صلى الله عليه وسلم et le noble Coran.' },
+    5:{ num:'5+', titre:'Tu as déjà une belle base',
+        texte:'Tu peux viser les niveaux avancés : textes plus riches, biographies, rhétorique et poésie, grammaire et morphologie. Ton niveau exact se précisera avec ton professeur.' }
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { i:0, answers:[], level:1, score:0 };
+
+  function show(id){
+    ['s-intro','s-quiz','s-result'].forEach(function(s){ $(s).hidden = (s !== id); });
+    window.scrollTo(0,0);
+  }
+
+  function shuffled(n){
+    var a = []; for (var k=0;k<n;k++) a.push(k);
+    for (var j=a.length-1;j>0;j--){ var r=Math.floor(Math.random()*(j+1)); var t=a[j]; a[j]=a[r]; a[r]=t; }
+    return a;
+  }
+
+  function renderQuestion(){
+    var q = QUESTIONS[state.i];
+    $('count').textContent = 'Question ' + (state.i+1) + ' sur ' + QUESTIONS.length;
+    $('barFill').style.width = (state.i / QUESTIONS.length * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', String(state.i));
+    $('qText').textContent = q.q;
+    var big = $('qBig');
+    if (q.big){ big.hidden = false; big.textContent = q.big; big.className = 'big' + (q.mid ? ' mid' : ''); } else { big.hidden = true; }
+    var box = $('opts'); box.innerHTML = ''; box.className = 'opts';
+    shuffled(q.opts.length).forEach(function(idx){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt' + (q.ar ? ' ar-opt' : '');
+      if (q.ar) b.setAttribute('lang','ar');
+      b.textContent = q.opts[idx];
+      b.addEventListener('click', function(){ choose(b, idx); });
+      box.appendChild(b);
+    });
+    var idk = document.createElement('button');
+    idk.type = 'button'; idk.className = 'opt idk'; idk.textContent = 'Je ne sais pas';
+    idk.addEventListener('click', function(){ choose(idk, -1); });
+    box.appendChild(idk);
+  }
+
+  function choose(btn, idx){
+    var box = $('opts');
+    if (box.className.indexOf('locked') !== -1) return;
+    box.className += ' locked';
+    btn.classList.add('sel');
+    state.answers[state.i] = idx;
+    setTimeout(function(){
+      state.i++;
+      if (state.i >= QUESTIONS.length) finish(); else renderQuestion();
+    }, 320);
+  }
+
+  // Niveau : on passe chaque palier à la suite ; le premier non réussi donne le niveau.
+  function compute(answers){
+    var by = { A:0, B:0, C:0, D:0 }, n = { A:0, B:0, C:0, D:0 }, total = 0;
+    QUESTIONS.forEach(function(q, k){
+      n[q.tier]++;
+      if (answers[k] === q.c){ by[q.tier]++; total++; }
+    });
+    var level;
+    if (by.A < 2) level = 1;
+    else if (by.B < 2) level = 2;
+    else if (by.C < n.C) level = 3;
+    else if (by.D < n.D) level = 4;
+    else level = 5;
+    return { level: level, score: total };
+  }
+
+  function finish(){
+    var r = compute(state.answers);
+    state.level = r.level; state.score = r.score;
+    var lv = LEVELS[r.level];
+    $('barFill').style.width = '100%';
+    $('rNum').textContent = lv.num;
+    $('rTitle').textContent = lv.titre;
+    $('rScore').textContent = 'Tu as répondu juste à ' + r.score + ' question' + (r.score > 1 ? 's' : '') + ' sur ' + QUESTIONS.length + '.';
+    $('rText').textContent = lv.texte;
+    $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Teste ton niveau d\'arabe en 2 minutes (gratuit) : ' + location.origin + '/test-niveau');
+    show('s-result');
+  }
+
+  $('start').addEventListener('click', function(){
+    state.i = 0; state.answers = [];
+    show('s-quiz'); renderQuestion();
+  });
+  $('retry').addEventListener('click', function(){
+    state.i = 0; state.answers = [];
+    show('s-quiz'); renderQuestion();
+  });
+
+  // ── Envoi du résultat par email ──
+  $('mailForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var err = $('err'); err.textContent = '';
+    var prenom = $('prenom').value.trim(), email = $('email').value.trim();
+    if (!prenom){ err.textContent = 'Indique ton prénom.'; $('prenom').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = 'Cette adresse email ne semble pas valide.'; $('email').focus(); return; }
+    if (!$('consent').checked){ err.textContent = 'Coche la case pour recevoir ton résultat.'; return; }
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Envoi…';
+    fetch('/api/test-niveau', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ prenom:prenom, email:email, consent:true, niveau:state.level, score:state.score, website:$('website').value })
+    }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, d:d }; }); })
+    .then(function(res){
+      if (!res.ok){ err.textContent = (res.d && res.d.error) || 'Une erreur est survenue. Réessaie dans un instant.'; btn.disabled = false; btn.textContent = 'Recevoir mon résultat'; return; }
+      $('mailForm').hidden = true; $('okMsg').hidden = false;
+      $('okMsg').textContent = res.d.already ? 'Un email t\'a déjà été envoyé récemment : pense à regarder tes spams.'
+        : (res.d.emailSent === false ? 'Ton résultat est enregistré. L\'email n\'a pas pu partir pour le moment : garde cette page ouverte.'
+        : 'C\'est envoyé ! Regarde ta boîte mail (et tes spams).');
+    }).catch(function(){
+      err.textContent = 'Connexion impossible. Vérifie ta connexion et réessaie.'; btn.disabled = false; btn.textContent = 'Recevoir mon résultat';
+    });
+  });
+
+  // Pour les tests automatiques
+  window.__niveau = { compute: compute, QUESTIONS: QUESTIONS };
+})();
+</script>
+</body></html>

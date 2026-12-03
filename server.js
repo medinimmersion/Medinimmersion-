@@ -512,6 +512,7 @@ const routeFiles = [
   'boutique',
   'gerant-notifications',
   'telegram-quiz',
+  'test-niveau',
 ];
 
 for (const name of routeFiles) {
@@ -577,7 +578,7 @@ const htmlPages = [
   'inscription', 'espace-eleve', 'espace-professeur',
   'admin-gerant', 'reset-password', 'merci', 'kalam', 'kalam-test', 'kalam-live', 'kalam-ai', 'boutique',
   'blog', 'blog-apprendre-arabe-immersion', 'blog-choisir-professeur-coran', 'blog-cours-arabe-intensif-medine',
-  'cgv-cgu', 'panier',
+  'cgv-cgu', 'panier', 'test-niveau',
 ];
 
 htmlPages.forEach(page => {
