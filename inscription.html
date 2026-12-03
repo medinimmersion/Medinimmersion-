@@ -226,7 +226,7 @@ footer{background:var(--green-deep);color:var(--white);}
         <!-- Offre essai gratuit : visible seulement avec le lien de la pub (?offre=essai) -->
         <div id="offerBanner" style="display:none;background:var(--cream);border:2px solid var(--gold-pale);border-radius:16px;padding:0.9rem 1rem;margin-bottom:1rem;font-size:0.85rem;line-height:1.55;">
           <strong style="color:var(--green);">🎁 Offre : 20 minutes de Coran gratuites</strong><br>Le plus rapide : réservez directement sur WhatsApp, en 30 secondes.<br>
-          <a id="offerWA" href="https://wa.me/213659668685" target="_blank" rel="noopener" class="wa-btn" style="margin-top:0.7rem;">Cours sur Zoom via WhatsApp</a>
+          <a id="offerWA" href="https://wa.me/213659668685" target="_blank" rel="noopener" class="wa-btn" style="margin-top:0.7rem;">Réserve ton cours Zoom via WhatsApp</a>
         </div>
         <!-- Mini-formulaire « essai gratuit » : visible seulement avec le lien de l'offre -->
         <div id="miniForm" style="display:none;">
@@ -444,7 +444,7 @@ function initOffer(){
   if(!offerOn)return; // visiteur direct : formulaire normal, rien de l'offre
   document.getElementById('offerBanner').style.display='block';
   {
-    const txt='Salam aleykoum, je voudrais mon essai gratuit de 20 minutes de Coran.\nPrénom : \nFrère / Sœur : \nJour et heure souhaités (heure de mon pays) : \nEmail (facultatif, pour recevoir vos actualités) : '+(offerSrc?'\n(Source : '+offerSrc+')':'');
+    const txt='Salam aleykoum, je voudrais réserver mon cours Zoom gratuit de 20 minutes de Coran.\nMon prénom : '+(offerSrc?'\n(Source : '+offerSrc+')':'');
     document.getElementById('offerWA').href='https://wa.me/213659668685?text='+encodeURIComponent(txt);
   }
   // mini-formulaire à la place du formulaire complet
