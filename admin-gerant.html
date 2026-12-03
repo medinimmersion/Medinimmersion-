@@ -504,7 +504,7 @@ async function loadFreeTrials(){
       const course=x.course_type==='double_immersion'?'Double Immersion':'Coran';
       return `<div class="row">
         <div class="r-top"><div><div class="name">${esc(x.prenom)} ${esc(x.nom)}${x.kounia?' ('+esc(x.kounia)+')':''}</div>
-          <div class="meta">${esc(course)} · demande : <strong>${esc(x.student_label)}</strong> (${esc(x.tz)})<br>À Alger : <strong>${esc(x.owner_label)}</strong>${x.source?'<br>Source : '+esc(x.source):''}<br>WhatsApp : ${esc(x.whatsapp)}</div></div>
+          <div class="meta">${esc(course)} · demande : <strong>${esc(x.student_label)}</strong> (${esc(x.tz)})<br>À Alger : <strong>${esc(x.owner_label)}</strong>${x.source?'<br>Source : '+esc(x.source):''}<br>WhatsApp : ${esc(x.whatsapp)}${x.trial_only?'<br>🎁 <strong>Essai seul</strong> : pas de cours choisi, le compte s\'active quand vous confirmez':''}</div></div>
           <span class="badge ${st[1]}">${st[0]}</span></div>
         <div class="acts">
           <a class="btn btn-ok" href="${esc(x.wa_confirm)}" target="_blank" rel="noopener" onclick="setTrial(${x.id},'confirmed')">✅ Confirmer + WhatsApp</a>

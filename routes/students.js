@@ -4,6 +4,7 @@
  * Does NOT own: bookings (see bookings.js)
  */
 'use strict';
+const crypto = require('crypto');
 
 module.exports = function (pool, opts) {
   const { hashPassword, generateToken,  sendEmail, sendWhatsApp, requireAdmin, requireStudentAuth, pool: db } = opts;
@@ -125,26 +126,38 @@ module.exports = function (pool, opts) {
     }).format(new Date(utcMs));
   }
 
-  // Enregistre la demande. Renvoie null (case non cochée / cours non éligible) ou { ok, ... }.
-  async function recordFreeTrial(student, courseType, body) {
-    if (!body || !body.trial_requested) return null;
-    if (!TRIAL_COURSES.includes(courseType)) return null;
+  // Contrôle des champs jour / heure / fuseau / source. Renvoie null si invalide, sinon les valeurs nettoyées.
+  function parseTrial(body) {
+    if (!body) return null;
     const date = String(body.trial_date || '');
     const time = String(body.trial_time || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { ok: false };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
     const tz = validTz(body.trial_tz) ? body.trial_tz : 'Europe/Paris';
     const utc = localToUtcMs(date, time, tz);
     const now = Date.now();
-    if (!Number.isFinite(utc) || utc < now + 2 * 3600e3 || utc > now + 45 * 24 * 3600e3) return { ok: false };
+    if (!Number.isFinite(utc) || utc < now + 2 * 3600e3 || utc > now + 45 * 24 * 3600e3) return null;
     const source = String(body.trial_source || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || null;
+    return { date, time, tz, utc, source };
+  }
+
+  async function insertTrial(studentId, courseType, t) {
     await ensureTrialTable();
     const r = await pool.query(
       `INSERT INTO free_trials (student_id, course_type, slot_date, slot_time, tz, starts_at, source)
        VALUES ($1, $2, $3, $4, $5, to_timestamp($6), $7)
        ON CONFLICT (student_id) DO NOTHING RETURNING id`,
-      [student.id, courseType, date, time, tz, utc / 1000, source]);
+      [studentId, courseType, t.date, t.time, t.tz, t.utc / 1000, t.source]);
     if (!r.rows.length) return { ok: false };
-    return { ok: true, id: r.rows[0].id, tz, utc, source, studentLabel: fmtSlot(utc, tz), ownerLabel: fmtSlot(utc, OWNER_TZ) };
+    return { ok: true, id: r.rows[0].id, tz: t.tz, utc: t.utc, source: t.source, studentLabel: fmtSlot(t.utc, t.tz), ownerLabel: fmtSlot(t.utc, OWNER_TZ) };
+  }
+
+  // Essai demandé en plus d'une inscription à un cours. Renvoie null (pas demandé / non éligible) ou { ok, ... }.
+  async function recordFreeTrial(student, courseType, body) {
+    if (!body || !body.trial_requested) return null;
+    if (!TRIAL_COURSES.includes(courseType)) return null;
+    const t = parseTrial(body);
+    if (!t) return { ok: false };
+    return insertTrial(student.id, courseType, t);
   }
 
   const waLinkTo = (digits, text) =>
@@ -155,11 +168,98 @@ module.exports = function (pool, opts) {
     return d.length >= 8 && d.length <= 15 ? d : '';
   }
   // Messages WhatsApp prêts à envoyer à l'élève (le gérant les relit avant d'envoyer).
-  function trialMessages(prenom, studentLabel) {
+  // trialOnly = élève venu seulement pour l'essai (pas encore de cours) : on lui rappelle où choisir son cours.
+  function trialMessages(prenom, studentLabel, trialOnly) {
+    const space = trialOnly ? ` Vous pouvez aussi vous connecter à votre espace (${process.env.APP_URL || 'https://medinimmersion.com'}/espace-eleve) pour choisir votre cours.` : '';
     return {
-      confirm: `Salam alaykoum ${prenom}, c'est Médin'Immersion. Votre cours gratuit de ${TRIAL_MINUTES} minutes de Coran est confirmé le ${studentLabel} (heure de votre pays). Nous vous écrirons ici avant le cours pour vous donner le lien. Barakallahu fikum.`,
+      confirm: `Salam alaykoum ${prenom}, c'est Médin'Immersion. Votre cours gratuit de ${TRIAL_MINUTES} minutes de Coran est confirmé le ${studentLabel} (heure de votre pays). Nous vous écrirons ici avant le cours pour vous donner le lien.${space} Barakallahu fikum.`,
       decline: `Salam alaykoum ${prenom}, c'est Médin'Immersion. Merci pour votre demande de cours gratuit de ${TRIAL_MINUTES} minutes de Coran. L'horaire demandé (${studentLabel}) n'est pas disponible. Pouvez-vous nous proposer un autre jour ou une autre heure ? Barakallahu fikum.`,
     };
+  }
+
+  const BTN_STYLE = 'display:inline-block;color:white;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:bold;margin:4px 8px 4px 0;font-family:sans-serif;';
+
+  // Bloc « cours gratuit » de l'email du gérant (créneau + boutons WhatsApp Confirmer / Autre horaire).
+  function ownerTrialBlockHtml(prenom, whatsapp, trial, trialOnly) {
+    const msg = trialMessages(prenom, trial.studentLabel, trialOnly);
+    const dg = waDigitsOf(whatsapp);
+    return `
+        <div style="margin-top:20px;padding:14px;border:2px solid #c9a227;border-radius:8px;font-family:sans-serif;">
+          <h3 style="margin:0 0 8px 0;">🎁 Cours gratuit de ${TRIAL_MINUTES} minutes (Coran)${trialOnly ? ' : essai seulement' : ''}</h3>
+          <p style="margin:4px 0;">Horaire demandé : <strong>${trial.studentLabel}</strong> (fuseau de l'élève : ${trial.tz})</p>
+          <p style="margin:4px 0;">À Alger : <strong>${trial.ownerLabel}</strong></p>
+          ${trial.source ? `<p style="margin:4px 0;">Source : ${trial.source}</p>` : ''}
+          <p style="margin:12px 0 4px 0;">
+            <a href="${waLinkTo(dg, msg.confirm)}" style="${BTN_STYLE}background:#25D366;">Confirmer ce créneau (WhatsApp)</a>
+            <a href="${waLinkTo(dg, msg.decline)}" style="${BTN_STYLE}background:#8a6d1f;">Demander un autre horaire (WhatsApp)</a>
+          </p>
+          ${dg ? '' : `<p style="margin:4px 0;color:#888;">Numéro non international : ouvre WhatsApp, choisis l'élève puis envoie le message.</p>`}
+          <p style="margin:4px 0;color:#666;font-size:0.9em;">Tu peux aussi gérer la demande dans l'espace gérant, onglet « Cours gratuits ».</p>
+        </div>`;
+  }
+
+  // Adresse(s) de notification du gérant (réglable dans Espace Gérant > Notifications).
+  async function ownerRecipient() {
+    let to = OWNER_EMAIL;
+    try {
+      const s = await pool.query(`SELECT value FROM cms_content WHERE page_key = 'gerant-settings' AND field_key = 'notif_email'`);
+      if (s.rows[0] && s.rows[0].value) to = s.rows[0].value;
+    } catch (e) { console.error('[students/notif-email-lookup]', e.message); }
+    return to;
+  }
+
+  // Inscription « essai gratuit seulement » : un compte sans cours, sans réservation et sans paiement.
+  // Le compte reste « en attente » ; il devient actif quand le gérant confirme l'essai (voir PUT free-trials).
+  async function registerTrialOnly(req, res) {
+    const { nom, prenom, kounia, whatsapp, email, gender, password } = req.body;
+    const t = parseTrial(req.body);
+    if (!t) return res.status(400).json({ error: 'Choisissez un jour et une heure valides pour votre essai gratuit (de demain à dans 30 jours).' });
+    if (!password || String(password).length < 4) return res.status(400).json({ error: 'Choisissez un mot de passe (4 caractères minimum).' });
+
+    const inserted = await pool.query(
+      `INSERT INTO students (nom, prenom, kounia, whatsapp, email, gender, password_hash, validation_status, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', 'active') RETURNING id, nom, prenom, kounia, whatsapp, email, gender, validation_status`,
+      [nom.trim(), prenom.trim(), kounia || null, whatsapp.trim(), email.trim().toLowerCase(), gender || null, hashPassword(String(password))]
+    );
+    const student = inserted.rows[0];
+    const trial = await insertTrial(student.id, 'coran', t);
+    if (!trial.ok) return res.status(500).json({ error: 'Erreur serveur' });
+
+    notifyPhone(
+      'Cours gratuit 20 min demande',
+      `${prenom} ${nom} (essai seulement) : ${trial.studentLabel} (${trial.tz}), soit ${trial.ownerLabel} à Alger${trial.source ? ', source ' + trial.source : ''}. Ouvre l'espace gérant > Cours gratuits.`
+    ).catch(() => {});
+    whatsappConfirm(whatsapp).catch(() => {});
+
+    const ownerHtml = `
+        <h2>Nouvelle demande d'essai gratuit — MedinImmersion</h2>
+        <table style="border-collapse:collapse;font-family:sans-serif;">
+          <tr><td style="padding:6px 12px;font-weight:bold;">Nom</td><td style="padding:6px 12px;">${prenom} ${nom}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Kounia</td><td style="padding:6px 12px;">${kounia || '—'}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">WhatsApp</td><td style="padding:6px 12px;">${whatsapp}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Email</td><td style="padding:6px 12px;">${email}</td></tr>
+        </table>
+        <p style="font-family:sans-serif;color:#666;">Essai seulement : pas de cours choisi, rien à payer. Son compte s'active quand tu confirmes l'essai.</p>
+        ${ownerTrialBlockHtml(prenom, whatsapp, trial, true)}`;
+    try { await sendEmail(await ownerRecipient(), 'Demande d\'essai gratuit — MedinImmersion', ownerHtml); }
+    catch (e) { console.error('[students/trial-owner-email]', e.message); }
+
+    const studentHtml = `
+        <p dir="rtl" style="font-family:Amiri,serif;font-size:1.3em;text-align:center;">السلام عليكم ورحمة الله وبركاته</p>
+        <p>Cher(e) <strong>${prenom} ${nom}</strong>,</p>
+        <p>Votre compte a bien été créé et votre demande d'essai gratuit est enregistrée.</p>
+        <div style="margin:16px 0;padding:12px 14px;border:2px solid #c9a227;border-radius:8px;">
+          <p style="margin:0 0 6px 0;"><strong>🎁 Votre cours gratuit de ${TRIAL_MINUTES} minutes de Coran</strong></p>
+          <p style="margin:0 0 6px 0;">Horaire demandé : <strong>${trial.studentLabel}</strong> (heure de votre pays).</p>
+          <p style="margin:0;">Nous vérifions la disponibilité d'un professeur et nous vous confirmons par WhatsApp, ou nous vous proposons un autre horaire. Aucun paiement n'est nécessaire.</p>
+        </div>
+        <p>Une fois votre essai confirmé, vous pourrez vous connecter à votre espace sur <strong>${process.env.APP_URL || 'https://medinimmersion.com'}/espace-eleve</strong> avec votre email ou votre WhatsApp et le mot de passe que vous avez choisi, pour choisir votre cours.</p>
+        <p dir="rtl" style="font-family:Amiri,serif;font-size:1.3em;text-align:center;">بارك الله فيكم</p>`;
+    try { await sendEmail(email, 'Votre essai gratuit — MedinImmersion', studentHtml); }
+    catch (e) { console.error('[students/trial-student-email]', e.message); }
+
+    console.log('[student] Essai seul:', prenom, nom, whatsapp);
+    return res.json({ success: true, trial_only: true, student, free_trial: { id: trial.id, label: trial.studentLabel } });
   }
 
   function calcPrice(courseType, hours, format) {
@@ -178,17 +278,27 @@ module.exports = function (pool, opts) {
       }
 
       // Unique WhatsApp
+      // Compte déjà créé pour un essai gratuit (aucune réservation) : on indique où choisir son cours.
+      const noCourseHint = async (studentId) => {
+        try {
+          const b = await pool.query('SELECT 1 FROM bookings WHERE student_id = $1 LIMIT 1', [studentId]);
+          return b.rows.length ? '' : ' Vous avez déjà un compte : connectez-vous à votre espace pour choisir votre cours (si votre essai gratuit est confirmé), ou contactez-nous.';
+        } catch (e) { return ''; }
+      };
       const waCheck = await pool.query('SELECT id FROM students WHERE REPLACE(REPLACE(whatsapp, $1, $2), $3, $4) = REPLACE(REPLACE($5, $1, $2), $3, $4)',
         ['+', '', ' ', '', whatsapp]);
       if (waCheck.rows.length > 0) {
-        return res.status(409).json({ error: 'Ce numéro WhatsApp est déjà utilisé.' });
+        return res.status(409).json({ error: 'Ce numéro WhatsApp est déjà utilisé.' + await noCourseHint(waCheck.rows[0].id) });
       }
 
       // Unique email
       const emailCheck = await pool.query('SELECT id FROM students WHERE LOWER(email) = LOWER($1)', [email.trim()]);
       if (emailCheck.rows.length > 0) {
-        return res.status(409).json({ error: 'Cet email est déjà utilisé.' });
+        return res.status(409).json({ error: 'Cet email est déjà utilisé.' + await noCourseHint(emailCheck.rows[0].id) });
       }
+
+      // « Essai gratuit seulement » : compte sans cours ni paiement (voir registerTrialOnly)
+      if (req.body.trial_only) return await registerTrialOnly(req, res);
 
       if (!course_type || !hours || !format) {
         return res.status(400).json({ error: 'Type de cours, heures et format requis' });
@@ -277,23 +387,7 @@ module.exports = function (pool, opts) {
             : `<span style="font-family:sans-serif;color:#888;">Numéro non international : écris-lui directement depuis WhatsApp.</span>`}
           <a href="${waTeacherUrl}" style="${btnStyle}background:#0b6e4f;">Transmettre au professeur (WhatsApp)</a>
         </p>
-        ${trial ? (() => {
-          const msg = trialMessages(prenom, trial.studentLabel);
-          const dg = waDigitsOf(whatsapp);
-          return `
-        <div style="margin-top:20px;padding:14px;border:2px solid #c9a227;border-radius:8px;font-family:sans-serif;">
-          <h3 style="margin:0 0 8px 0;">🎁 Cours gratuit de ${TRIAL_MINUTES} minutes (Coran)</h3>
-          <p style="margin:4px 0;">Horaire demandé : <strong>${trial.studentLabel}</strong> (fuseau de l'élève : ${trial.tz})</p>
-          <p style="margin:4px 0;">À Alger : <strong>${trial.ownerLabel}</strong></p>
-          ${trial.source ? `<p style="margin:4px 0;">Source : ${trial.source}</p>` : ''}
-          <p style="margin:12px 0 4px 0;">
-            <a href="${waLinkTo(dg, msg.confirm)}" style="${btnStyle}background:#25D366;">Confirmer ce créneau (WhatsApp)</a>
-            <a href="${waLinkTo(dg, msg.decline)}" style="${btnStyle}background:#8a6d1f;">Demander un autre horaire (WhatsApp)</a>
-          </p>
-          ${dg ? '' : `<p style="margin:4px 0;color:#888;">Numéro non international : ouvre WhatsApp, choisis l'élève puis envoie le message.</p>`}
-          <p style="margin:4px 0;color:#666;font-size:0.9em;">Tu peux aussi gérer la demande dans l'espace gérant, onglet « Cours gratuits ».</p>
-        </div>`;
-        })() : ''}
+        ${trial ? ownerTrialBlockHtml(prenom, whatsapp, trial, false) : ''}
       `;
       await sendEmail(notifTo, 'Nouvelle inscription — MedinImmersion', ownerHtml);
 
@@ -416,17 +510,19 @@ module.exports = function (pool, opts) {
       const r = await pool.query(
         `SELECT t.id, t.status, t.course_type, t.slot_date, t.slot_time, t.tz, t.source, t.created_at,
                 EXTRACT(EPOCH FROM t.starts_at) * 1000 AS starts_ms,
-                s.prenom, s.nom, s.kounia, s.whatsapp, s.email
+                s.prenom, s.nom, s.kounia, s.whatsapp, s.email,
+                (SELECT COUNT(*) FROM bookings b WHERE b.student_id = s.id) AS n_bookings
            FROM free_trials t JOIN students s ON s.id = t.student_id
           ORDER BY (t.status = 'pending') DESC, t.starts_at ASC LIMIT 200`);
       const items = r.rows.map(t => {
         const ms = Math.round(Number(t.starts_ms));
         const tz = validTz(t.tz) ? t.tz : 'Europe/Paris';
         const studentLabel = fmtSlot(ms, tz);
-        const msg = trialMessages(t.prenom, studentLabel);
+        const trialOnly = Number(t.n_bookings) === 0;
+        const msg = trialMessages(t.prenom, studentLabel, trialOnly);
         const dg = waDigitsOf(t.whatsapp);
         return {
-          id: t.id, status: t.status, course_type: t.course_type, tz, source: t.source, created_at: t.created_at,
+          id: t.id, status: t.status, course_type: t.course_type, tz, source: t.source, created_at: t.created_at, trial_only: trialOnly,
           prenom: t.prenom, nom: t.nom, kounia: t.kounia, whatsapp: t.whatsapp, email: t.email,
           student_label: studentLabel, owner_label: fmtSlot(ms, OWNER_TZ), starts_ms: ms,
           wa_confirm: waLinkTo(dg, msg.confirm), wa_decline: waLinkTo(dg, msg.decline),
@@ -445,18 +541,28 @@ module.exports = function (pool, opts) {
       await ensureTrialTable();
       const id = parseInt(req.params.id, 10);
       const before = await pool.query(
-        `SELECT t.status, t.tz, EXTRACT(EPOCH FROM t.starts_at) * 1000 AS starts_ms, s.prenom, s.email
+        `SELECT t.status, t.tz, t.student_id, EXTRACT(EPOCH FROM t.starts_at) * 1000 AS starts_ms, s.prenom, s.email, s.validation_status,
+                (SELECT COUNT(*) FROM bookings b WHERE b.student_id = s.id) AS n_bookings
            FROM free_trials t JOIN students s ON s.id = t.student_id WHERE t.id = $1`, [id]);
       if (!before.rows.length) return res.status(404).json({ error: 'Demande introuvable' });
       const t = before.rows[0];
       await pool.query('UPDATE free_trials SET status = $1 WHERE id = $2', [status, id]);
+
+      // Essai seulement (aucun cours choisi) : à la confirmation, le compte devient actif pour qu'il puisse choisir son cours.
+      const trialOnly = Number(t.n_bookings) === 0;
+      let activated = false;
+      if (status === 'confirmed' && trialOnly && (!t.validation_status || t.validation_status === 'pending' || t.validation_status === 'en_attente')) {
+        await pool.query(`UPDATE students SET validation_status = 'valide', updated_at = NOW() WHERE id = $1`, [t.student_id]);
+        activated = true;
+      }
 
       let emailed = false;
       if (status !== t.status && (status === 'confirmed' || status === 'declined') && t.email) {
         const label = fmtSlot(Math.round(Number(t.starts_ms)), validTz(t.tz) ? t.tz : 'Europe/Paris');
         const body = status === 'confirmed'
           ? `<p>Votre cours gratuit de ${TRIAL_MINUTES} minutes de Coran est <strong>confirmé</strong> le <strong>${label}</strong> (heure de votre pays).</p>
-             <p>Nous vous écrirons sur WhatsApp avant le cours pour vous donner le lien.</p>`
+             <p>Nous vous écrirons sur WhatsApp avant le cours pour vous donner le lien.</p>
+             ${trialOnly ? `<p>Vous pouvez dès maintenant vous connecter à votre espace sur <strong>${process.env.APP_URL || 'https://medinimmersion.com'}/espace-eleve</strong> (email ou WhatsApp + le mot de passe choisi) pour choisir votre cours.</p>` : ''}`
           : `<p>Merci pour votre demande de cours gratuit de ${TRIAL_MINUTES} minutes de Coran.</p>
              <p>L'horaire demandé (${label}) n'est malheureusement pas disponible. Répondez-nous avec un autre jour ou une autre heure, ou écrivez-nous sur WhatsApp, et nous vous confirmons dès que possible.</p>`;
         const html = `<p dir="rtl" style="font-family:Amiri,serif;font-size:1.3em;text-align:center;">السلام عليكم ورحمة الله وبركاته</p>
@@ -466,8 +572,102 @@ module.exports = function (pool, opts) {
           emailed = !!(await sendEmail(t.email, status === 'confirmed' ? 'Votre cours gratuit est confirmé — MedinImmersion' : 'Votre cours gratuit : autre horaire — MedinImmersion', html));
         } catch (e) { console.error('[admin/free-trials/email]', e.message); }
       }
-      res.json({ success: true, status, emailed });
+      res.json({ success: true, status, emailed, activated });
     } catch (err) { console.error('[admin/free-trials/put]', err); res.status(500).json({ error: 'Erreur serveur' }); }
+  });
+
+  // ── Espace élève : essai gratuit et « Choisir mon cours » ─────────────────────────────────────────
+  // GET /api/member/free-trial — la demande d'essai de l'élève connecté (ou null)
+  router.get('/api/member/free-trial', requireStudentAuth, async (req, res) => {
+    try {
+      await ensureTrialTable();
+      const r = await pool.query(
+        `SELECT status, tz, EXTRACT(EPOCH FROM starts_at) * 1000 AS starts_ms FROM free_trials WHERE student_id = $1`, [req.studentId]);
+      if (!r.rows.length) return res.json(null);
+      const tz = validTz(r.rows[0].tz) ? r.rows[0].tz : 'Europe/Paris';
+      res.json({ status: r.rows[0].status, tz, label: fmtSlot(Math.round(Number(r.rows[0].starts_ms)), tz) });
+    } catch (err) { console.error('[member/free-trial]', err); res.status(500).json({ error: 'Erreur serveur' }); }
+  });
+
+  // GET /api/member/pricing — les tarifs du serveur au format {cours:{format:{heures:prix}}} (pour « Choisir mon cours »)
+  router.get('/api/member/pricing', requireStudentAuth, (req, res) => {
+    const out = {};
+    for (const c of Object.keys(PRICING || {})) {
+      out[c] = { individual: {}, binome: {}, groupe: {} };
+      for (const h of Object.keys(PRICING[c])) {
+        const a = PRICING[c][h];
+        if (!Array.isArray(a)) continue;
+        out[c].individual[h] = a[0]; out[c].binome[h] = a[1]; out[c].groupe[h] = a[2];
+      }
+    }
+    res.json({ pricing: out, enrollment_fee: ENROLLMENT_FEE });
+  });
+
+  // POST /api/member/choose-course { course_type, format, hours } — pour un élève qui n'a encore aucune réservation
+  // (ex. venu pour l'essai gratuit). Crée la réservation, prévient le gérant, envoie le lien de paiement à l'élève.
+  router.post('/api/member/choose-course', requireStudentAuth, async (req, res) => {
+    try {
+      const { course_type, format } = req.body || {};
+      const hours = parseInt((req.body || {}).hours, 10);
+      if (!course_type || !format || !hours) return res.status(400).json({ error: 'Cours, format et heures requis' });
+      const price = calcPrice(course_type, hours, format);
+      if (price === null) return res.status(400).json({ error: 'Combinaison cours/heures non valide' });
+
+      const sr = await pool.query('SELECT id, nom, prenom, kounia, whatsapp, email FROM students WHERE id = $1', [req.studentId]);
+      if (!sr.rows.length) return res.status(404).json({ error: 'Élève non trouvé' });
+      const student = sr.rows[0];
+      const has = await pool.query('SELECT 1 FROM bookings WHERE student_id = $1 LIMIT 1', [student.id]);
+      if (has.rows.length) return res.status(409).json({ error: 'Vous avez déjà un cours. Contactez-nous pour ajouter des heures.' });
+
+      const booking = await pool.query(
+        `INSERT INTO bookings (student_id, course_type, hours, format, price_euros, status, payment_status)
+         VALUES ($1, $2, $3, $4, $5, 'pending', 'unpaid') RETURNING *`,
+        [student.id, course_type, hours, format, price]);
+
+      const courseTxt = courseLabels[course_type] || course_type;
+      const formatTxt = formatLabels[format] || format;
+      notifyPhone('Cours choisi (espace eleve)',
+        `${student.prenom} ${student.nom} - ${courseTxt}, ${hours}h, ${formatTxt} - ${price} EUR`).catch(() => {});
+
+      const dg = waDigitsOf(student.whatsapp);
+      const waUrl = waLinkTo(dg, `Salam alaykoum ${student.prenom}, c'est Médin'Immersion. Nous avons bien reçu votre choix (${courseTxt}, ${formatTxt}, ${hours}h). N'hésitez pas à nous écrire ici pour toute question.`);
+      const ownerHtml = `
+        <h2>Cours choisi depuis l'espace élève — MedinImmersion</h2>
+        <table style="border-collapse:collapse;font-family:sans-serif;">
+          <tr><td style="padding:6px 12px;font-weight:bold;">Nom</td><td style="padding:6px 12px;">${student.prenom} ${student.nom}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">WhatsApp</td><td style="padding:6px 12px;">${student.whatsapp}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Email</td><td style="padding:6px 12px;">${student.email}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Cours</td><td style="padding:6px 12px;">${courseTxt}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Format</td><td style="padding:6px 12px;">${formatTxt}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Heures</td><td style="padding:6px 12px;">${hours}h</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Montant</td><td style="padding:6px 12px;">${price}€ + ${ENROLLMENT_FEE}€ frais d'inscription</td></tr>
+        </table>
+        <p style="margin-top:16px;"><a href="${waUrl}" style="${BTN_STYLE}background:#25D366;">Écrire à l'élève sur WhatsApp</a></p>`;
+      try { await sendEmail(await ownerRecipient(), 'Cours choisi — MedinImmersion', ownerHtml); }
+      catch (e) { console.error('[member/choose-course/owner-email]', e.message); }
+
+      const studentHtml = `
+        <p dir="rtl" style="font-family:Amiri,serif;font-size:1.3em;text-align:center;">السلام عليكم ورحمة الله وبركاته</p>
+        <p>Cher(e) <strong>${student.prenom} ${student.nom}</strong>,</p>
+        <p>Votre choix de cours a bien été enregistré.</p>
+        <table style="border-collapse:collapse;font-family:sans-serif;margin:16px 0;">
+          <tr><td style="padding:6px 12px;font-weight:bold;">Cours</td><td style="padding:6px 12px;">${courseTxt}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Format</td><td style="padding:6px 12px;">${formatTxt}</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Heures</td><td style="padding:6px 12px;">${hours}h</td></tr>
+          <tr><td style="padding:6px 12px;font-weight:bold;">Montant</td><td style="padding:6px 12px;">${price}€ + ${ENROLLMENT_FEE}€ frais d'inscription</td></tr>
+        </table>
+        <p>Choisissez votre mode de paiement :</p>
+        <p style="text-align:center;">
+          <a href="${PAYPAL_LINK}" style="display:inline-block;background:#003087;color:white;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:bold;">Payer via PayPal</a>
+        </p>
+        <p>PayPal : <strong>${OWNER_EMAIL}</strong></p>
+        <p dir="rtl" style="font-family:Amiri,serif;font-size:1.3em;text-align:center;">بارك الله فيكم</p>`;
+      try { if (student.email) await sendEmail(student.email, 'Votre cours — MedinImmersion', studentHtml); }
+      catch (e) { console.error('[member/choose-course/student-email]', e.message); }
+
+      console.log('[student] Cours choisi:', student.prenom, student.nom, course_type, hours + 'h');
+      res.json({ success: true, booking: booking.rows[0], price, enrollment_fee: ENROLLMENT_FEE, paypal: PAYPAL_LINK });
+    } catch (err) { console.error('[member/choose-course]', err); res.status(500).json({ error: 'Erreur serveur' }); }
   });
 
   return router;

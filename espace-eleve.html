@@ -279,6 +279,33 @@ footer{background:var(--green-deep);color:var(--white);}
         <div class="hero-pill" id="levelBadge">Niveau – / 11</div>
       </div>
 
+      <!-- CHOISIR MON COURS (élève sans cours : par ex. venu pour l'essai gratuit) -->
+      <div id="chooseCourseCard" style="display:none;background:var(--cream);border:2px solid var(--gold-pale);border-radius:18px;padding:1.25rem;margin-bottom:1.25rem;">
+        <div style="font-weight:800;color:var(--green);font-size:1.05rem;margin-bottom:0.3rem;">📘 Choisir mon cours</div>
+        <div id="ccTrial" style="display:none;font-size:0.85rem;line-height:1.55;margin-bottom:0.7rem;padding:0.6rem 0.8rem;background:var(--white);border-radius:12px;"></div>
+        <div id="ccForm">
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Vous n'avez pas encore de cours. Choisissez celui qui vous convient : le lien de paiement vous sera envoyé par email.</p>
+          <label style="font-size:0.78rem;font-weight:700;color:var(--green);">Cours</label>
+          <select id="ccCourse" onchange="ccRender()" style="width:100%;padding:0.7rem;border:1.5px solid var(--gold-pale);border-radius:12px;margin:0.2rem 0 0.7rem;font-size:0.95rem;background:var(--white);">
+            <option value="">— Choisir —</option>
+            <option value="coran">📘 Coran Immersion</option>
+            <option value="arabe">📗 Arabe Immersion</option>
+            <option value="double_immersion">⭐ Double Immersion</option>
+          </select>
+          <label style="font-size:0.78rem;font-weight:700;color:var(--green);">Format</label>
+          <select id="ccFormat" onchange="ccRender()" style="width:100%;padding:0.7rem;border:1.5px solid var(--gold-pale);border-radius:12px;margin:0.2rem 0 0.7rem;font-size:0.95rem;background:var(--white);">
+            <option value="individual">Individuel</option>
+            <option value="binome">Binôme</option>
+            <option value="groupe">Groupe</option>
+          </select>
+          <label style="font-size:0.78rem;font-weight:700;color:var(--green);">Nombre d'heures</label>
+          <select id="ccHours" onchange="ccRender()" style="width:100%;padding:0.7rem;border:1.5px solid var(--gold-pale);border-radius:12px;margin:0.2rem 0 0.7rem;font-size:0.95rem;background:var(--white);"></select>
+          <div id="ccTotal" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.7rem;"></div>
+          <div id="ccErr" style="display:none;color:#b00020;font-size:0.82rem;margin-bottom:0.6rem;"></div>
+          <button id="ccBtn" onclick="ccSubmit()" style="width:100%;padding:0.85rem;border:none;border-radius:12px;background:var(--green);color:var(--white);font-weight:800;font-size:0.95rem;cursor:pointer;">Valider mon choix</button>
+        </div>
+        <div id="ccDone" style="display:none;font-size:0.88rem;line-height:1.6;"></div>
+      </div>
       <!-- APERÇU -->
       <div class="apercu-grid">
         <div class="ap-tile"><div class="ap-val" id="statNiveau">Niveau –</div><div class="ap-lbl" id="statNiveauLbl">Niveau actuel</div></div>
@@ -459,6 +486,7 @@ async function loadDashboard(){
   document.getElementById('profilCourse').textContent=formatCourse(s.course_type)+' — '+formatFormat(s.format);
   {const dd=document.getElementById('dashDate');if(dd)dd.textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
 
+  try{renderChooseCourse();}catch(e){}
   const isCoran=s.course_type==='coran';
   {const hs=document.getElementById('heroSub');if(hs)hs.textContent=isCoran?"30 juz' — jusqu'à la mémorisation complète du Coran":"11 niveaux — du débutant au niveau avancé";}
   {const hs2=document.getElementById('heroSub2');if(hs2)hs2.textContent=isCoran?"Ta progression dans la mémorisation du Coran, juz' par juz'.":"Ta progression à travers les 11 niveaux du programme, du débutant au niveau avancé.";}
@@ -677,6 +705,70 @@ async function loadProgressionDetails(){
 }
 
 // ─── HELPERS ───────────────────
+
+// ─── CHOISIR MON COURS ─────────────────
+let ccPricing=null,ccFee=5,ccDoneFlag=false;
+async function renderChooseCourse(){
+  const card=document.getElementById('chooseCourseCard');
+  if(!card)return;
+  if(ccDoneFlag){card.style.display='block';return;}
+  if(!student||student.course_type){card.style.display='none';return;}
+  card.style.display='block';
+  try{
+    const r=await fetch('/api/member/free-trial',{headers:{'Authorization':'Bearer '+token}});
+    const t=r.ok?await r.json():null;
+    const box=document.getElementById('ccTrial');
+    if(t&&t.label){
+      const txt={pending:'⏳ Votre essai gratuit de 20 minutes est en attente de confirmation : ',confirmed:'✅ Votre essai gratuit de 20 minutes est confirmé : ',declined:'ℹ️ Cet horaire n\'était pas disponible pour votre essai gratuit : '}[t.status]||'Essai gratuit : ';
+      box.textContent=txt+t.label+' (heure de votre pays).';
+      box.style.display='block';
+    }
+  }catch(e){}
+  try{
+    const r=await fetch('/api/member/pricing',{headers:{'Authorization':'Bearer '+token}});
+    if(r.ok){const d=await r.json();ccPricing=d.pricing;ccFee=d.enrollment_fee;}
+  }catch(e){}
+  ccRender();
+}
+function ccRender(){
+  const c=document.getElementById('ccCourse').value,f=document.getElementById('ccFormat').value;
+  const sel=document.getElementById('ccHours');
+  const prev=sel.value;
+  const table=(ccPricing&&c&&ccPricing[c]&&ccPricing[c][f])||null;
+  sel.innerHTML='';
+  if(!table){const o=document.createElement('option');o.value='';o.textContent='— Choisissez d\'abord un cours —';sel.appendChild(o);document.getElementById('ccTotal').textContent='';return;}
+  Object.keys(table).sort((a,b)=>a-b).forEach(h=>{const o=document.createElement('option');o.value=h;o.textContent=h+' h — '+table[h]+' €';sel.appendChild(o);});
+  if(prev&&table[prev])sel.value=prev;
+  const price=table[sel.value];
+  document.getElementById('ccTotal').textContent=price!=null?('Total à payer : '+(price+ccFee)+' € ('+price+' € le cours + '+ccFee+' € de frais d\'inscription, une seule fois).'):'';
+}
+async function ccSubmit(){
+  const err=document.getElementById('ccErr'),btn=document.getElementById('ccBtn');
+  err.style.display='none';
+  const course_type=document.getElementById('ccCourse').value,format=document.getElementById('ccFormat').value,hours=parseInt(document.getElementById('ccHours').value,10);
+  if(!course_type||!hours){err.textContent='Veuillez choisir un cours et un nombre d\'heures.';err.style.display='block';return;}
+  btn.disabled=true;btn.textContent='Envoi…';
+  try{
+    const r=await fetch('/api/member/choose-course',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({course_type,format,hours})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Erreur, réessayez.');
+    ccDoneFlag=true;
+    document.getElementById('ccForm').style.display='none';
+    const done=document.getElementById('ccDone');
+    done.innerHTML='';
+    const p=document.createElement('p');
+    p.innerHTML='<strong>✅ Cours enregistré.</strong> Total à payer : <strong></strong>. Un email avec le lien de paiement vous a été envoyé.';
+    p.querySelector('strong:last-of-type').textContent=(d.price+d.enrollment_fee)+' € ('+d.price+' € + '+d.enrollment_fee+' € de frais d\'inscription)';
+    done.appendChild(p);
+    if(d.paypal){const a=document.createElement('a');a.href=d.paypal;a.target='_blank';a.rel='noopener';a.textContent='💳 Payer via PayPal';a.style.cssText='display:block;text-align:center;margin-top:0.8rem;padding:0.8rem;border-radius:12px;background:var(--green);color:var(--white);font-weight:800;text-decoration:none;';done.appendChild(a);}
+    done.style.display='block';
+    try{const m=await fetch('/api/member/me',{headers:{'Authorization':'Bearer '+token}});if(m.ok){student=await m.json();loadDashboard();}}catch(e){}
+  }catch(e){
+    err.textContent=e.message;err.style.display='block';
+    btn.disabled=false;btn.textContent='Valider mon choix';
+  }
+}
+
 function formatCourse(c){return{coran:'📘 Coran Immersion',arabe:'📗 Arabe Immersion',double_immersion:'⭐ Double Immersion'}[c]||c||'–';}
 function formatFormat(f){return{individual:'Individuel',binome:'Binôme',groupe:'Groupe'}[f]||f||'–';}
 function formatDate(d){if(!d)return'–';const dt=new Date(d);return dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});}
