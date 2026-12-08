@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 [hidden]{display:none!important}
 .ar{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;font-weight:700;direction:rtl}
 
-#backdrop{position:fixed;inset:-60px;background:#1a120a center/cover no-repeat;filter:blur(28px) brightness(.45) saturate(1.1);transition:background-image .6s}
+#backdrop{position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9974a' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M36 14l6.4 15.6L58 36l-15.6 6.4L36 58l-6.4-15.6L14 36l15.6-6.4z'/%3E%3Crect x='20.4' y='20.4' width='31.2' height='31.2'/%3E%3Cpath d='M0 0l14 14M72 0L58 14M0 72l14-14M72 72L58 58'/%3E%3C/g%3E%3C/svg%3E") center/72px 72px,radial-gradient(ellipse at 50% 35%,#3b2715 0%,#1c120a 55%,#0c0704 100%)}
 #stage{position:relative;margin:0 auto;height:100vh;height:100dvh;width:min(100vw,calc(100vh*.8));width:min(100vw,calc(100dvh*.8));overflow:hidden;background:#1a120a;box-shadow:0 0 80px rgba(0,0,0,.7);font-size:16px}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s;overflow:hidden}
 .scene.on{opacity:1;visibility:visible;transition:opacity .55s ease}
@@ -27,8 +27,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .frame.fb{top:auto;bottom:0;transform:translateX(-50%)}
 .frame>.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,6,2,.55),rgba(10,6,2,0) 15%,rgba(10,6,2,0) 76%,rgba(10,6,2,.5))}
-.blurbg{position:absolute;inset:0;background:url(rihla-assets/interior_blur.webp) center/cover;filter:brightness(.8)}
-.blurbg::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 62%,rgba(255,170,70,.18),rgba(0,0,0,.55))}
+.blurbg{position:absolute;inset:0;background:url(rihla-assets/interior.webp) center bottom/cover;filter:brightness(.72)}
+.blurbg::after{content:"";position:absolute;inset:0;background:radial-gradient(85% 55% at 50% 66%,rgba(255,170,70,.16),rgba(0,0,0,.5))}
 .woodbg{position:absolute;inset:0;background:url(rihla-assets/wood.webp) center/cover}
 .woodbg::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 55%,rgba(255,180,90,.12),rgba(0,0,0,.5))}
 
@@ -430,14 +430,9 @@ function layout(){
   const u=Math.min(W,H*.6);st.style.fontSize=Math.max(11,Math.min(20,u*.041))+'px';
   if(G.screen==='write'){sizePaper();initTrace(LETTERS[G.idx].f.isolated)}
 }
-function bgFor(s){
-  const c=COUNTRIES[s==='map'?G.mapC:cOf(G.idx)];
-  return {map:c.k+'_map',street:c.k+'_street',front:'shop',reward:'shop',shelf:'interior',quiz:'interior',learn:'interior_blur',say:'interior_blur',write:'wood'}[s];
-}
 function go(s){
   G.screen=s;
   $$('.scene').forEach(e=>e.classList.toggle('on',e.id==='sc-'+s));
-  $('#backdrop').style.backgroundImage=`url(${A}${bgFor(s)}.webp)`;
   renderHud();setAmb();
   if(s!=='say')stopRec();
 }
@@ -497,7 +492,7 @@ function banner(m){const b=$('#banner');b.textContent=m;b.classList.remove('show
 
 // ===== STREET (marche) =====
 let walkP=0,auto=false,joy=0,lastT=0,raf=0,stepAcc=0;
-function applyWalk(){$('#walkwrap').style.transform=`scale(${(1+walkP*1.15).toFixed(4)})`}
+function applyWalk(){$('#walkwrap').style.transform=`scale(${(1+walkP*.7).toFixed(4)})`}
 function startJourney(i){
   G.idx=i;G.mapC=cOf(i);G.busy=false;
   const c=COUNTRIES[G.mapC],l=LETTERS[i];
@@ -505,7 +500,7 @@ function startJourney(i){
   walkP=0;auto=false;joy=0;applyWalk();
   $('#sc-street').classList.remove('walking');
   const h=$('#street-hint');h.textContent=t('hintWalk',t('chez',l));h.classList.remove('gone');
-  preload(['shop.webp','interior.webp','interior_blur.webp','basket.webp','pedestal.webp','wood.webp']);
+  preload(['shop.webp','interior.webp','basket.webp','pedestal.webp','wood.webp']);
   go('street');speak(t('hintWalk',t('chez',l)));
 }
 function walkTick(ts){
