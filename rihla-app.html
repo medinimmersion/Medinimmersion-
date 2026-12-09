@@ -86,9 +86,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* STREET */
 #walkwrap{position:absolute;inset:0;transform-origin:50% 47%;will-change:transform}
-.boy{position:absolute;left:50%;bottom:3%;height:43%;transform:translateX(-50%);filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));z-index:3;pointer-events:none}
+.boy{position:absolute;left:50%;bottom:3%;height:43%;aspect-ratio:700/2357;transform:translateX(-50%);filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));z-index:3;pointer-events:none}
+.boy .rp{position:absolute;display:block;max-width:none;will-change:transform}
+.boy .rb{position:absolute;inset:0;transform-origin:50% 96%;will-change:transform}
+.boy .sk{transform-origin:50% 0}.boy .ft{transform-origin:50% 12%}.boy .pk{transform-origin:50% 8%}
 .gshadow{position:absolute;left:50%;bottom:2.2%;width:20%;height:3%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:2}
-.walking .boy{animation:bob .42s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.2deg)}50%{transform:translateX(-50%) translateY(-2%) rotate(1.2deg)}}
 .hint{position:absolute;left:50%;top:5.3em;transform:translateX(-50%);width:84%;max-width:24em;padding:.75em 1em;text-align:center;font-weight:800;z-index:6;transition:opacity .5s,transform .5s}
 .hint.gone{opacity:0;transform:translate(-50%,-10px);pointer-events:none}
@@ -111,7 +113,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sign i{font-style:normal;font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:calc(var(--fw)*.032);opacity:.92;line-height:1.3}
 .sign i.lat{font-family:Marcellus,Georgia,serif;font-weight:400}
 .chalk{position:absolute;left:78.6%;top:67.8%;width:11.2%;height:12%;display:grid;place-items:center;color:rgba(255,255,255,.86);font-size:calc(var(--fw)*.055);text-shadow:0 0 3px rgba(255,255,255,.45)}
-#sc-front .boy{left:43%;height:33%;bottom:2.5%}
+#sc-front .boy{left:43%;height:33%;bottom:2.5%;transition:left 1.6s ease-in-out,bottom 1.6s ease-in-out,height 1.6s ease-in-out,opacity .45s ease 1.25s}
+#sc-front .gshadow{transition:opacity .4s}
+#sc-front.entering .boy{left:50%;bottom:27%;height:15%;opacity:0}
+#sc-front.entering .gshadow,#sc-front.entering .bubble{opacity:0;transition:opacity .3s}
 #sc-front .gshadow{left:43%;width:15%;bottom:1.8%}
 .bubble{position:absolute;left:5%;top:40%;width:52%;max-width:17em;padding:1em 1.05em 3.4em;z-index:5;font-weight:800;font-size:1.02em;line-height:1.35;border-radius:1em;animation:bubIn .6s cubic-bezier(.2,1.5,.4,1) .5s both}
 .bubble::after{content:"";position:absolute;left:62%;z-index:0;bottom:-.75em;width:1.5em;height:1.5em;background:#e4cd98;transform:rotate(45deg);box-shadow:4px 4px 6px rgba(0,0,0,.18);border-radius:0 0 .3em 0}
@@ -213,6 +218,49 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .word{display:inline-flex;gap:.6em;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,226,170,.25);border-radius:999px;padding:.25em 1em;margin-bottom:1.1em;font-weight:800}
 .word .ar{font-size:1.5em;color:#ffe39a}
 
+
+/* INTRO */
+@keyframes kb{0%{transform:scale(1)}100%{transform:scale(1.22)}}
+.kb{animation:kb 16s ease-out forwards;transform-origin:50% 46%}
+.title{position:absolute;left:0;right:0;top:calc(max(1em,env(safe-area-inset-top)) + 2.2em);display:flex;flex-direction:column;align-items:center;text-align:center;z-index:5;animation:titleIn 1.4s cubic-bezier(.2,1.2,.4,1) .2s both}
+@keyframes titleIn{0%{opacity:0;transform:translateY(-30px) scale(.9)}100%{opacity:1;transform:none}}
+.t-ar{font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:2.6em;line-height:1.1;color:#ffe9a8;text-shadow:0 2px 0 #8a5a12,0 0 18px rgba(255,200,90,.6)}
+.t-main{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:4.4em;line-height:1;letter-spacing:.08em;margin-top:.05em;background:linear-gradient(180deg,#fffbe8 0%,#ffe08a 45%,#d9971f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6b4210) drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.t-sub{margin-top:.55em;font-weight:900;font-size:1.05em;padding:.4em 1.1em;border-radius:999px;background:rgba(26,17,8,.62);border:1px solid rgba(255,226,170,.3);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.ibottom{position:absolute;left:0;right:0;bottom:max(1.4em,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.8em;z-index:6;padding:0 6%}
+.ibottom .seg{background:rgba(26,17,8,.6);border:1px solid rgba(255,226,170,.25);width:100%;max-width:20em}
+.ibottom .seg button{color:#f6e4b0}
+.brand{font-size:.78em;font-weight:800;opacity:.75;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 3px #000}
+#sc-intro .boy{height:40%;bottom:12%}#sc-intro .gshadow{bottom:11.3%}
+.dust{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.dust i{position:absolute;bottom:-4%;width:.32em;height:.32em;border-radius:50%;background:radial-gradient(circle,#fff6d0,rgba(255,210,120,0) 70%);animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(var(--dx),-105vh);opacity:0}}
+.story-card{position:absolute;left:5%;right:5%;bottom:max(1.3em,env(safe-area-inset-bottom));z-index:6;padding:1.1em 1.2em 1em;display:flex;flex-direction:column;align-items:center;gap:.75em;text-align:center;max-width:26em;margin:0 auto}
+.story-card p{font-weight:800;font-size:1.08em;line-height:1.4;min-height:4.2em;display:flex;align-items:center}
+.story-card .sdots i{background:rgba(90,60,20,.25);width:.55em;height:.55em}.story-card .sdots i.c{background:#4b9433;box-shadow:none}
+.story-card.swap{animation:cardIn .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes cardIn{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+.skip{position:absolute;right:.8em;top:max(.8em,env(safe-area-inset-top));z-index:7;font-size:.9em}
+[dir=rtl] .skip{right:auto;left:.8em}
+.sart{position:absolute;inset:0;z-index:4;pointer-events:none}
+.sart .boy{height:42%;bottom:24%}.sart .gshadow{bottom:23.3%}
+#story-path{position:absolute;inset:0;width:100%;height:100%}
+#story-path path.dr{stroke-dasharray:3000;stroke-dashoffset:3000;animation:drawP 3.2s ease-in-out .4s forwards;fill:none;stroke:#ffd257;stroke-width:9;stroke-linecap:round}
+@keyframes drawP{to{stroke-dashoffset:0}}
+.sn{position:absolute;transform:translate(-50%,-50%);animation:popIn .7s cubic-bezier(.2,1.6,.4,1) both}
+.stepcards{position:absolute;left:4%;right:4%;top:26%;display:grid;grid-template-columns:1fr 1fr;gap:.8em;max-width:24em;margin:0 auto}
+.stc{display:flex;flex-direction:column;align-items:center;gap:.2em;padding:.8em .4em;font-weight:900;animation:popIn .7s cubic-bezier(.2,1.6,.4,1) both}
+.stc b{font-size:2.4em;line-height:1.1}
+.stc span{font-size:1em}
+.stc em{font-style:normal;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:#4b9433;color:#fff;font-size:.8em;margin-bottom:.2em}
+.sstar{position:absolute;left:50%;top:40%;width:min(calc(var(--sw)*.5),calc(var(--sh)*.28));transform:translate(-50%,-50%)}
+.sstar .bigstar{width:100%;animation:starIn 1.1s cubic-bezier(.2,1.5,.4,1) .2s both}
+.sstar .chip{position:absolute;left:50%;bottom:-2.6em;transform:translateX(-50%);font-size:1.15em}
+.coach{position:absolute;z-index:75;width:3.2em;height:3.2em;pointer-events:none;opacity:0;transition:opacity .3s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.coach.on{opacity:1}
+.coach svg{width:100%;height:100%;animation:tapme 1.1s ease-in-out infinite;transform-origin:30% 10%}
+@keyframes tapme{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-6%,-18%) scale(1)}60%{transform:translate(-6%,-18%) scale(.9)}}
+
 /* OVERLAYS */
 .ov{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
 .ov.on{opacity:1;visibility:visible;transition:opacity .25s}
@@ -238,6 +286,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <body>
 <div id="backdrop"></div>
 <main id="stage">
+  <section class="scene" id="sc-intro">
+    <div class="frame"><img class="bg kb" src="rihla-assets/medine_street.webp" alt=""></div>
+    <div class="vig"></div>
+    <div class="dust" id="dust"></div>
+    <div class="gshadow"></div><div class="boy" data-rig></div>
+    <div class="title"><div class="t-ar">رحلة</div><h1 class="t-main">RIHLA</h1><p class="t-sub" data-t="tagline"></p></div>
+    <div class="ibottom"><div class="seg" id="intro-lang"></div><button class="btn green big" id="intro-go" onclick="introStart()"></button><small class="brand">MédinImmersion</small></div>
+  </section>
+
+  <section class="scene" id="sc-story">
+    <div class="frame" id="story-frame"><img class="bg" id="story-bg" alt=""><svg id="story-path" viewBox="0 0 1000 1500" preserveAspectRatio="none"></svg><div id="story-nodes"></div></div>
+    <div class="vig"></div>
+    <div class="sart" id="story-art"></div>
+    <button class="chip skip" onclick="storyEnd()" data-t="skipIntro"></button>
+    <div class="story-card parch" id="story-card"><p id="story-text"></p><span class="sdots" id="story-dots"></span><button class="btn green" id="story-next" onclick="storyNext()"></button></div>
+  </section>
+
   <section class="scene" id="sc-map">
     <div class="frame"><img class="bg" id="map-bg" alt=""><svg id="map-path" viewBox="0 0 1000 1500" preserveAspectRatio="none"></svg><div id="map-nodes"></div></div>
     <div class="vig"></div>
@@ -250,7 +315,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <section class="scene" id="sc-street">
     <div id="walkwrap"><div class="frame"><img class="bg" id="street-bg" alt=""></div></div>
     <div class="vig"></div>
-    <div class="gshadow"></div><img class="boy" src="rihla-assets/boy.webp" alt="">
+    <div class="gshadow"></div><div class="boy" data-rig></div>
     <div class="hint parch" id="street-hint"></div>
     <div class="joy" id="joy"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><div class="knob"></div></div>
     <button class="steps" id="steps" onclick="autoWalk()" aria-label="walk"></button>
@@ -259,7 +324,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <section class="scene" id="sc-front">
     <div class="frame"><img class="bg" src="rihla-assets/shop.webp" alt=""><div class="sign"><b class="sg-a"></b><i class="sg-b"></i></div><div class="chalk ar"></div></div>
     <div class="vig"></div>
-    <div class="gshadow"></div><img class="boy" src="rihla-assets/boy.webp" alt="">
+    <div class="gshadow"></div><div class="boy" data-rig></div>
     <div class="bubble parch" id="bubble"><p id="front-text"></p><button class="btn green go" id="front-go" onclick="enterShop()"></button></div>
   </section>
 
@@ -322,6 +387,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
   <header class="hud" id="hud"></header>
   <div class="flash" id="flash"></div>
+  <div class="coach" id="coach"><svg viewBox="0 0 64 64"><path d="M22 6c3 0 5 2 5 5v17l2-1c2-1 5 0 6 2l1 1c2-1 5 0 6 2l1 1c2-1 5 0 6 3v14c0 6-4 11-10 11H29c-4 0-7-2-9-5L10 40c-2-3 0-6 3-6 2 0 3 1 4 2l1 2V11c0-3 2-5 4-5z" fill="#fff" stroke="#3a2410" stroke-width="3" stroke-linejoin="round"/></svg></div>
   <div class="ov" id="ov-set" onclick="if(event.target===this)closeOv()"><div class="panel parch" id="set-panel"></div></div>
   <div class="ov" id="ov-alpha" onclick="if(event.target===this)closeOv()"><div class="panel parch"><h3 id="alpha-h"></h3><div class="agrid" id="alpha-grid"></div><button class="btn green wide" onclick="closeOv()" data-t="close"></button></div></div>
   <div class="chip toast" id="toast"></div>
@@ -355,11 +421,15 @@ const COUNTRIES=[
 ];
 function arName(l){return l.n.replace(/^ال/,'')}
 const T={
-fr:{start:'Commencer',cont:'Continuer l’aventure',next:'Suivant',go:'Continuer',check:'Vérifier',clear:'Effacer',skip:'Passer',listen:'Écouter',
+fr:{
+ tagline:'Le voyage de l’alphabet arabe',introGo:'Commencer l’aventure',introCont:'Continuer l’aventure',skipIntro:'Passer l’intro',letsgo:'C’est parti !',replayIntro:'Revoir l’intro',
+ story:['Salam ! Bienvenue dans RIHLA. Tu vas faire un grand voyage à travers neuf pays pour apprendre l’alphabet arabe.','Sur la carte, chaque étape est une boutique. Chaque boutique cache une nouvelle lettre.','Dans la boutique, tu découvres la lettre, tu la répètes, tu l’écris avec ton doigt, puis tu la retrouves en l’écoutant.','Chaque lettre apprise te donne une étoile. Gagne les vingt-huit étoiles pour connaître tout l’alphabet. Prêt ? C’est parti !'],
+ stepNames:['Découvre','Répète','Écris','Retrouve'],
+ start:'Commencer',cont:'Continuer l’aventure',next:'Suivant',go:'Continuer',check:'Vérifier',clear:'Effacer',skip:'Passer',listen:'Écouter',
  chez:l=>'Chez '+l.t,
  hintWalk:s=>`Appuie sur les pas 👣 pour marcher jusqu’à « ${s} »`,
  front:(l,first)=>first?`Entrons chez ${l.t} et découvrons la première lettre.`:`Entrons chez ${l.t} et découvrons une nouvelle lettre.`,
- shelf:'Choisis la lettre que nous allons apprendre.',notThis:(o,l)=>`Ça, c’est ${o.t}. Cherche ${l.t} !`,
+ shelf:'Choisis la lettre que nous allons apprendre.',notThis:l=>`Ce n’est pas celle-là. Cherche ${l.t} !`,
  learnPill:'Découvre la lettre',isLetter:'Ceci est la lettre',reads:'Elle se lit :',
  sayPill:'Répète après moi',sayTap:'Touche le micro et dis',listening:'Je t’écoute…',heard:'J’ai entendu',sayGood:'Bravo, très bien prononcé !',sayOk:'Bien ! On continue.',sayNone:'Je n’ai pas entendu, réessaie.',micNo:'Micro indisponible : dis la lettre à voix haute, puis touche Passer.',micDenied:'Micro refusé : autorise-le pour que je t’entende.',
  writePill:'Écris la lettre comme sur le modèle.',writeTip:'Suis le modèle avec ton doigt ✍️',writeGood:'Bien écrit ! 👏',writeBad:'Presque ! Suis bien le modèle.',writeEmpty:'Trace d’abord la lettre avec ton doigt.',
@@ -367,11 +437,15 @@ fr:{start:'Commencer',cont:'Continuer l’aventure',next:'Suivant',go:'Continuer
  rewardT:'Macha Allah !',rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
  newCountry:c=>`Nouveau pays : ${c} !`,locked:'Termine d’abord la lettre précédente.',done:'Tu as terminé tout le voyage. Macha Allah !',
  letters:'lettres',settings:'Paramètres',lang:'Langue',voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
-en:{start:'Start',cont:'Continue the adventure',next:'Next',go:'Continue',check:'Check',clear:'Clear',skip:'Skip',listen:'Listen',
+en:{
+ tagline:'The Arabic alphabet journey',introGo:'Start the adventure',introCont:'Continue the adventure',skipIntro:'Skip intro',letsgo:'Let’s go!',replayIntro:'Watch the intro again',
+ story:['Salam! Welcome to RIHLA. You are going on a great journey through nine countries to learn the Arabic alphabet.','On the map, each stop is a shop. Each shop hides a new letter.','In the shop, you discover the letter, repeat it, write it with your finger, then find it by listening.','Each letter you learn gives you a star. Win all twenty-eight stars to know the whole alphabet. Ready? Let’s go!'],
+ stepNames:['Discover','Repeat','Write','Find'],
+ start:'Start',cont:'Continue the adventure',next:'Next',go:'Continue',check:'Check',clear:'Clear',skip:'Skip',listen:'Listen',
  chez:l=>l.t+'’s Shop',
  hintWalk:s=>`Tap the footsteps 👣 to walk to “${s}”`,
  front:(l,first)=>first?`Let’s go into ${l.t}’s shop and discover the first letter.`:`Let’s go into ${l.t}’s shop and discover a new letter.`,
- shelf:'Choose the letter we are going to learn.',notThis:(o,l)=>`That one is ${o.t}. Find ${l.t}!`,
+ shelf:'Choose the letter we are going to learn.',notThis:l=>`Not that one. Find ${l.t}!`,
  learnPill:'Discover the letter',isLetter:'This is the letter',reads:'It reads:',
  sayPill:'Repeat after me',sayTap:'Tap the mic and say',listening:'Listening…',heard:'I heard',sayGood:'Great, perfectly pronounced!',sayOk:'Good! Let’s continue.',sayNone:'I didn’t hear you, try again.',micNo:'Mic unavailable: say the letter out loud, then tap Skip.',micDenied:'Mic blocked: allow it so I can hear you.',
  writePill:'Write the letter like the model.',writeTip:'Trace over the model with your finger ✍️',writeGood:'Well written! 👏',writeBad:'Almost! Follow the model closely.',writeEmpty:'Trace the letter with your finger first.',
@@ -379,11 +453,15 @@ en:{start:'Start',cont:'Continue the adventure',next:'Next',go:'Continue',check:
  rewardT:'MashaAllah!',rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
  newCountry:c=>`New country: ${c}!`,locked:'Finish the previous letter first.',done:'You finished the whole journey. MashaAllah!',
  letters:'letters',settings:'Settings',lang:'Language',voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
-ar:{start:'ابدأ',cont:'تابع المغامرة',next:'التالي',go:'تابع',check:'تحقّق',clear:'امسح',skip:'تخطَّ',listen:'استمع',
+ar:{
+ tagline:'رحلة الحروف العربية',introGo:'ابدأ المغامرة',introCont:'تابع المغامرة',skipIntro:'تخطَّ المقدمة',letsgo:'هيا بنا!',replayIntro:'إعادة المقدمة',
+ story:['السلام عليكم! مرحبًا بك في رحلة. ستسافر عبر تسعة بلدان لتتعلّم الحروف العربية.','على الخريطة، كل محطة دكّان. وفي كل دكّان حرف جديد.','في الدكّان تكتشف الحرف، وتكرّره، وتكتبه بإصبعك، ثم تجده بالاستماع.','كل حرف تتعلّمه يمنحك نجمة. اجمع ثمانيًا وعشرين نجمة لتعرف كل الحروف. هل أنت مستعد؟ هيا بنا!'],
+ stepNames:['اكتشف','كرّر','اكتب','ابحث'],
+ start:'ابدأ',cont:'تابع المغامرة',next:'التالي',go:'تابع',check:'تحقّق',clear:'امسح',skip:'تخطَّ',listen:'استمع',
  chez:l=>'عند '+arName(l),
  hintWalk:s=>`المس الخطوات 👣 لتمشي إلى «${s}»`,
  front:(l,first)=>first?`لندخل عند ${arName(l)} ونكتشف الحرف الأول.`:`لندخل عند ${arName(l)} ونكتشف حرفًا جديدًا.`,
- shelf:'اختر الحرف الذي سنتعلّمه.',notThis:(o,l)=>`هذا حرف ${arName(o)}. ابحث عن ${arName(l)}!`,
+ shelf:'اختر الحرف الذي سنتعلّمه.',notThis:l=>`ليس هذا. ابحث عن ${arName(l)}!`,
  learnPill:'اكتشف الحرف',isLetter:'هذا هو الحرف',reads:'يُقرأ:',
  sayPill:'كرّر بعدي',sayTap:'المس الميكروفون وقل',listening:'أستمع إليك…',heard:'سمعت',sayGood:'أحسنت! نطق ممتاز',sayOk:'جيد! لنكمل.',sayNone:'لم أسمعك، حاول مجددًا.',micNo:'الميكروفون غير متاح: قل الحرف بصوت عالٍ ثم المس تخطَّ.',micDenied:'الميكروفون مرفوض: اسمح به لأسمعك.',
  writePill:'اكتب الحرف مثل النموذج.',writeTip:'اتبع النموذج بإصبعك ✍️',writeGood:'أحسنت الكتابة! 👏',writeBad:'قريب! اتبع النموذج جيدًا.',writeEmpty:'ارسم الحرف بإصبعك أولًا.',
@@ -404,11 +482,12 @@ const ICON={
 };
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let S={lang:'fr',mastered:[],xp:0,mentor:'m',sound:true};
+let S={lang:'fr',mastered:[],xp:0,mentor:'m',sound:true,intro:false,tut:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('rihla')||'{}'))}catch(e){}
 if(!Array.isArray(S.mastered))S.mastered=[];
 S.mastered=S.mastered.filter(i=>Number.isInteger(i)&&i>=0&&i<28);
 if(typeof S.sound!=='boolean')S.sound=true;
+if(!S.tut||typeof S.tut!=='object')S.tut={};
 if(!T[S.lang])S.lang='fr';
 function save(){try{localStorage.setItem('rihla',JSON.stringify(S))}catch(e){}}
 function t(k,...a){const d=T[S.lang]||T.fr;const v=k in d?d[k]:T.fr[k];return typeof v==='function'?v(...a):v}
@@ -431,15 +510,16 @@ function layout(){
   if(G.screen==='write'){sizePaper();initTrace(LETTERS[G.idx].f.isolated)}
 }
 function go(s){
-  G.screen=s;
+  G.screen=s;coachOff();
   $$('.scene').forEach(e=>e.classList.toggle('on',e.id==='sc-'+s));
-  renderHud();setAmb();
+  renderHud();setAmb();rigLoop();
   if(s!=='say')stopRec();
 }
 
 // ===== HUD =====
 function renderHud(){
   const s=G.screen,l=LETTERS[Math.min(G.idx,27)],h=$('#hud');
+  if(s==='intro'||s==='story'){h.innerHTML='';return}
   if(LESSON.includes(s)){
     const steps=['learn','say','write','quiz'],k=steps.indexOf(s);
     const ins={shelf:t('shelf'),learn:t('learnPill'),say:t('sayPill'),write:t('writePill'),quiz:t('quizPill')}[s];
@@ -484,9 +564,9 @@ function renderMap(){
   $('#map-prev').hidden=ci===0;
   $('#map-next').hidden=ci>=cOf(cur);
 }
-function openMap(){closeOv();stopRec();try{speechSynthesis.cancel()}catch(e){}G.busy=false;G.mapC=cOf(curIdx());renderMap();go('map')}
+function openMap(){closeOv();stopRec();stopVoice();G.busy=false;G.mapC=cOf(curIdx());renderMap();go('map')}
 function mapNav(d){const n=G.mapC+d;if(n<0||n>cOf(curIdx()))return;G.mapC=n;renderMap();go('map')}
-function mapGo(){const cur=curIdx();if(cur>=28){openAlphabet();return}startJourney(cur)}
+function mapGo(){coachOff();const cur=curIdx();if(cur>=28){openAlphabet();return}startJourney(cur)}
 function tapNode(i){if(i>curIdx()){toast(t('locked'));return}startJourney(i)}
 function banner(m){const b=$('#banner');b.textContent=m;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 
@@ -501,15 +581,15 @@ function startJourney(i){
   $('#sc-street').classList.remove('walking');
   const h=$('#street-hint');h.textContent=t('hintWalk',t('chez',l));h.classList.remove('gone');
   preload(['shop.webp','interior.webp','basket.webp','pedestal.webp','wood.webp']);
-  go('street');speak(t('hintWalk',t('chez',l)));
+  go('street');speak(t('hintWalk',t('chez',l)));setTimeout(()=>coach('#steps','street'),900);
 }
 function walkTick(ts){
   const dt=Math.min(.05,(ts-(lastT||ts))/1000);lastT=ts;
   const v=auto?1/2.8:(joy>.12?joy/2.3:0),moving=v>0&&walkP<1&&G.screen==='street';
   $('#sc-street').classList.toggle('walking',moving);
+  rigSet('#sc-street',moving?(auto?1:Math.min(1,.45+joy*.6)):0);
   if(moving){
     walkP=Math.min(1,walkP+v*dt);applyWalk();
-    stepAcc+=dt;if(stepAcc>.21){stepAcc=0;footstep()}
     if(walkP>.04)$('#street-hint').classList.add('gone');
   }
   if(walkP>=1&&G.screen==='street'){raf=0;lastT=0;arrive();return}
@@ -517,11 +597,11 @@ function walkTick(ts){
   raf=requestAnimationFrame(walkTick);
 }
 function ensureWalk(){if(!raf){lastT=0;raf=requestAnimationFrame(walkTick)}}
-function autoWalk(){if(G.screen!=='street')return;auto=true;try{speechSynthesis.cancel()}catch(e){}ensureWalk()}
+function autoWalk(){if(G.screen!=='street')return;auto=true;stopVoice();ensureWalk()}
 function arrive(){
-  auto=false;joy=0;$('#sc-street').classList.remove('walking');
+  auto=false;joy=0;$('#sc-street').classList.remove('walking');rigSet('#sc-street',0);
   const f=$('#flash');f.classList.add('on');
-  setTimeout(()=>{setupFront();go('front');f.classList.remove('on');setTimeout(()=>speak($('#front-text').textContent),600)},380);
+  setTimeout(()=>{setupFront();go('front');f.classList.remove('on');setTimeout(()=>{speak($('#front-text').textContent);coach('#front-go','front')},600)},380);
 }
 (function(){
   const j=$('#joy'),k=j.querySelector('.knob');let on=false,cx=0,cy=0,R=1;
@@ -543,10 +623,11 @@ function setupFront(){
   const bb=$('#bubble');bb.style.animation='none';void bb.offsetWidth;bb.style.animation='';
 }
 function enterShop(){
-  if(G.busy)return;G.busy=true;
+  if(G.busy)return;G.busy=true;coachOff();
+  const sc=$('#sc-front');sc.classList.add('entering');rigSet('#sc-front',.8);
   sayQ([['السلام عليكم','ar']]);
   G.page=Math.floor(G.idx/8);
-  setTimeout(()=>{renderShelf();go('shelf');G.busy=false;setTimeout(()=>speak(t('shelf')),500)},450);
+  setTimeout(()=>{renderShelf();go('shelf');G.busy=false;setTimeout(()=>{sc.classList.remove('entering');rigSet('#sc-front',0)},700);setTimeout(()=>{speak(t('shelf'));coach('.bk.target','shelf')},500)},1750);
 }
 
 // ===== SHELF (paniers de lettres) =====
@@ -567,9 +648,9 @@ function shelfPage(p){p=Math.max(0,Math.min(3,p));if(p===G.page)return;const b=$
   b.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)shelfPage(G.page+(dx<0?1:-1))},{passive:true});
 })();
 function pickBasket(i,el){
-  if(G.busy)return;
+  if(G.busy)return;coachOff();
   if(i===G.idx){G.busy=true;el.classList.add('chosen');say(LETTERS[i].f.isolated);setTimeout(()=>{G.busy=false;startLearn()},1000)}
-  else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');sayQ([[LETTERS[i].f.isolated,'ar'],[t('notThis',LETTERS[i],LETTERS[G.idx]),S.lang]])}
+  else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');sayQ([[LETTERS[i].f.isolated,'ar'],[t('notThis',LETTERS[G.idx]),S.lang]])}
 }
 
 // ===== LEARN =====
@@ -589,7 +670,7 @@ function startLearn(){
 function startSay(){
   const l=LETTERS[G.idx];setGlow('#glow-say',l.f.isolated);
   $('#say-status').textContent=`${t('sayTap')} « ${lname(l)} »`;$('#say-heard').textContent='';
-  go('say');sayQ([[t('sayTap')+' '+lname(l),S.lang],[l.f.isolated,'ar']]);
+  go('say');sayQ([[t('sayTap')+' '+lname(l),S.lang],[l.f.isolated,'ar']]);setTimeout(()=>coach('#mic','mic'),1200);
 }
 let rec=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function stopRec(){if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}const m=$('#mic');if(m)m.classList.remove('rec');ambDuck(false)}
@@ -603,9 +684,9 @@ function matchPron(tr,l){
 }
 function startPron(){
   const l=LETTERS[G.idx],st=$('#say-status'),hd=$('#say-heard');
-  if(rec){stopRec();return}
+  coachOff();if(rec){stopRec();return}
   if(!SR){st.textContent=t('micNo');return}
-  try{speechSynthesis.cancel()}catch(e){}
+  stopVoice();
   const r=new SR();rec=r;r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=false;
   $('#mic').classList.add('rec');st.textContent=t('listening');hd.textContent='';ambDuck(true);
   let got=false;
@@ -727,6 +808,87 @@ function afterReward(){
   G.unlock=-1;
 }
 
+
+// ===== Marionnette du garçon (marche façon dessin animé) =====
+const RIG={"footL": {"l": 7.571, "t": 89.902, "w": 42.429, "h": 10.098}, "footR": {"l": 50.0, "t": 89.902, "w": 41.143, "h": 10.098}, "pack": {"l": 13.857, "t": 20.365, "w": 71.429, "h": 31.99}, "upper": {"l": 10.143, "t": 0.0, "w": 79.857, "h": 57.7}, "skirt": {"l": 7.286, "t": 57.361, "w": 85.571, "h": 34.578}, "armL": {"l": 0.0, "t": 23.504, "w": 18.143, "h": 34.196, "ox": 55.12, "oy": 5.71}, "armR": {"l": 82.0, "t": 23.504, "w": 18.0, "h": 34.196, "ox": 44.44, "oy": 5.71}};
+function rigHTML(){
+  const p=(n,c)=>{const r=RIG[n];return `<img class="rp ${c}" src="${A}boy_${n}.webp" alt="" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%${r.ox!=null?`;transform-origin:${r.ox}% ${r.oy}%`:''}">`};
+  return p('footL','ft fl')+p('footR','ft fr')+'<div class="rb">'+p('skirt','sk')+p('upper','up')+p('armL','am al')+p('armR','am ar')+p('pack','pk')+'</div>';
+}
+const RIGS=[];let rigRaf=0,rigT=0;
+function rigInit(){$$('[data-rig]').forEach(el=>{el.innerHTML=rigHTML();RIGS.push({el,sc:el.closest('.scene'),ph:0,sp:0,target:0,time:Math.random()*9,fl:el.querySelector('.fl'),fr:el.querySelector('.fr'),rb:el.querySelector('.rb'),sk:el.querySelector('.sk'),pk:el.querySelector('.pk'),al:el.querySelector('.al'),ar:el.querySelector('.ar'),snd:!!el.closest('#sc-street,#sc-front')})})}
+function rigSet(sel,v){RIGS.forEach(r=>{if(r.sc&&r.sc.matches(sel))r.target=v});rigLoop()}
+function rigLoop(){if(!rigRaf){rigT=0;rigRaf=requestAnimationFrame(rigTick)}}
+function rigTick(ts){
+  const dt=Math.min(.05,(ts-(rigT||ts))/1000);rigT=ts;let any=false;
+  for(const r of RIGS){
+    if(!r.sc.classList.contains('on')&&r.sp<.01)continue;any=true;
+    r.sp+=(r.target-r.sp)*Math.min(1,dt*5);r.time+=dt;
+    const a=r.sp,prev=Math.sin(r.ph);
+    if(a>.02)r.ph+=dt*2*Math.PI*(.8+.35*a);else r.ph+=(Math.round(r.ph/Math.PI)*Math.PI-r.ph)*Math.min(1,dt*4);
+    const s=Math.sin(r.ph);
+    if(r.snd&&a>.3&&Math.sign(s)!==Math.sign(prev)&&prev!==0)footstep();
+    const L=Math.max(0,s)*a,R=Math.max(0,-s)*a,br=Math.sin(r.time*2.1)*(1-a);
+    const ft=(l,o)=>`translateY(${(-l*30+o*6).toFixed(2)}%) scaleY(${(1-l*.42).toFixed(3)}) scale(${(1-l*.08).toFixed(3)})`;
+    r.fl.style.transform=ft(L,R);r.fl.style.filter=`brightness(${(1-L*.4).toFixed(3)})`;
+    r.fr.style.transform=ft(R,L);r.fr.style.filter=`brightness(${(1-R*.4).toFixed(3)})`;
+    r.rb.style.transform=`translate(${(s*2.2*a).toFixed(3)}%,${(-Math.abs(s)*2.4*a).toFixed(3)}%) rotate(${(s*1.9*a).toFixed(3)}deg) scaleY(${(1+br*.006-Math.abs(Math.cos(r.ph))*.012*a).toFixed(4)})`;
+    r.sk.style.transform=`skewX(${(-Math.sin(r.ph-.8)*4.6*a).toFixed(3)}deg) scaleX(${(1+Math.abs(s)*.015*a).toFixed(4)})`;
+    r.pk.style.transform=`translateY(${((Math.abs(Math.sin(r.ph-.7))-.5)*3*a+br*.25).toFixed(3)}%) rotate(${(-s*1.8*a).toFixed(3)}deg)`;
+    const sw=Math.sin(r.ph+.25)*a;
+    r.al.style.transform=`rotate(${(-sw*5.5-br*.6).toFixed(3)}deg) scaleY(${(1-Math.abs(sw)*.07).toFixed(4)})`;
+    r.ar.style.transform=`rotate(${(-sw*5.5+br*.6).toFixed(3)}deg) scaleY(${(1-Math.abs(sw)*.07).toFixed(4)})`;
+  }
+  rigRaf=any?requestAnimationFrame(rigTick):0;
+}
+
+// ===== Main qui montre où toucher (première fois) =====
+let coachEl=null,coachTm=0;
+function coach(sel,key){
+  if(S.tut[key])return;const el=typeof sel==='string'?$(sel):sel;if(!el)return;
+  coachEl=el;S.tut[key]=1;save();placeCoach();$('#coach').classList.add('on');
+  clearTimeout(coachTm);coachTm=setTimeout(coachOff,12000);
+}
+function placeCoach(){
+  if(!coachEl)return;const st=$('#stage').getBoundingClientRect(),r=coachEl.getBoundingClientRect(),c=$('#coach'),w=c.offsetWidth;
+  c.style.left=(r.left-st.left+r.width*.5-w*.28)+'px';c.style.top=(r.top-st.top+r.height*.55)+'px';
+}
+function coachOff(){coachEl=null;const c=$('#coach');if(c)c.classList.remove('on')}
+
+// ===== Écran titre + intro animée =====
+function renderIntro(){
+  $('#intro-lang').innerHTML=[['fr','Français'],['en','English'],['ar','العربية']].map(([k,n])=>`<button class="${S.lang===k?'on':''}" onclick="setLang('${k}')">${n}</button>`).join('');
+  $('#intro-go').textContent=S.intro?t('introCont'):t('introGo');
+}
+function dust(){$('#dust').innerHTML=Array.from({length:22},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*80-40)|0}px;animation-duration:${(7+Math.random()*7).toFixed(1)}s;animation-delay:${(-Math.random()*12).toFixed(1)}s;transform:scale(${(.5+Math.random()).toFixed(2)})"></i>`).join('')}
+function showIntro(){renderIntro();go('intro');rigSet('#sc-intro',0)}
+function introStart(){actx();setAmb();if(!S.intro)storyStart();else{openMap();setTimeout(()=>coach('#map-go','map'),800)}}
+let SLIDE=0;
+function storyStart(){SLIDE=0;go('story');renderSlide(true)}
+function renderSlide(anim){
+  const k=SLIDE,c=COUNTRIES[0],bg=$('#story-bg'),art=$('#story-art'),fr=$('#story-frame');
+  const src=A+[c.k+'_street',c.k+'_map','interior','shop'][k]+'.webp';
+  if(bg.getAttribute('src')!==src){bg.src=src;bg.classList.remove('kb');void bg.offsetWidth;if(k===0)bg.classList.add('kb')}
+  fr.classList.toggle('fb',k===2);bg.style.filter=k===3?'brightness(.55)':'';
+  $('#story-path').innerHTML='';$('#story-nodes').innerHTML='';art.innerHTML='';
+  if(k===0){art.innerHTML='<div class="gshadow"></div><div class="boy" id="story-boy"></div>';const el=$('#story-boy');el.innerHTML=rigHTML();
+    const old=RIGS.findIndex(r=>r.sc===$('#sc-story'));if(old>=0)RIGS.splice(old,1);
+    RIGS.push({el,sc:$('#sc-story'),ph:0,sp:0,target:.75,time:0,fl:el.querySelector('.fl'),fr:el.querySelector('.fr'),rb:el.querySelector('.rb'),sk:el.querySelector('.sk'),pk:el.querySelector('.pk'),al:el.querySelector('.al'),ar:el.querySelector('.ar'),snd:true});rigLoop()}
+  else{const i=RIGS.findIndex(r=>r.sc===$('#sc-story'));if(i>=0)RIGS.splice(i,1)}
+  if(k===1){const pts=NODE_T[4],P=[[.5,.95],...pts,[.55,.2]].map(p=>[p[0]*1000,p[1]*1500]);
+    $('#story-path').innerHTML=`<path class="p-sh" d="${smooth(P,P.length-1)}"/><path class="dr" d="${smooth(P,P.length-1)}"/>`;
+    $('#story-nodes').innerHTML=pts.map((p,j)=>`<div class="sn" style="left:${p[0]*100}%;top:${p[1]*100}%;animation-delay:${(.9+j*.7).toFixed(1)}s"><div class="node ${j?'done':'cur'}"><span class="ar">${LETTERS[j].f.isolated}</span></div></div>`).join('')}
+  if(k===2){const ic=['👀','🗣️','✍️','👂'];art.innerHTML=`<div class="stepcards">${t('stepNames').map((n,j)=>`<div class="stc parch" style="animation-delay:${(.3+j*.55).toFixed(2)}s"><em>${j+1}</em><b>${ic[j]}</b><span>${esc(n)}</span></div>`).join('')}</div>`}
+  if(k===3){art.innerHTML=`<div class="rays" style="top:40%"></div><div class="sstar"><div class="bigstar">${bigStar()}</div><div class="chip">${ICON.star}<span><b>0</b>/28</span></div></div>`}
+  const txt=t('story')[k];$('#story-text').textContent=txt;
+  $('#story-dots').innerHTML=[0,1,2,3].map(j=>`<i class="${j===k?'c':''}"></i>`).join('');
+  $('#story-next').innerHTML=k===3?esc(t('letsgo')):`${esc(t('next'))} ${ICON.arrow}`;
+  const cd=$('#story-card');cd.classList.remove('swap');void cd.offsetWidth;cd.classList.add('swap');
+  if(anim!==false)speak(txt);
+}
+function storyNext(){if(SLIDE<3){SLIDE++;renderSlide(true)}else storyEnd()}
+function storyEnd(){S.intro=true;save();stopVoice();openMap();setTimeout(()=>coach('#map-go','map'),700)}
+
 // ===== Settings / alphabet =====
 function openSettings(){renderSettings();$('#ov-set').classList.add('on')}
 function closeOv(){$$('.ov').forEach(o=>o.classList.remove('on'))}
@@ -736,6 +898,7 @@ function renderSettings(){
   <div class="lab">${esc(t('voice'))}</div><div class="seg"><button class="${S.mentor!=='f'?'on':''}" onclick="setVoice('m')">${esc(t('male'))}</button><button class="${S.mentor==='f'?'on':''}" onclick="setVoice('f')">${esc(t('female'))}</button></div>
   <div class="lab">${esc(t('sound'))}</div><div class="seg"><button class="${S.sound?'on':''}" onclick="setSound(true)">${esc(t('on'))}</button><button class="${!S.sound?'on':''}" onclick="setSound(false)">${esc(t('off'))}</button></div>
   ${G.screen!=='map'?`<button class="lbtn" onclick="openMap()">${esc(t('backMap'))}</button>`:''}
+  <button class="lbtn" onclick="closeOv();storyStart()">${esc(t('replayIntro'))}</button>
   <button class="lbtn" onclick="openAlphabet()">${esc(t('alphabet'))}</button>
   <button class="lbtn danger" id="reset-btn" onclick="resetAll()">${esc(t('reset'))}</button>
   <button class="btn green wide" onclick="closeOv()">${esc(t('close'))}</button>`;
@@ -750,6 +913,8 @@ function setLang(l){
   if(G.screen==='map')renderMap();
   if(G.screen==='street'){const h=$('#street-hint');h.textContent=t('hintWalk',t('chez',LETTERS[G.idx]))}
   if(G.screen==='front')setupFront();
+  if(G.screen==='intro')renderIntro();
+  if(G.screen==='story')renderSlide(false);
 }
 function setVoice(m){S.mentor=m;save();renderSettings();speak(t('rewardT'))}
 function setSound(v){S.sound=v;save();renderSettings();actx();setAmb()}
@@ -773,24 +938,45 @@ function refreshVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}
 if('speechSynthesis' in window){refreshVoices();try{speechSynthesis.onvoiceschanged=refreshVoices}catch(e){}}
 const MALE=['male','naayf','majed','hamed','tarik','maged','omar','khalid','fahd','paul','thomas','daniel','david','mark','george','alex','fred','martin','oliver','henri','nicolas'];
 const FEMALE=['female','hoda','salma','laila','zeina','amina','zariyah','mariam','julie','amelie','audrey','marie','samantha','victoria','karen','moira','tessa','zira','hazel','fiona','susan','sara','denise'];
+const GOODV=/natural|neural|online|premium|enhanced|google|siri|wavenet|studio|journey|multilingual/i,BADV=/espeak|compact|eloquence|robot|novelty|whisper|zarvox|trinoids|bells|bubbles|boing/i;
 function pickVoice(p){
   if(!VOICES.length)refreshVoices();
   const pool=VOICES.filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith(p));if(!pool.length)return null;
-  const want=S.mentor==='f'?FEMALE:MALE,other=S.mentor==='f'?MALE:FEMALE;
-  return pool.find(v=>want.some(h=>v.name.toLowerCase().includes(h)))||pool.find(v=>!other.some(h=>v.name.toLowerCase().includes(h)))||pool[0];
+  const want=S.mentor==='f'?FEMALE:MALE,pref={fr:'fr-fr',ar:'ar-sa',en:'en-us'}[p];
+  const sc=v=>{const n=v.name.toLowerCase();return (GOODV.test(n)?10:0)-(BADV.test(n)?20:0)+(want.some(h=>n.includes(h))?3:0)+(v.localService===false?2:0)+(v.lang.toLowerCase().replace('_','-')===pref?1:0)};
+  return pool.slice().sort((a,b)=>sc(b)-sc(a))[0];
 }
-function clean(s){return String(s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/[«»“”]/g,'').trim()}
+function clean(s){return String(s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/[«»“”]/g,'').replace(/\s+/g,' ').trim()}
 function utter(x,lang){
-  const b=lang==='ar'?'ar':lang==='en'?'en':'fr',u=new SpeechSynthesisUtterance(clean(x));
+  const b=lang==='ar'?'ar':lang==='en'?'en':'fr',u=new SpeechSynthesisUtterance(x);
   u.lang=b==='ar'?'ar-SA':b==='en'?'en-US':'fr-FR';const v=pickVoice(b);if(v)u.voice=v;
-  u.pitch=S.mentor==='f'?1.12:.95;u.rate=b==='ar'?.72:.95;return u;
+  u.pitch=1;u.rate=b==='ar'?.85:1;return u;
 }
-function sayQ(list){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();list.forEach(([x,l])=>speechSynthesis.speak(utter(x,l)))}catch(e){}}
+// Voix humaines pré-enregistrées (rihla-voice/), sinon voix de l'appareil
+let VOICE={},VQ=[],vTok=0;const vAudio=new Audio();vAudio.preload='auto';
+function loadVoice(){fetch('rihla-voice/index.json').then(r=>r.ok?r.json():{}).then(j=>{VOICE=j||{}}).catch(()=>{})}
+function clipFor(x,l){const k=(l==='ar'?'ar':l==='en'?'en':'fr')+'|'+x;return VOICE[k]}
+function stopVoice(){vTok++;VQ=[];try{vAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}talk(false)}
+function talk(on){if(AU.talk!==on){AU.talk=on;setAmb()}}
+function sayQ(list){stopVoice();const tok=vTok;VQ=list.map(([x,l])=>[clean(x),l]).filter(i=>i[0]);nextVoice(tok)}
+function nextVoice(tok){
+  if(tok!==vTok)return;const it=VQ.shift();if(!it){talk(false);return}
+  const [x,l]=it,f=clipFor(x,l),go=()=>nextVoice(tok);talk(true);
+  if(f){let done=false;const fb=()=>{if(done||tok!==vTok)return;done=true;tts(x,l,go)};
+    vAudio.onended=()=>{if(!done){done=true;setTimeout(go,120)}};vAudio.onerror=fb;
+    vAudio.src='rihla-voice/'+f;const pr=vAudio.play();if(pr&&pr.catch)pr.catch(fb)}
+  else tts(x,l,go);
+}
+function tts(x,l,done){
+  if(!('speechSynthesis' in window)){done();return}
+  let fin=false;const end=()=>{if(!fin){fin=true;done()}};
+  try{const u=utter(x,l);u.onend=end;u.onerror=end;speechSynthesis.speak(u);setTimeout(end,Math.max(4000,x.length*140))}catch(e){end()}
+}
 function say(x,l){sayQ([[x,l||'ar']])}
 function speak(x){sayQ([[x,S.lang]])}
 
 // ===== Sons de la nature (WebAudio, aucun fichier, aucune musique) =====
-const AU={ctx:null,out:null,lp:null,windG:null,windF:null,seaG:null,wind:0,sea:0,birds:0,timers:false,duck:false,noise:null};
+const AU={talk:false,ctx:null,out:null,lp:null,windG:null,windF:null,seaG:null,wind:0,sea:0,birds:0,timers:false,duck:false,noise:null};
 function loopNoise(c,sec){
   const n=Math.floor(c.sampleRate*sec),f=Math.floor(c.sampleRate*.3),x=new Float32Array(n+f);let last=0;
   for(let i=0;i<n+f;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;x[i]=last*3.5}
@@ -821,7 +1007,7 @@ function setAmb(){
   if(!AU.ctx)return;
   const c=AU.ctx,now=c.currentTime,s=G.screen,indoor=LESSON.includes(s);
   const p=AMB[COUNTRIES[s==='map'?G.mapC:cOf(G.idx)].amb];
-  const vol=(!S.sound||AU.duck)?0:(s==='map'?.6:indoor?.4:.9);
+  const vol=(!S.sound||AU.duck)?0:(s==='map'?.6:indoor?.4:.9)*(AU.talk?.45:1);
   AU.out.gain.cancelScheduledValues(now);AU.out.gain.setTargetAtTime(vol,now,.5);
   AU.lp.frequency.cancelScheduledValues(now);AU.lp.frequency.setTargetAtTime(indoor?420:16000,now,.3);
   AU.wind=p.wind;AU.sea=p.sea;AU.birds=indoor?0:p.birds;
@@ -865,14 +1051,13 @@ document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.
 // ===== Init =====
 function init(){
   $('#steps').innerHTML=ICON.feet;$('#mic').innerHTML=ICON.mic;$('#lc-spk').innerHTML=ICON.spk;$('#front-go').innerHTML=ICON.arrow;
-  $$('.spks').forEach(sparkles);
+  $$('.spks').forEach(sparkles);rigInit();dust();loadVoice();
   applyLang();layout();
   const cur=curIdx();G.idx=Math.min(cur,27);G.mapC=cOf(cur);
-  renderMap();go('map');
-  preload(['boy.webp',COUNTRIES[G.mapC].k+'_street.webp']);
-  if(cur>=28)banner(t('done'));
+  renderMap();showIntro();
+  preload([COUNTRIES[G.mapC].k+'_street.webp',COUNTRIES[G.mapC].k+'_map.webp','boy_upper.webp']);
 }
-window.addEventListener('resize',layout);
+window.addEventListener('resize',()=>{layout();placeCoach()});
 init();
 </script>
 </body>
