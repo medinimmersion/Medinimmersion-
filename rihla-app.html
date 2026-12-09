@@ -219,6 +219,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rpanel p{font-size:1.08em;font-weight:800;margin:.2em 0 .7em}
 .word{display:inline-flex;gap:.6em;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,226,170,.25);border-radius:999px;padding:.25em 1em;margin-bottom:1.1em;font-weight:800}
 .word .ar{font-size:1.5em;color:#ffe39a}
+.word .hl{color:#ff7a4d;font-weight:inherit;text-shadow:0 0 .35em rgba(255,122,77,.55)}
 
 
 /* INTRO */
@@ -444,6 +445,25 @@ const FLAG=[
   {a:"نهر",t:"Nahr",fr:"Rivière",en:"River"},{a:"هدهد",t:"Hudhud",fr:"Huppe (oiseau)",en:"Hoopoe bird"},{a:"وردة",t:"Warda",fr:"Rose",en:"Rose"},
   {a:"يد",t:"Yad",fr:"Main",en:"Hand"}
 ];
+// Nom de la lettre tel qu'il est dit : avec tanwîn (bâ'un, tâ'un, thâ'un…), sauf wâw
+const NM={'ا':'أَلِفٌ','ب':'بَاءٌ','ت':'تَاءٌ','ث':'ثَاءٌ','ج':'جِيمٌ','ح':'حَاءٌ','خ':'خَاءٌ','د':'دَالٌ','ذ':'ذَالٌ','ر':'رَاءٌ','ز':'زَايٌ','س':'سِينٌ','ش':'شِينٌ','ص':'صَادٌ',
+  'ض':'ضَادٌ','ط':'طَاءٌ','ظ':'ظَاءٌ','ع':'عَيْنٌ','غ':'غَيْنٌ','ف':'فَاءٌ','ق':'قَافٌ','ك':'كَافٌ','ل':'لَامٌ','م':'مِيمٌ','ن':'نُونٌ','ه':'هَاءٌ','و':'وَاو','ي':'يَاءٌ'};
+function nm(l){return NM[l.f.isolated]||l.f.isolated}
+// Mot d'exemple tel qu'il est dit, avec tanwîn (rajulun…)
+const WV={'أسد':'أَسَدٌ','باب':'بَابٌ','تاج':'تَاجٌ','ثوب':'ثَوْبٌ','جمل':'جَمَلٌ','حوت':'حُوتٌ','خبز':'خُبْزٌ','دار':'دَارٌ','ذهب':'ذَهَبٌ','رجل':'رَجُلٌ',
+  'زيت':'زَيْتٌ','سمك':'سَمَكٌ','شمس':'شَمْسٌ','صقر':'صَقْرٌ','ضفدع':'ضِفْدَعٌ','طير':'طَيْرٌ','ظبي':'ظَبْيٌ','عين':'عَيْنٌ','غزال':'غَزَالٌ','فيل':'فِيلٌ',
+  'قمر':'قَمَرٌ','كتاب':'كِتَابٌ','ليمون':'لَيْمُونٌ','ماء':'مَاءٌ','نهر':'نَهْرٌ','هدهد':'هُدْهُدٌ','وردة':'وَرْدَةٌ','يد':'يَدٌ'};
+function wv(w){return WV[w.a]||w.a}
+const MITHL='مِثْلُ';
+// Mot avec la lettre apprise d'une autre couleur. Les ZWJ (U+200D) gardent les lettres liées malgré la balise.
+function hlWord(w,ch){
+  const A=[...w],base=c=>'أإآ'.includes(c)?'ا':c,ar=c=>!!c&&/[ء-ي]/.test(c),solo='اأإآدذرزوؤةء',Z='‍';
+  const toPrev=i=>i>0&&ar(A[i-1])&&!solo.includes(A[i-1])&&A[i]!=='ء';     // A[i] se lie à la lettre d'avant
+  const toNext=i=>i<A.length-1&&ar(A[i+1])&&!solo.includes(A[i])&&A[i+1]!=='ء'; // A[i] se lie à la lettre d'après
+  return A.map((c,i)=>{const on=base(c)===ch,p=toPrev(i),n=toNext(i);
+    if(on)return `<b class="hl">${p?Z:''}${c}${n?Z:''}</b>`;
+    return `${p&&base(A[i-1])===ch?Z:''}${c}${n&&base(A[i+1])===ch?Z:''}`}).join('');
+}
 const COUNTRIES=[
   {k:'medine',fr:'Médine',en:'Medina',ar:'المدينة',from:0,to:4,amb:'city'},
   {k:'mecque',fr:'La Mecque',en:'Mecca',ar:'مكة',from:4,to:7,amb:'city'},
@@ -572,7 +592,7 @@ function renderHud(){
 function hudSpeak(){
   const l=LETTERS[G.idx],s=G.screen;
   if(s==='shelf')sayLet('findL',l);
-  else if(s==='write')sayQ([[t('writePill'),S.lang],[l.f.isolated,'ar']]);
+  else if(s==='write')sayQ([[t('writePill'),S.lang],[nm(l),'ar']]);
   else sayLetter();
 }
 
@@ -687,15 +707,15 @@ function shelfPage(p){p=Math.max(0,Math.min(3,p));if(p===G.page)return;const b=$
 })();
 function pickBasket(i,el){
   if(G.busy)return;coachOff();
-  if(i===G.idx){G.busy=true;el.classList.add('chosen');say(LETTERS[i].f.isolated);setTimeout(()=>{G.busy=false;startLearn()},1000)}
-  else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');G.miss=(G.miss||0)+1;if(G.miss>=2){const tb=$$('#baskets .bk').find(b=>+b.dataset.i===G.idx);if(tb)tb.classList.add('glowtip')}sayLet('notThisL',LETTERS[G.idx],[[LETTERS[i].f.isolated,'ar']])}
+  if(i===G.idx){G.busy=true;el.classList.add('chosen');setTimeout(()=>{G.busy=false;startLearn()},700)}
+  else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');G.miss=(G.miss||0)+1;if(G.miss>=2){const tb=$$('#baskets .bk').find(b=>+b.dataset.i===G.idx);if(tb)tb.classList.add('glowtip')}sayLet('notThisL',LETTERS[G.idx],[[nm(LETTERS[i]),'ar']])}
 }
 
 // ===== LEARN =====
 function setGlow(sel,ch){const e=$(sel);e.dataset.l=ch;e.innerHTML=`<span>${ch}</span>`}
-function sayLetter(){say(LETTERS[G.idx].f.isolated,'ar')}
+function sayLetter(){say(nm(LETTERS[G.idx]),'ar')}
 // phrase fixe (toujours la même, donc enregistrable) suivie du nom de la lettre dit en arabe : « Tha » n'est plus lu « ta »
-function sayLet(key,l,pre){sayQ([...(pre||[]),[t(key),S.lang],[l.f.isolated,'ar']])}
+function sayLet(key,l,pre){sayQ([...(pre||[]),[t(key),S.lang],[nm(l),'ar']])}
 function startLearn(){
   const l=LETTERS[G.idx];
   $('#lc-is').textContent=t('isLetter');$('#lc-big').textContent=l.f.isolated;
@@ -739,9 +759,9 @@ function startPron(){
     if(done)return;done=true;stopRec();
     if(err==='not-allowed'||err==='service-not-allowed'){st.textContent=t('micDenied');return}
     G.sayTries=(G.sayTries||0)+1;
-    if(last){st.textContent=t('sayBad');sayQ([[t('sayBad'),S.lang],[l.f.isolated,'ar']])}
+    if(last){st.textContent=t('sayBad');sayQ([[t('sayBad'),S.lang],[nm(l),'ar']])}
     else if(err&&err!=='no-speech'&&err!=='aborted')st.textContent=t('micNo');
-    else{st.textContent=t('sayNone');sayQ([[t('sayNone'),S.lang],[l.f.isolated,'ar']])}
+    else{st.textContent=t('sayNone');sayQ([[t('sayNone'),S.lang],[nm(l),'ar']])}
     if(G.sayTries>=2)$('#say-skip').classList.add('pulse');
   };
   const listen=()=>{
@@ -829,7 +849,9 @@ function afterDemo(played){
 }
 
 // ===== WRITE (écriture au doigt, tracé validé) =====
-const GRID=26;let wctx=null,wmask=null,wgrid=null,wsize=260;
+const GRID=26;let wctx=null,wmask=null,wgrid=null,wsize=260,wfirst=null,wlen=0;
+// seuils de validation : part de la lettre recouverte, part du tracé hors de la lettre, distance max du départ au point vert
+const WOK={cov:.7,extra:.25,start:.16};
 function startWrite(){
   const l=LETTERS[G.idx];G.tries=0;
   $('#model-l').textContent=l.f.isolated;$('#wtip').textContent=t('writeTip');
@@ -864,16 +886,16 @@ function initTrace(ch){
   const g=gc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);drawGlyph(g,ch,wsize,'rgba(80,52,22,.17)');
   const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.lineWidth=Math.max(10,wsize*.062);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#24160a';wctx=ctx;
-  wmask=buildMask(ch);wgrid=Array.from({length:GRID},()=>new Array(GRID).fill(false));
+  wmask=buildMask(ch);wgrid=Array.from({length:GRID},()=>new Array(GRID).fill(false));wfirst=null;wlen=0;
   let drawing=false,last=null;
   const pos=e=>{const rr=c.getBoundingClientRect();return{x:(e.clientX-rr.left)*wsize/rr.width,y:(e.clientY-rr.top)*wsize/rr.height}};
   const mark=p=>{const s=wsize/GRID,gx=Math.floor(p.x/s),gy=Math.floor(p.y/s);if(gx>=0&&gx<GRID&&gy>=0&&gy<GRID)wgrid[gx][gy]=true};
-  c.onpointerdown=e=>{drawing=true;last=pos(e);mark(last);ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
-  c.onpointermove=e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+  c.onpointerdown=e=>{drawing=true;last=pos(e);if(!wfirst)wfirst=last;mark(last);ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
+  c.onpointermove=e=>{if(!drawing)return;const p=pos(e);wlen+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
     const n=Math.ceil(Math.hypot(p.x-last.x,p.y-last.y)/(wsize/GRID/2));for(let s=1;s<=n;s++)mark({x:last.x+(p.x-last.x)*s/n,y:last.y+(p.y-last.y)*s/n});last=p;e.preventDefault()};
   const stop=()=>{drawing=false};c.onpointerup=stop;c.onpointercancel=stop;
 }
-function clearTrace(){if(demo.on)return;const c=$('#trace');if(wctx){wctx.clearRect(0,0,c.width,c.height);wgrid=Array.from({length:GRID},()=>new Array(GRID).fill(false))}$('#w-status').textContent=''}
+function clearTrace(){if(demo.on)return;const c=$('#trace');if(wctx){wctx.clearRect(0,0,c.width,c.height);wgrid=Array.from({length:GRID},()=>new Array(GRID).fill(false));wfirst=null;wlen=0}$('#w-status').textContent=''}
 function validateWrite(){if(demo.on)return;coachOff();
   const st=$('#w-status');if(!wmask||!wgrid)return;
   let mc=0,cov=0,uc=0,out=0;
@@ -883,8 +905,19 @@ function validateWrite(){if(demo.on)return;coachOff();
   }
   if(uc<8){st.textContent=t('writeEmpty');speak(t('writeEmpty'));return}
   const coverage=mc?cov/mc:0,extra=uc?out/uc:1;
-  if(coverage>=.55&&extra<=.45){st.textContent=t('writeGood');speak(t('writeGood'));setTimeout(()=>{if(G.screen==='write')startQuiz()},1300)}
-  else{G.tries++;st.textContent=t('writeBad');speak(t('writeBad'));if(G.tries>=2)$('#w-skip').hidden=false}
+  // le premier trait doit commencer près du point vert (sens d'écriture)
+  const pl=demoPlan(LETTERS[G.idx].f.isolated),s0=pl&&pl.strokes[0]&&pl.strokes[0].pts[0];
+  const startOk=!s0||!wfirst||Math.hypot(wfirst.x-s0[0],wfirst.y-s0[1])<=wsize*WOK.start;
+  // le tracé doit rester dans le cadre de la lettre (pas plus grand, pas à côté)
+  const bb=g=>{let x0=GRID,x1=-1,y0=GRID,y1=-1;for(let gx=0;gx<GRID;gx++)for(let gy=0;gy<GRID;gy++)if(g[gx][gy]){x0=Math.min(x0,gx);x1=Math.max(x1,gx);y0=Math.min(y0,gy);y1=Math.max(y1,gy)}return{x0,x1,y0,y1}};
+  const mb=bb(wmask),ub=bb(wgrid),M=2,boxOk=ub.x0>=mb.x0-M&&ub.x1<=mb.x1+M&&ub.y0>=mb.y0-M&&ub.y1<=mb.y1+M;
+  // chaque point de la lettre doit être posé
+  const cs=wsize/GRID,dotsOk=!pl||pl.dots.every(d=>near(wgrid,Math.floor(d.c[0]/cs),Math.floor(d.c[1]/cs)));
+  // pas de gribouillis : le tracé ne doit pas être beaucoup plus long que le modèle
+  const mlen=pl?pl.strokes.reduce((a,s)=>a+s.total,0):0,lenOk=!mlen||wlen<=mlen*1.8+wsize*.15;
+  G.wlast={coverage:+coverage.toFixed(2),extra:+extra.toFixed(2),startOk,boxOk,dotsOk,lenOk};
+  if(coverage>=WOK.cov&&extra<=WOK.extra&&startOk&&boxOk&&dotsOk&&lenOk){st.textContent=t('writeGood');speak(t('writeGood'));setTimeout(()=>{if(G.screen==='write')startQuiz()},1300)}
+  else{G.tries++;const k=(!startOk&&coverage>=.5&&extra<=WOK.extra)?'writeYourTurn':'writeBad';st.textContent=t(k);speak(t(k));if(G.tries>=2)$('#w-skip').hidden=false}
 }
 
 // ===== QUIZ (écoute) =====
@@ -894,11 +927,11 @@ function startQuiz(){
   $('#qbaskets').innerHTML=opts.map((i,k)=>basketHTML(i,'answer',k+3)).join('');
   $('#q-replay').innerHTML=`${ICON.spk} ${esc(t('replay'))}`;
   G.qlock=false;go('quiz');
-  setTimeout(()=>sayQ([[t('quizPill'),S.lang],[LETTERS[G.idx].f.isolated,'ar']]),500);
+  setTimeout(()=>sayQ([[t('quizPill'),S.lang],[nm(LETTERS[G.idx]),'ar']]),500);
 }
 function answer(i,el){
   if(G.qlock)return;
-  if(i===G.idx){G.qlock=true;el.classList.add('chosen');say(LETTERS[i].f.isolated);setTimeout(reward,1100)}
+  if(i===G.idx){G.qlock=true;el.classList.add('chosen');setTimeout(reward,800)}
   else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');toast(t('wrong'));setTimeout(sayLetter,500)}
 }
 
@@ -920,11 +953,12 @@ function reward(){
   G.unlock=isNew?curIdx():-1;
   $('#r-t').textContent=t('rewardT');
   $('#r-s').textContent=isNew?t('rewardS',l):t('reviewS',l);
-  $('#r-w').innerHTML=`<span class="ar">${w.a}</span><span>${esc(w.t)}${S.lang==='ar'?'':' · '+esc(S.lang==='en'?w.en:w.fr)}</span>`;
+  $('#r-w').innerHTML=`<span class="ar">${hlWord(w.a,l.f.isolated)}</span><span>${esc(w.t)}${S.lang==='ar'?'':' · '+esc(S.lang==='en'?w.en:w.fr)}</span>`;
   setupFront();const bs=$('#bigstar');bs.innerHTML=bigStar();
   confetti();go('reward');
   if(isNew){const sc=$('#starchip');if(sc)sc.classList.add('bump')}
-  sayQ([[t('rewardT'),S.lang],[t(isNew?'learnedL':'reviewedL'),S.lang],[l.f.isolated,'ar'],[w.a,'ar']]);
+  // « Tu viens d'apprendre la lettre râ'un. Râ'un mithlu rajulun. »
+  sayQ([[t('rewardT'),S.lang],[t(isNew?'learnedL':'reviewedL'),S.lang],[nm(l),'ar'],['650','pause'],[nm(l),'ar'],[MITHL,'ar'],[wv(w),'ar']]);
 }
 function afterReward(){
   const prevC=cOf(G.idx),cur=curIdx();G.mapC=cOf(cur);
@@ -1067,7 +1101,7 @@ function resetAll(){
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent=t('resetQ');return}
   S.mastered=[];S.xp=0;save();closeOv();openMap();toast(t('resetOk'));
 }
-function alphaTap(i,el){say(LETTERS[i].f.isolated,'ar');$$('#alpha-grid .at').forEach(b=>b.classList.toggle('sel',b===el));const g=$('#alpha-go');g.hidden=false;g.textContent=t('learnThis')+' '+LETTERS[i].f.isolated;g.onclick=()=>{closeOv();startJourney(i)}}
+function alphaTap(i,el){say(nm(LETTERS[i]),'ar');$$('#alpha-grid .at').forEach(b=>b.classList.toggle('sel',b===el));const g=$('#alpha-go');g.hidden=false;g.textContent=t('learnThis')+' '+LETTERS[i].f.isolated;g.onclick=()=>{closeOv();startJourney(i)}}
 function openAlphabet(){const g0=$('#alpha-go');if(g0)g0.hidden=true;
   $('#alpha-h').textContent=t('alphabet');
   $('#alpha-grid').innerHTML=LETTERS.map((l,i)=>`<button class="at${S.mastered.includes(i)?' m':''}" onclick="alphaTap(${i},this)"><span class="ar">${l.f.isolated}</span><small>${esc(lname(l))}</small></button>`).join('');
@@ -1109,7 +1143,9 @@ function talk(on){if(AU.talk!==on){AU.talk=on;setAmb()}}
 function sayQ(list){stopVoice();const tok=vTok;VQ=list.map(([x,l])=>[clean(x),l]).filter(i=>i[0]);nextVoice(tok)}
 function nextVoice(tok){
   if(tok!==vTok)return;const it=VQ.shift();if(!it){talk(false);return}
-  const [x,l]=it,f=clipFor(x,l),go=()=>nextVoice(tok);talk(true);
+  const [x,l]=it,go=()=>nextVoice(tok);
+  if(l==='pause'){setTimeout(go,+x||500);return}   // petit silence entre deux phrases
+  const f=clipFor(x,l);talk(true);
   if(f){let done=false;const fb=()=>{if(done||tok!==vTok)return;done=true;tts(x,l,go)};
     vAudio.onended=()=>{if(!done){done=true;setTimeout(go,120)}};vAudio.onerror=fb;
     vAudio.src=/^rihla-voice\//.test(f)?f:'rihla-voice/'+f;const pr=vAudio.play();if(pr&&pr.catch)pr.catch(fb)}
