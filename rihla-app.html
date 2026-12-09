@@ -1300,7 +1300,13 @@ function clipFor(x,l){const b=l==='ar'?'ar':l==='en'?'en':'fr',f=CH().g==='f';
   return VOICE[own+'|'+x]||(b==='ar'?VOICE[b+'|'+x]||VOICE[other+'|'+x]:(f?VOICE[b+'|'+x]:''))}
 function stopVoice(){vTok++;VQ=[];try{vAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}talk(false)}
 function talk(on){if(AU.talk!==on){AU.talk=on;setAmb()}}
-function sayQ(list){stopVoice();const tok=vTok;VQ=list.map(([x,l])=>[clean(x),l]).filter(i=>i[0]);nextVoice(tok)}
+// préchargement des clips suivants : pas de blanc entre deux phrases quand le réseau est lent
+const VPRE=new Map(),VREADY=new Map();
+function vUrl(f){return /^rihla-voice\//.test(f)?f:'rihla-voice/'+f}
+function vPre(f){const u=vUrl(f);if(VREADY.has(u)||VPRE.has(u)||!window.fetch||!(window.URL&&URL.createObjectURL))return;
+  VPRE.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{VREADY.set(u,URL.createObjectURL(b))}).catch(()=>{}).then(()=>VPRE.delete(u)))}
+function sayQ(list){stopVoice();const tok=vTok;VQ=list.map(([x,l])=>[clean(x),l]).filter(i=>i[0]);
+  VQ.forEach(([x,l],i)=>{if(i&&l!=='pause'){const f=clipFor(x,l);if(f)vPre(f)}});nextVoice(tok)}
 function nextVoice(tok){
   if(tok!==vTok)return;const it=VQ.shift();if(!it){talk(false);return}
   const [x,l]=it,go=()=>nextVoice(tok);
@@ -1308,7 +1314,7 @@ function nextVoice(tok){
   const f=clipFor(x,l);talk(true);
   if(f){let done=false;const fb=()=>{if(done||tok!==vTok)return;done=true;tts(x,l,go)};
     vAudio.onended=()=>{if(!done){done=true;setTimeout(go,120)}};vAudio.onerror=fb;
-    vAudio.src=/^rihla-voice\//.test(f)?f:'rihla-voice/'+f;const pr=vAudio.play();if(pr&&pr.catch)pr.catch(fb)}
+    const u=vUrl(f);vAudio.src=VREADY.get(u)||u;const pr=vAudio.play();if(pr&&pr.catch)pr.catch(fb)}
   else tts(x,l,go);
 }
 function tts(x,l,done){
