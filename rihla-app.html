@@ -73,6 +73,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .node.cur{background:radial-gradient(circle at 35% 30%,#86c95e,#3c8c2b 60%,#25611b);border:.2em solid #f7f2dc;animation:pulseN 1.8s infinite}
 .node.done{background:radial-gradient(circle at 35% 30%,#ffe596,#e2a93a 60%,#a8701c);border:.2em solid #fff6dc;color:#4a2a08}
 .node.lock{width:2.9em;height:2.9em;background:rgba(28,19,9,.72);border:.17em solid rgba(255,240,210,.85)}
+.node.todo{width:3.05em;height:3.05em;background:radial-gradient(circle at 35% 30%,#7a5a35,#4a3218 70%);border:.17em solid rgba(255,240,210,.85);color:#ffe9b8}
 .node .chk{position:absolute;right:-.3em;top:-.3em;width:1.35em;height:1.35em;border-radius:50%;background:#3c8c2b;border:2px solid #fff;display:grid;place-items:center;font-size:.72em;font-style:normal;font-weight:900}
 .nlabel{margin-top:.4em;font-size:.72em;font-weight:900;background:#2f6f24;padding:.22em .75em;border-radius:999px;border:1.5px solid rgba(255,255,255,.85);white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .node.pop{animation:popIn 1s cubic-bezier(.2,1.6,.4,1) .4s both,pulseN 1.8s 1.5s infinite}
@@ -131,8 +132,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .bkin{position:relative;width:100%;max-width:7.5em;aspect-ratio:360/325;display:block}
 .bkin img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55));pointer-events:none}
 .bk .l3d{position:absolute;left:50%;bottom:44%;transform:translateX(-50%);font-size:min(3.7em,calc(var(--sw)*.115))}
-.bk.target .bkin::before{content:"";position:absolute;inset:-28% -18% -6%;background:radial-gradient(closest-side,rgba(255,214,110,.65),transparent);animation:glowP 1.6s ease-in-out infinite;pointer-events:none}
-.bk.target .l3d{animation:hover 1.6s ease-in-out infinite}
+.bk.glowtip .bkin::before{content:"";position:absolute;inset:-28% -18% -6%;background:radial-gradient(closest-side,rgba(255,214,110,.65),transparent);animation:glowP 1.6s ease-in-out infinite;pointer-events:none}
+.bk.glowtip .l3d{animation:hover 1.6s ease-in-out infinite}
 .bk.chosen .l3d{animation:lift .9s cubic-bezier(.2,1.4,.4,1) forwards}
 .bk.nope .bkin{animation:shake .45s}
 @keyframes glowP{0%,100%{opacity:.55}50%{opacity:1}}
@@ -229,9 +230,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .t-main{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:4.4em;line-height:1;letter-spacing:.08em;margin-top:.05em;background:linear-gradient(180deg,#fffbe8 0%,#ffe08a 45%,#d9971f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6b4210) drop-shadow(0 8px 14px rgba(0,0,0,.55))}
 .t-sub{margin-top:.55em;font-weight:900;font-size:1.05em;padding:.4em 1.1em;border-radius:999px;background:rgba(26,17,8,.62);border:1px solid rgba(255,226,170,.3);box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .ibottom{position:absolute;left:0;right:0;bottom:max(1.4em,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.8em;z-index:6;padding:0 6%}
-.ibottom .seg{background:rgba(26,17,8,.6);border:1px solid rgba(255,226,170,.25);width:100%;max-width:20em}
+.ibottom .seg{background:rgba(26,17,8,.6);border:1px solid rgba(255,226,170,.25);width:100%;max-width:22em}
 .ibottom .seg button{color:#f6e4b0}
-.brand{font-size:.78em;font-weight:800;opacity:.75;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 3px #000}
+.brand{font-size:.88em;font-weight:800;opacity:.75;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 3px #000}
 .cpick{position:absolute;left:0;right:0;top:46%;display:flex;justify-content:space-between;padding:0 4%;z-index:5;pointer-events:none}
 .cpick .ccol{display:flex;flex-direction:column;gap:.75em;pointer-events:auto;animation:titleIn 1.2s cubic-bezier(.2,1.2,.4,1) .6s both}
 .chr{position:relative;width:4.7em;aspect-ratio:3/4;border-radius:1em;padding:0;overflow:hidden;border:2px solid rgba(255,226,170,.5);background:linear-gradient(180deg,#4a78a3,#1f3d5c);box-shadow:0 6px 14px rgba(0,0,0,.45);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s,filter .2s;filter:saturate(.85) brightness(.92)}
@@ -240,7 +241,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .chr.on::after{content:'✓';position:absolute;right:.3em;top:.3em;width:1.35em;height:1.35em;border-radius:50%;background:#4b9433;color:#fff;font-weight:900;font-size:.8em;line-height:1.35em;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .chr:active{transform:scale(.96)}
 .set-chars{display:flex;gap:.6em;justify-content:center;margin:.2em 0 .4em}
-.set-chars .chr{width:3.9em}
+.set-chars .chr{width:4.3em}
 #sc-intro .boy{height:40%;bottom:12%}#sc-intro .gshadow{bottom:11.3%}
 .dust{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .dust i{position:absolute;bottom:-4%;width:.32em;height:.32em;border-radius:50%;background:radial-gradient(circle,#fff6d0,rgba(255,210,120,0) 70%);animation:rise linear infinite;opacity:0}
@@ -277,16 +278,38 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .panel{width:100%;max-height:90%;overflow:auto;border-radius:1.4em 1.4em 0 0;padding:1.3em 1.2em calc(1.3em + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .3s}
 .ov.on .panel{transform:none}
 .panel h3{font-size:1.3em;font-weight:900;margin-bottom:.6em;text-align:center}
-.lab{font-size:.78em;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#7a5428;margin:.9em 0 .4em}
+/* choix du personnage au premier lancement */
+.ov.center{align-items:center;padding:4%}
+.ov.center .panel{border-radius:1.4em;padding:1.2em 1.1em 1.3em;transform:scale(.94)}
+.ov.center.on .panel{transform:none}
+#ov-char h3{font-size:1.55em;margin-bottom:.2em}
+.char-sub{text-align:center;font-weight:800;color:#7a5428;margin-bottom:.8em}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8em}
+.cbig{display:flex;flex-direction:column;align-items:center;gap:.4em;padding:.45em .45em .6em;border-radius:1.1em;background:rgba(255,255,255,.45);border:2px solid rgba(120,80,30,.25);font-weight:900;color:#3a2410;font-size:1em;line-height:1.15;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.cbig .chr{width:100%;filter:none;pointer-events:none}
+.cbig.on{border-color:#e0a72a;box-shadow:0 0 0 3px rgba(255,210,87,.6)}
+.cbig:active{transform:scale(.96)}
+.cbig span{min-height:2.3em;display:flex;align-items:center;text-align:center}
+/* lettre à trouver, affichée en haut de la boutique */
+.want{position:absolute;left:50%;top:13%;transform:translateX(-50%);z-index:3;width:8.2em;height:8.2em;display:grid;place-items:center;border-radius:1.2em;background:radial-gradient(circle at 50% 35%,#6e4522,#3e2410 75%);border:.22em solid #c9953f;box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 .15em rgba(255,226,170,.25),inset 0 0 1.6em rgba(0,0,0,.55);animation:wantIn .7s cubic-bezier(.2,1.3,.4,1) both}
+.want::before,.want::after{content:'';position:absolute;top:-5.5em;width:.18em;height:5.5em;background:linear-gradient(#5b3a1a,#a8793a)}
+.want::before{left:22%}.want::after{right:22%}
+.want-l{font-size:5.4em;line-height:1;color:#ffd76a;text-shadow:0 .03em 0 #a77a14,0 .06em 0 #8a6210,0 .1em .25em rgba(0,0,0,.7);margin-top:-.08em}
+@keyframes wantIn{0%{transform:translateX(-50%) translateY(-1.5em) rotate(-4deg);opacity:0}100%{transform:translateX(-50%);opacity:1}}
+.btn.pulse{animation:pulseN 1.6s infinite}
+.at.sel{outline:.2em solid #ffd257;outline-offset:.05em}
+#alpha-go{margin-top:.8em}
+
+.lab{font-size:.92em;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#7a5428;margin:.9em 0 .4em}
 .seg{display:flex;gap:.3em;background:rgba(90,60,20,.14);border-radius:999px;padding:.28em}
-.seg button{flex:1;padding:.62em .4em;border-radius:999px;font-weight:900;color:#5c3f1c}
+.seg button{flex:1;padding:.66em .4em;border-radius:999px;font-weight:900;color:#5c3f1c;font-size:1.1em}
 .seg button.on{background:linear-gradient(180deg,#7cc257,#357524);color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25)}
-.lbtn{width:100%;display:flex;align-items:center;justify-content:center;padding:.8em 1em;border-radius:.9em;background:rgba(255,255,255,.5);border:1px solid rgba(120,80,30,.25);font-weight:900;color:#3a2410;margin-top:.6em}
+.lbtn{width:100%;display:flex;align-items:center;justify-content:center;padding:.8em 1em;border-radius:.9em;background:rgba(255,255,255,.5);border:1px solid rgba(120,80,30,.25);font-weight:900;color:#3a2410;margin-top:.6em;font-size:1.08em}
 .lbtn.danger{color:#a3271b}
 .agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em}
 .at{display:flex;flex-direction:column;align-items:center;padding:.45em .2em .4em;border-radius:.7em;background:linear-gradient(180deg,#a87442,#6a401b);box-shadow:inset 0 1px 0 rgba(255,230,190,.35),0 4px 8px rgba(0,0,0,.3);color:#fff}
 .at .ar{font-size:1.9em;line-height:1.3}
-.at small{font-size:.7em;font-weight:800;opacity:.9}
+.at small{font-size:.82em;font-weight:800;opacity:.9}
 .at.m{background:linear-gradient(180deg,#f2c75c,#b9822a);color:#3a2410}
 .toast{position:absolute;left:50%;bottom:24%;z-index:90;transform:translate(-50%,10px);opacity:0;transition:.3s;pointer-events:none;max-width:86%;text-align:center;white-space:normal;justify-content:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -342,6 +365,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <section class="scene" id="sc-shelf">
     <div class="frame fb"><img class="bg" src="rihla-assets/interior.webp" alt=""></div>
     <div class="vig"></div>
+    <div class="want" id="want"><span class="want-l ar" id="want-l"></span></div>
     <div class="baskets" id="baskets"></div>
     <div class="dots" id="dots"></div>
   </section>
@@ -365,7 +389,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="podium"><div class="halo"></div><div class="glowl" id="glow-say"></div><img src="rihla-assets/pedestal.webp" alt=""><div class="spks"></div></div>
       <div class="saybox"><div class="chip" id="say-status"></div><div class="heard" id="say-heard"></div></div>
       <button class="mic" id="mic" onclick="startPron()" aria-label="micro"></button>
-      <div class="lrow"><button class="btn wood" id="say-listen" onclick="sayLetter()"></button><button class="btn wood" onclick="startWrite()"><span data-t="skip"></span> ›</button></div>
+      <div class="lrow"><button class="btn wood" id="say-listen" onclick="sayLetter()"></button><button class="btn wood" id="say-skip" onclick="startWrite()"><span data-t="skip"></span> ›</button></div>
     </div>
   </section>
 
@@ -400,7 +424,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="flash" id="flash"></div>
   <div class="coach" id="coach"><svg viewBox="0 0 64 64"><path d="M22 6c3 0 5 2 5 5v17l2-1c2-1 5 0 6 2l1 1c2-1 5 0 6 2l1 1c2-1 5 0 6 3v14c0 6-4 11-10 11H29c-4 0-7-2-9-5L10 40c-2-3 0-6 3-6 2 0 3 1 4 2l1 2V11c0-3 2-5 4-5z" fill="#fff" stroke="#3a2410" stroke-width="3" stroke-linejoin="round"/></svg></div>
   <div class="ov" id="ov-set" onclick="if(event.target===this)closeOv()"><div class="panel parch" id="set-panel"></div></div>
-  <div class="ov" id="ov-alpha" onclick="if(event.target===this)closeOv()"><div class="panel parch"><h3 id="alpha-h"></h3><div class="agrid" id="alpha-grid"></div><button class="btn green wide" onclick="closeOv()" data-t="close"></button></div></div>
+  <div class="ov" id="ov-alpha" onclick="if(event.target===this)closeOv()"><div class="panel parch"><h3 id="alpha-h"></h3><div class="agrid" id="alpha-grid"></div><button class="btn green wide" id="alpha-go" hidden></button><button class="btn wood wide" onclick="closeOv()" data-t="close"></button></div></div>
+  <div class="ov center" id="ov-char"><div class="panel parch" id="char-panel"></div></div>
   <div class="chip toast" id="toast"></div>
 </main>
 
@@ -439,15 +464,15 @@ fr:{
  start:'Commencer',cont:'Continuer l’aventure',next:'Suivant',go:'Continuer',check:'Vérifier',clear:'Effacer',skip:'Passer',listen:'Écouter',
  chez:l=>'Chez '+l.t,
  hintWalk:s=>`Appuie sur les pas 👣 pour marcher jusqu’à « ${s} »`,
- front:(l,first)=>first?`Entrons chez ${l.t} et découvrons la première lettre.`:`Entrons chez ${l.t} et découvrons une nouvelle lettre.`,
- shelf:'Choisis la lettre que nous allons apprendre.',notThis:l=>`Ce n’est pas celle-là. Cherche ${l.t} !`,
+ front:(l,first)=>first?'Entrons dans la boutique et découvrons la première lettre.':'Entrons dans la boutique et découvrons une nouvelle lettre.',
+ shelf:'Trouve la lettre',notThis:l=>`Ce n’est pas celle-là. Cherche ${l.t} !`,findL:'Trouve la lettre',notThisL:'Ce n’est pas celle-là. Cherche la lettre',walkTo:'Appuie sur les pas pour aller à la boutique de la lettre',learnedL:'Tu as appris la lettre',reviewedL:'Tu as révisé la lettre',sayBad:'Pas tout à fait. Écoute bien et réessaie.',learnThis:'Apprendre cette lettre',changeChar:'Changer de personnage',
  learnPill:'Découvre la lettre',isLetter:'Ceci est la lettre',reads:'Elle se lit :',
  sayPill:'Répète après moi',sayTap:'Touche le micro et dis',listening:'Je t’écoute…',heard:'J’ai entendu',sayGood:'Bravo, très bien prononcé !',sayOk:'Bien ! On continue.',sayNone:'Je n’ai pas entendu, réessaie.',micNo:'Micro indisponible : dis la lettre à voix haute, puis touche Passer.',micDenied:'Micro refusé : autorise-le pour que je t’entende.',
  writePill:'Écris la lettre comme sur le modèle.',writeWatch:'Regarde bien comment on écrit la lettre.',writeYourTurn:'À toi ! Commence au point vert et suis le modèle.',watch:'Revoir',writeTip:'Suis le modèle avec ton doigt ✍️',writeGood:'Bien écrit ! 👏',writeBad:'Presque ! Suis bien le modèle.',writeEmpty:'Trace d’abord la lettre avec ton doigt.',
  quizPill:'Quelle lettre as-tu entendue ?',replay:'Réécouter',wrong:'Écoute encore…',
  rewardT:'Macha Allah !',rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
  newCountry:c=>`Nouveau pays : ${c} !`,locked:'Termine d’abord la lettre précédente.',done:'Tu as terminé tout le voyage. Macha Allah !',
- letters:'lettres',settings:'Paramètres',lang:'Langue',chooseChar:'Choisis ton personnage',character:'Ton personnage',charNames:['Garçon','Garçon d’Afrique de l’Ouest','Fille','Fille d’Afrique de l’Ouest'],voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
+ letters:'lettres',settings:'Paramètres',lang:'Langue',chooseChar:'Choisis ton personnage',charSub:'Il t’accompagnera pendant tout le voyage.',character:'Ton personnage',charNames:['Garçon','Garçon d’Afrique de l’Ouest','Fille','Fille d’Afrique de l’Ouest'],voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
 en:{
  tagline:'The Arabic alphabet journey',introGo:'Start the adventure',introCont:'Continue the adventure',skipIntro:'Skip intro',letsgo:'Let’s go!',replayIntro:'Watch the intro again',
  story:['Salam! Welcome to RIHLA. You are going on a great journey through nine countries to learn the Arabic alphabet.','On the map, each stop is a shop. Each shop hides a new letter.','In the shop, you discover the letter, repeat it, write it with your finger, then find it by listening.','Each letter you learn gives you a star. Win all twenty-eight stars to know the whole alphabet. Ready? Let’s go!'],
@@ -455,15 +480,15 @@ en:{
  start:'Start',cont:'Continue the adventure',next:'Next',go:'Continue',check:'Check',clear:'Clear',skip:'Skip',listen:'Listen',
  chez:l=>l.t+'’s Shop',
  hintWalk:s=>`Tap the footsteps 👣 to walk to “${s}”`,
- front:(l,first)=>first?`Let’s go into ${l.t}’s shop and discover the first letter.`:`Let’s go into ${l.t}’s shop and discover a new letter.`,
- shelf:'Choose the letter we are going to learn.',notThis:l=>`Not that one. Find ${l.t}!`,
+ front:(l,first)=>first?'Let’s go into the shop and discover the first letter.':'Let’s go into the shop and discover a new letter.',findL:'Find the letter',notThisL:'Not that one. Look for the letter',walkTo:'Tap the footsteps to walk to the shop of the letter',learnedL:'You learned the letter',reviewedL:'You reviewed the letter',sayBad:'Not quite. Listen carefully and try again.',learnThis:'Learn this letter',changeChar:'Change character',
+ shelf:'Find the letter',notThis:l=>`Not that one. Find ${l.t}!`,
  learnPill:'Discover the letter',isLetter:'This is the letter',reads:'It reads:',
  sayPill:'Repeat after me',sayTap:'Tap the mic and say',listening:'Listening…',heard:'I heard',sayGood:'Great, perfectly pronounced!',sayOk:'Good! Let’s continue.',sayNone:'I didn’t hear you, try again.',micNo:'Mic unavailable: say the letter out loud, then tap Skip.',micDenied:'Mic blocked: allow it so I can hear you.',
  writePill:'Write the letter like the model.',writeWatch:'Watch how the letter is written.',writeYourTurn:'Your turn! Start at the green dot and follow the model.',watch:'Watch again',writeTip:'Trace over the model with your finger ✍️',writeGood:'Well written! 👏',writeBad:'Almost! Follow the model closely.',writeEmpty:'Trace the letter with your finger first.',
  quizPill:'Which letter did you hear?',replay:'Listen again',wrong:'Listen again…',
  rewardT:'MashaAllah!',rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
  newCountry:c=>`New country: ${c}!`,locked:'Finish the previous letter first.',done:'You finished the whole journey. MashaAllah!',
- letters:'letters',settings:'Settings',lang:'Language',chooseChar:'Choose your character',character:'Your character',charNames:['Boy','West African boy','Girl','West African girl'],voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
+ letters:'letters',settings:'Settings',lang:'Language',chooseChar:'Choose your character',charSub:'They will travel with you all the way.',character:'Your character',charNames:['Boy','West African boy','Girl','West African girl'],voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
 ar:{
  tagline:'رحلة الحروف العربية',introGo:'ابدأ المغامرة',introCont:'تابع المغامرة',skipIntro:'تخطَّ المقدمة',letsgo:'هيا بنا!',replayIntro:'إعادة المقدمة',
  story:['السلام عليكم! مرحبًا بك في رحلة. ستسافر عبر تسعة بلدان لتتعلّم الحروف العربية.','على الخريطة، كل محطة دكّان. وفي كل دكّان حرف جديد.','في الدكّان تكتشف الحرف، وتكرّره، وتكتبه بإصبعك، ثم تجده بالاستماع.','كل حرف تتعلّمه يمنحك نجمة. اجمع ثمانيًا وعشرين نجمة لتعرف كل الحروف. هل أنت مستعد؟ هيا بنا!'],
@@ -472,14 +497,14 @@ ar:{
  chez:l=>'عند '+arName(l),
  hintWalk:s=>`المس الخطوات 👣 لتمشي إلى «${s}»`,
  front:(l,first)=>first?`لندخل عند ${arName(l)} ونكتشف الحرف الأول.`:`لندخل عند ${arName(l)} ونكتشف حرفًا جديدًا.`,
- shelf:'اختر الحرف الذي سنتعلّمه.',notThis:l=>`ليس هذا. ابحث عن ${arName(l)}!`,
+ shelf:'ابحث عن الحرف',findL:'ابحث عن الحرف',notThisL:'ليس هذا. ابحث عن الحرف',walkTo:'المس الخطوات لتمشي إلى دكّان الحرف',learnedL:'تعلّمت حرف',reviewedL:'راجعت حرف',sayBad:'ليس تمامًا. استمع جيدًا وحاول مجددًا.',learnThis:'تعلّم هذا الحرف',changeChar:'غيّر شخصيتك',notThis:l=>`ليس هذا. ابحث عن ${arName(l)}!`,
  learnPill:'اكتشف الحرف',isLetter:'هذا هو الحرف',reads:'يُقرأ:',
  sayPill:'كرّر بعدي',sayTap:'المس الميكروفون وقل',listening:'أستمع إليك…',heard:'سمعت',sayGood:'أحسنت! نطق ممتاز',sayOk:'جيد! لنكمل.',sayNone:'لم أسمعك، حاول مجددًا.',micNo:'الميكروفون غير متاح: قل الحرف بصوت عالٍ ثم المس تخطَّ.',micDenied:'الميكروفون مرفوض: اسمح به لأسمعك.',
  writePill:'اكتب الحرف مثل النموذج.',writeWatch:'شاهد جيدًا كيف يُكتب الحرف.',writeYourTurn:'دورك! ابدأ من النقطة الخضراء واتبع النموذج.',watch:'شاهد مجددًا',writeTip:'اتبع النموذج بإصبعك ✍️',writeGood:'أحسنت الكتابة! 👏',writeBad:'قريب! اتبع النموذج جيدًا.',writeEmpty:'ارسم الحرف بإصبعك أولًا.',
  quizPill:'أيّ حرف سمعت؟',replay:'أعد الاستماع',wrong:'استمع مرة أخرى…',
  rewardT:'ما شاء الله!',rewardS:l=>`تعلّمت حرف ${arName(l)} 🎉`,reviewS:l=>`راجعت حرف ${arName(l)} 👏`,
  newCountry:c=>`بلد جديد: ${c}!`,locked:'أكمل الحرف السابق أولًا.',done:'أكملت الرحلة كلها. ما شاء الله!',
- letters:'حروف',settings:'الإعدادات',lang:'اللغة',chooseChar:'اختر شخصيتك',character:'شخصيتك',charNames:['ولد','ولد من غرب أفريقيا','بنت','بنت من غرب أفريقيا'],voice:'صوت المعلّم',male:'أستاذ',female:'أستاذة',sound:'أصوات الطبيعة',on:'مفعّلة',off:'متوقفة',alphabet:'مراجعة الحروف',reset:'البدء من جديد',resetQ:'متأكد؟ المس مرة أخرى لمسح كل شيء',resetOk:'تم مسح التقدّم',backMap:'العودة إلى الخريطة',close:'إغلاق'}
+ letters:'حروف',settings:'الإعدادات',lang:'اللغة',chooseChar:'اختر شخصيتك',charSub:'سترافقك طوال الرحلة.',character:'شخصيتك',charNames:['ولد','ولد من غرب أفريقيا','بنت','بنت من غرب أفريقيا'],voice:'صوت المعلّم',male:'أستاذ',female:'أستاذة',sound:'أصوات الطبيعة',on:'مفعّلة',off:'متوقفة',alphabet:'مراجعة الحروف',reset:'البدء من جديد',resetQ:'متأكد؟ المس مرة أخرى لمسح كل شيء',resetOk:'تم مسح التقدّم',backMap:'العودة إلى الخريطة',close:'إغلاق'}
 };
 
 const ICON={
@@ -518,7 +543,7 @@ function layout(){
   let fw,fh;if(W/H>r){fw=W;fh=W/r}else{fh=H;fw=H*r}
   st.style.setProperty('--fw',fw+'px');st.style.setProperty('--fh',fh+'px');
   st.style.setProperty('--sw',W+'px');st.style.setProperty('--sh',H+'px');
-  const u=Math.min(W,H*.6);st.style.fontSize=Math.max(11,Math.min(20,u*.041))+'px';
+  const u=Math.min(W,H*.6);st.style.fontSize=Math.max(12,Math.min(23,u*.046))+'px';
   if(G.screen==='write'){const was=demo.on;stopDemo();sizePaper();initTrace(LETTERS[G.idx].f.isolated);if(was)playDemo();else startBadges()}
 }
 function go(s){
@@ -546,7 +571,7 @@ function renderHud(){
 }
 function hudSpeak(){
   const l=LETTERS[G.idx],s=G.screen;
-  if(s==='shelf')sayQ([[t('shelf'),S.lang],[l.f.isolated,'ar']]);
+  if(s==='shelf')sayLet('findL',l);
   else if(s==='write')sayQ([[t('writePill'),S.lang],[l.f.isolated,'ar']]);
   else sayLetter();
 }
@@ -570,17 +595,17 @@ function renderMap(){
   if(reached===pts.length&&S.mastered.includes(c.to-1))reached=P.length-1;
   $('#map-path').innerHTML=`<path class="p-sh" d="${smooth(P,P.length-1)}"/><path class="p-all" d="${smooth(P,P.length-1)}"/>${reached?`<path class="p-done" d="${smooth(P,reached)}"/>`:''}`;
   $('#map-nodes').innerHTML=pts.map((p,k)=>{
-    const i=c.from+k,l=LETTERS[i],st=S.mastered.includes(i)?'done':i===cur?'cur':'lock';
-    return `<div class="nw" style="left:${p[0]*100}%;top:${p[1]*100}%"><button class="node ${st}${i===G.unlock?' pop':''}" onclick="tapNode(${i})" aria-label="${esc(l.t)}">${st==='lock'?ICON.lock:`<span class="ar">${l.f.isolated}</span>`}${st==='done'?'<i class="chk">✓</i>':''}</button>${st==='cur'?`<span class="nlabel">${esc(t('chez',l))}</span>`:''}</div>`;
+    const i=c.from+k,l=LETTERS[i],st=S.mastered.includes(i)?'done':i===cur?'cur':'todo';
+    return `<div class="nw" style="left:${p[0]*100}%;top:${p[1]*100}%"><button class="node ${st}${i===G.unlock?' pop':''}" onclick="tapNode(${i})" aria-label="${esc(l.t)}"><span class="ar">${l.f.isolated}</span>${st==='done'?'<i class="chk">✓</i>':''}</button>${st==='cur'?`<span class="nlabel">${esc(t('chez',l))}</span>`:''}</div>`;
   }).join('');
   $('#map-go').textContent=cur>=28?t('alphabet'):(S.mastered.length?t('cont'):t('start'));
   $('#map-prev').hidden=ci===0;
-  $('#map-next').hidden=ci>=cOf(cur);
+  $('#map-next').hidden=ci>=COUNTRIES.length-1;
 }
 function openMap(){closeOv();stopRec();stopVoice();G.busy=false;G.mapC=cOf(curIdx());renderMap();go('map')}
-function mapNav(d){const n=G.mapC+d;if(n<0||n>cOf(curIdx()))return;G.mapC=n;renderMap();go('map')}
+function mapNav(d){const n=G.mapC+d;if(n<0||n>=COUNTRIES.length)return;G.mapC=n;renderMap();go('map')}
 function mapGo(){coachOff();const cur=curIdx();if(cur>=28){openAlphabet();return}startJourney(cur)}
-function tapNode(i){if(i>curIdx()){toast(t('locked'));return}startJourney(i)}
+function tapNode(i){startJourney(i)}
 function banner(m){const b=$('#banner');b.textContent=m;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 
 // ===== STREET (marche) =====
@@ -594,7 +619,7 @@ function startJourney(i){
   $('#sc-street').classList.remove('walking');
   const h=$('#street-hint');h.textContent=t('hintWalk',t('chez',l));h.classList.remove('gone');
   preload(['shop.webp','interior.webp','basket.webp','pedestal.webp','wood.webp']);
-  go('street');speak(t('hintWalk',t('chez',l)));setTimeout(()=>coach('#steps','street'),900);
+  go('street');sayLet('walkTo',l);setTimeout(()=>coach('#steps','street'),900);
 }
 function walkTick(ts){
   const dt=Math.min(.05,(ts-(lastT||ts))/1000);lastT=ts;
@@ -639,20 +664,20 @@ function enterShop(){
   if(G.busy)return;G.busy=true;coachOff();
   const sc=$('#sc-front');sc.classList.add('entering');rigSet('#sc-front',.8);
   sayQ([['السلام عليكم','ar']]);
-  G.page=Math.floor(G.idx/8);
-  setTimeout(()=>{renderShelf();go('shelf');G.busy=false;setTimeout(()=>{sc.classList.remove('entering');rigSet('#sc-front',0)},700);setTimeout(()=>{speak(t('shelf'));coach('.bk.target','shelf')},500)},1750);
+  G.page=Math.floor(G.idx/8);G.miss=0;
+  setTimeout(()=>{renderShelf();go('shelf');G.busy=false;setTimeout(()=>{sc.classList.remove('entering');rigSet('#sc-front',0)},700);setTimeout(()=>{sayLet('findL',LETTERS[G.idx])},500)},1750);
 }
 
 // ===== SHELF (paniers de lettres) =====
 const PAL=[['#b8f08f','#4aa63a','#2b6e22'],['#ffc78a','#e8721e','#99440c'],['#fffaf0','#e6d6b4','#9c8460'],['#fff09a','#e9b526','#99700e'],['#e2c6ff','#9a62d6','#5d3292'],['#a6fff0','#2fae9c','#196a5e'],['#ffb3a8','#e0503f','#912a1e'],['#c2d8ff','#4f86e0','#284f96']];
 const GOLD=['#fffdf0','#ffd76a','#a77a14'];
 function basketHTML(i,fn,k){
-  const l=LETTERS[i],p=(fn==='pickBasket'&&i===G.idx)?GOLD:PAL[(i+(k||0))%8];
-  return `<button class="bk${fn==='pickBasket'&&i===G.idx?' target':''}" onclick="${fn}(${i},this)" aria-label="${esc(l.t)}"><span class="bkin"><img src="${A}basket.webp" alt=""><span class="l3d" data-l="${l.f.isolated}" style="--c1:${p[0]};--c2:${p[1]};--s:${p[2]}"><span>${l.f.isolated}</span></span></span></button>`;
+  const l=LETTERS[i],p=PAL[(i+(k||0))%8];
+  return `<button class="bk" data-i="${i}" onclick="${fn}(${i},this)" aria-label="${esc(l.t)}"><span class="bkin"><img src="${A}basket.webp" alt=""><span class="l3d" data-l="${l.f.isolated}" style="--c1:${p[0]};--c2:${p[1]};--s:${p[2]}"><span>${l.f.isolated}</span></span></span></button>`;
 }
 function renderShelf(){
   const st=G.page*8,arr=[];for(let i=st;i<Math.min(28,st+8);i++)arr.push(i);
-  $('#baskets').innerHTML=arr.map(i=>basketHTML(i,'pickBasket')).join('');
+  $('#baskets').innerHTML=arr.map(i=>basketHTML(i,'pickBasket')).join('');$('#want-l').textContent=LETTERS[G.idx].f.isolated;
   $('#dots').innerHTML=[0,1,2,3].map(k=>`<button class="${k===G.page?'on':''}" onclick="shelfPage(${k})" aria-label="${k+1}"></button>`).join('');
 }
 function shelfPage(p){p=Math.max(0,Math.min(3,p));if(p===G.page)return;const b=$('#baskets');b.classList.add('flip');setTimeout(()=>{G.page=p;renderShelf();b.classList.remove('flip')},180)}
@@ -663,12 +688,14 @@ function shelfPage(p){p=Math.max(0,Math.min(3,p));if(p===G.page)return;const b=$
 function pickBasket(i,el){
   if(G.busy)return;coachOff();
   if(i===G.idx){G.busy=true;el.classList.add('chosen');say(LETTERS[i].f.isolated);setTimeout(()=>{G.busy=false;startLearn()},1000)}
-  else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');sayQ([[LETTERS[i].f.isolated,'ar'],[t('notThis',LETTERS[G.idx]),S.lang]])}
+  else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');G.miss=(G.miss||0)+1;if(G.miss>=2){const tb=$$('#baskets .bk').find(b=>+b.dataset.i===G.idx);if(tb)tb.classList.add('glowtip')}sayLet('notThisL',LETTERS[G.idx],[[LETTERS[i].f.isolated,'ar']])}
 }
 
 // ===== LEARN =====
 function setGlow(sel,ch){const e=$(sel);e.dataset.l=ch;e.innerHTML=`<span>${ch}</span>`}
 function sayLetter(){say(LETTERS[G.idx].f.isolated,'ar')}
+// phrase fixe (toujours la même, donc enregistrable) suivie du nom de la lettre dit en arabe : « Tha » n'est plus lu « ta »
+function sayLet(key,l,pre){sayQ([...(pre||[]),[t(key),S.lang],[l.f.isolated,'ar']])}
 function startLearn(){
   const l=LETTERS[G.idx];
   $('#lc-is').textContent=t('isLetter');$('#lc-big').textContent=l.f.isolated;
@@ -676,24 +703,28 @@ function startLearn(){
   $('#lc-hint').textContent=S.lang==='fr'?l.p:'';
   setGlow('#glow-learn',l.f.isolated);
   go('learn');
-  sayQ([[t('isLetter')+' '+lname(l),S.lang],[l.f.isolated,'ar']]);
+  sayLet('isLetter',l);
 }
 
 // ===== SAY (prononciation au micro) =====
 function startSay(){
   const l=LETTERS[G.idx];setGlow('#glow-say',l.f.isolated);
   $('#say-status').textContent=`${t('sayTap')} « ${lname(l)} »`;$('#say-heard').textContent='';
-  go('say');sayQ([[t('sayTap')+' '+lname(l),S.lang],[l.f.isolated,'ar']]);setTimeout(()=>coach('#mic','mic'),1200);
+  G.sayTries=0;$('#say-skip').classList.remove('pulse');go('say');sayLet('sayTap',l);setTimeout(()=>coach('#mic','mic'),1200);
 }
 let rec=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function stopRec(){if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}const m=$('#mic');if(m)m.classList.remove('rec');ambDuck(false)}
+// normalise une transcription arabe : sans voyelles brèves ni tatweel, hamza ramenée à sa lettre support
+function arNorm(x){return (x||'').replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي')}
+// la prononciation est validée si un mot entendu commence par la lettre (avec ou sans « al- »), ou si son nom est reconnu
 function matchPron(tr,l){
-  if(!tr)return false;const low=tr.toLowerCase(),tl=l.t.toLowerCase().trim();
-  if(tl&&low.includes(tl))return true;
-  if(tr.includes(l.f.isolated))return true;
-  const nm=arName(l);if(nm&&tr.includes(nm))return true;
-  const ws=tr.match(/[؀-ۿ]+/g)||[];if(ws.some(w=>w.includes(l.f.isolated)))return true;
-  return tl.length>1&&low.startsWith(tl.slice(0,2));
+  if(!tr)return false;const ch=arNorm(l.f.isolated),nm=arNorm(arName(l));
+  const n=arNorm(tr);if(nm&&n.includes(nm))return true;
+  const ws=n.match(/[ء-ي]+/g)||[];
+  if(ws.some(w=>w.startsWith(ch)||(w.length>2&&w.startsWith('ال')&&w.slice(2).startsWith(ch))))return true;
+  if(ch==='ه'&&ws.some(w=>w.startsWith('ة')))return true;
+  const low=tr.toLowerCase().trim(),tl=l.t.toLowerCase();
+  return /^[a-z]/.test(low)&&low.split(/\s+/).includes(tl);
 }
 function startPron(){
   const l=LETTERS[G.idx],st=$('#say-status'),hd=$('#say-heard');
@@ -707,7 +738,10 @@ function startPron(){
     got=true;const alts=[];for(let i=0;i<e.results[0].length;i++)alts.push(e.results[0][i].transcript);
     const txt=(alts[0]||'').trim();hd.textContent=txt?t('heard')+' : '+txt:'';
     const ok=alts.some(a=>matchPron(a,l));stopRec();
-    if(ok||txt){st.textContent=ok?t('sayGood'):t('sayOk');speak(st.textContent);setTimeout(()=>{if(G.screen==='say')startWrite()},1700)}
+    if(ok){st.textContent=t('sayGood');speak(st.textContent);setTimeout(()=>{if(G.screen==='say')startWrite()},1900)}
+    else if(txt){G.sayTries=(G.sayTries||0)+1;st.textContent=t('sayBad');
+      sayQ([[t('sayBad'),S.lang],[l.f.isolated,'ar']]);
+      if(G.sayTries>=2)$('#say-skip').classList.add('pulse')}
     else{st.textContent=t('sayNone');setTimeout(sayLetter,400)}
   };
   r.onerror=ev=>{got=true;stopRec();const er=ev&&ev.error;st.textContent=(er==='not-allowed'||er==='service-not-allowed')?t('micDenied'):er==='no-speech'?t('sayNone'):t('micNo')};
@@ -874,7 +908,7 @@ function reward(){
   setupFront();const bs=$('#bigstar');bs.innerHTML=bigStar();
   confetti();go('reward');
   if(isNew){const sc=$('#starchip');if(sc)sc.classList.add('bump')}
-  sayQ([[t('rewardT')+' '+$('#r-s').textContent,S.lang],[w.a,'ar']]);
+  sayQ([[t('rewardT'),S.lang],[t(isNew?'learnedL':'reviewedL'),S.lang],[l.f.isolated,'ar'],[w.a,'ar']]);
 }
 function afterReward(){
   const prevC=cOf(G.idx),cur=curIdx();G.mapC=cOf(cur);
@@ -946,11 +980,17 @@ function renderIntro(){
 }
 function charBtn(id){const i=CHAR_IDS.indexOf(id),n=esc(t('charNames')[i]);return `<button class="chr ${S.char===id?'on':''}" onclick="setChar('${id}')" aria-label="${n}" title="${n}"><img src="${A}char_${id}.webp" alt=""></button>`}
 function renderChars(){const p=$('#intro-chars');if(p)p.innerHTML=`<div class="ccol">${charBtn('boy')+charBtn('boyaf')}</div><div class="ccol">${charBtn('girl')+charBtn('girlaf')}</div>`}
-function setChar(id){if(!CHARS[id])return;S.char=id;S.mentor=CHARS[id].g;save();rigInit();renderChars();
-  if($('#ov-set').classList.contains('on'))renderSettings();if(G.screen==='intro')rigSet('#sc-intro',0);speak(t('rewardT'))}
+function setChar(id){if(!CHARS[id])return;S.char=id;S.mentor=CHARS[id].g;S.picked=true;save();rigInit();renderChars();
+  if($('#ov-set').classList.contains('on'))renderSettings();if(G.screen==='intro')rigSet('#sc-intro',0);speak(t('letsgo'))}
+// au premier lancement : on demande clairement de choisir son personnage (gardé ensuite en mémoire)
+function openCharPick(){
+  $('#char-panel').innerHTML=`<h3>${esc(t('chooseChar'))}</h3><p class="char-sub">${esc(t('charSub'))}</p><div class="cgrid">${CHAR_IDS.map((id,i)=>`<button class="cbig ${S.picked&&S.char===id?'on':''}" onclick="pickChar('${id}',this)"><span class="chr"><img src="${A}char_${id}.webp" alt=""></span><span>${esc(t('charNames')[i])}</span></button>`).join('')}</div>`;
+  $('#ov-char').classList.add('on');
+}
+function pickChar(id,el){$$('#char-panel .cbig').forEach(b=>b.classList.toggle('on',b===el));setChar(id);setTimeout(()=>$('#ov-char').classList.remove('on'),650)}
 function dust(){$('#dust').innerHTML=Array.from({length:22},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*80-40)|0}px;animation-duration:${(7+Math.random()*7).toFixed(1)}s;animation-delay:${(-Math.random()*12).toFixed(1)}s;transform:scale(${(.5+Math.random()).toFixed(2)})"></i>`).join('')}
 function showIntro(){renderIntro();go('intro');rigSet('#sc-intro',0)}
-function introStart(){actx();setAmb();if(!S.intro)storyStart();else{openMap();setTimeout(()=>coach('#map-go','map'),800)}}
+function introStart(){if(!S.picked){openCharPick();speak(t('chooseChar'));return}actx();setAmb();if(!S.intro)storyStart();else{openMap();setTimeout(()=>coach('#map-go','map'),800)}}
 let SLIDE=0;
 function storyStart(){SLIDE=0;go('story');renderSlide(true)}
 function renderSlide(anim){
@@ -1011,9 +1051,10 @@ function resetAll(){
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent=t('resetQ');return}
   S.mastered=[];S.xp=0;save();closeOv();openMap();toast(t('resetOk'));
 }
-function openAlphabet(){
+function alphaTap(i,el){say(LETTERS[i].f.isolated,'ar');$$('#alpha-grid .at').forEach(b=>b.classList.toggle('sel',b===el));const g=$('#alpha-go');g.hidden=false;g.textContent=t('learnThis')+' '+LETTERS[i].f.isolated;g.onclick=()=>{closeOv();startJourney(i)}}
+function openAlphabet(){const g0=$('#alpha-go');if(g0)g0.hidden=true;
   $('#alpha-h').textContent=t('alphabet');
-  $('#alpha-grid').innerHTML=LETTERS.map((l,i)=>`<button class="at${S.mastered.includes(i)?' m':''}" onclick="say('${l.f.isolated}','ar')"><span class="ar">${l.f.isolated}</span><small>${esc(lname(l))}</small></button>`).join('');
+  $('#alpha-grid').innerHTML=LETTERS.map((l,i)=>`<button class="at${S.mastered.includes(i)?' m':''}" onclick="alphaTap(${i},this)"><span class="ar">${l.f.isolated}</span><small>${esc(lname(l))}</small></button>`).join('');
   $('#ov-set').classList.remove('on');$('#ov-alpha').classList.add('on');
 }
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2300)}
@@ -1146,7 +1187,7 @@ function init(){
   $$('.spks').forEach(sparkles);rigInit();dust();loadVoice();loadStrokes();
   applyLang();layout();
   const cur=curIdx();G.idx=Math.min(cur,27);G.mapC=cOf(cur);
-  renderMap();showIntro();
+  renderMap();showIntro();if(!S.picked)setTimeout(openCharPick,900);
   preload([COUNTRIES[G.mapC].k+'_street.webp',COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')]);
 }
 window.addEventListener('resize',()=>{layout();placeCoach()});
