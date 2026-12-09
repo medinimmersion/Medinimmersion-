@@ -101,6 +101,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.2deg)}50%{transform:translateX(-50%) translateY(-2%) rotate(1.2deg)}}
 .hint{position:absolute;left:50%;top:5.3em;transform:translateX(-50%);width:84%;max-width:24em;padding:.75em 1em;text-align:center;font-weight:800;z-index:6;transition:opacity .5s,transform .5s}
 .hint .pl{display:block;font-size:1.15em;font-weight:900;color:#8a3b12;margin-bottom:.25em;letter-spacing:.01em}
+.hint .hzb{display:block;font-weight:800;color:#6a3d0e;background:rgba(255,214,110,.35);border-radius:.6em;padding:.35em .5em;margin:.1em 0 .45em;font-size:.92em}
 .hint .pl .cty{display:block;font-size:.8em;font-weight:800;color:#a8622a;margin-top:.05em}
 .hint.gone{opacity:0;transform:translate(-50%,-10px);pointer-events:none}
 .joy{position:absolute;left:5%;bottom:max(1.4em,env(safe-area-inset-bottom));width:6.6em;height:6.6em;border-radius:50%;z-index:6;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,.05) 62%,rgba(0,0,0,.18));border:2px solid rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -354,6 +355,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .at .ar{font-size:1.9em;line-height:1.3}
 .at small{font-size:.82em;font-weight:800;opacity:.9}
 .at.m{background:linear-gradient(180deg,#f2c75c,#b9822a);color:#3a2410}
+.at.bonus{position:relative;outline:.14em dashed rgba(255,226,150,.85);outline-offset:-.3em}
+.at.bonus::after{content:'★';position:absolute;top:.1em;right:.25em;font-size:.8em;color:#ffd76a;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .toast{position:absolute;left:50%;bottom:24%;z-index:90;transform:translate(-50%,10px);opacity:0;transition:.3s;pointer-events:none;max-width:86%;text-align:center;white-space:normal;justify-content:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -490,6 +493,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>
 const A='rihla-assets/';
 const LETTERS=[{"n":"الألف","t":"Alif","p":"un « a » long, comme dans « bal »","f":{"isolated":"ا","beginning":"ا","middle":"ـاـ","end":"ـا"},"a":"Voyelle ouverte, produite depuis le pharynx","w":["أب","أم","أسد"],"d":1},{"n":"الباء","t":"Ba","p":"comme « b » dans « bébé »","f":{"isolated":"ب","beginning":"بـ","middle":"ـبـ","end":"ـب"},"a":"Les deux lèvres se ferment","w":["باب","بيت","بحر"],"d":1},{"n":"التاء","t":"Ta","p":"comme « t » dans « table »","f":{"isolated":"ت","beginning":"تـ","middle":"ـتـ","end":"ـت"},"a":"Consonne dentale à deux points","w":["تاج","تين","توت"],"d":1},{"n":"الثاء","t":"Tha","p":"comme « th » anglais dans « think »","f":{"isolated":"ث","beginning":"ثـ","middle":"ـثـ","end":"ـث"},"a":"Fricative dentale à trois points","w":["ثوب","ثلج","ثمر"],"d":2},{"n":"الجيم","t":"Jim","p":"comme « dj » dans « adjoint »","f":{"isolated":"ج","beginning":"جـ","middle":"ـجـ","end":"ـج"},"a":"Affriquée palatale","w":["جمل","جبل","جسر"],"d":1},{"n":"الحاء","t":"Ha","p":"un « h » soufflé du fond de la gorge","f":{"isolated":"ح","beginning":"حـ","middle":"ـحـ","end":"ـح"},"a":"Fricative pharyngale profonde","w":["حوت","حبل","حلم"],"d":3},{"n":"الخاء","t":"Kha","p":"comme la « jota » espagnole","f":{"isolated":"خ","beginning":"خـ","middle":"ـخـ","end":"ـخ"},"a":"Fricative vélaire","w":["خبز","خيمة","خروف"],"d":3},{"n":"الدال","t":"Dal","p":"comme « d » dans « dos »","f":{"isolated":"د","beginning":"د","middle":"ـد","end":"ـد"},"a":"Occlusive dentale","w":["دار","ديك","دب"],"d":1},{"n":"الذال","t":"Dhal","p":"comme « th » anglais dans « this »","f":{"isolated":"ذ","beginning":"ذ","middle":"ـذ","end":"ـذ"},"a":"Fricative dentale douce","w":["ذهب","ذئب","ذرة"],"d":2},{"n":"الراء","t":"Ra","p":"un « r » roulé","f":{"isolated":"ر","beginning":"ر","middle":"ـر","end":"ـر"},"a":"Battue alvéolaire","w":["رجل","رأس","رمان"],"d":1},{"n":"الزاي","t":"Za","p":"comme « z » dans « zéro »","f":{"isolated":"ز","beginning":"ز","middle":"ـز","end":"ـز"},"a":"Fricative alvéolaire sonore","w":["زيت","زهرة","زرافة"],"d":2},{"n":"السين","t":"Sin","p":"comme « s » dans « sac »","f":{"isolated":"س","beginning":"سـ","middle":"ـسـ","end":"ـس"},"a":"Fricative alvéolaire sourde","w":["سمك","سماء","سيف"],"d":1},{"n":"الشين","t":"Shin","p":"comme « ch » dans « chat »","f":{"isolated":"ش","beginning":"شـ","middle":"ـشـ","end":"ـش"},"a":"Fricative à trois points","w":["شمس","شجرة","شاي"],"d":2},{"n":"الصاد","t":"Sad","p":"un « s » emphatique, appuyé","f":{"isolated":"ص","beginning":"صـ","middle":"ـصـ","end":"ـص"},"a":"Fricative emphatique","w":["صقر","صوت","صحن"],"d":3},{"n":"الضاد","t":"Dad","p":"un « d » emphatique, propre à l'arabe","f":{"isolated":"ض","beginning":"ضـ","middle":"ـضـ","end":"ـض"},"a":"Occlusive emphatique unique à l'arabe","w":["ضفدع","ضوء","ضرس"],"d":4},{"n":"الطاء","t":"Ta","p":"un « t » emphatique, appuyé","f":{"isolated":"ط","beginning":"طـ","middle":"ـطـ","end":"ـط"},"a":"Occlusive emphatique","w":["طير","طريق","طبل"],"d":3},{"n":"الظاء","t":"Zha","p":"un « z » emphatique","f":{"isolated":"ظ","beginning":"ظـ","middle":"ـظـ","end":"ـظ"},"a":"Fricative emphatique","w":["ظبي","ظل","ظرف"],"d":4},{"n":"العين","t":"Ain","p":"son guttural profond, propre à l'arabe","f":{"isolated":"ع","beginning":"عـ","middle":"ـعـ","end":"ـع"},"a":"Occlusive pharyngale","w":["عين","عنب","عصفور"],"d":4},{"n":"الغين","t":"Ghain","p":"comme un « r » grasseyé français","f":{"isolated":"غ","beginning":"غـ","middle":"ـغـ","end":"ـغ"},"a":"Fricative pharyngale","w":["غزال","غيمة","غراب"],"d":4},{"n":"الفاء","t":"Fa","p":"comme « f » dans « fée »","f":{"isolated":"ف","beginning":"فـ","middle":"ـفـ","end":"ـف"},"a":"Fricative labiodentale","w":["فيل","فراشة","فم"],"d":1},{"n":"القاف","t":"Qaf","p":"un « k » profond, du fond de la gorge","f":{"isolated":"ق","beginning":"قـ","middle":"ـقـ","end":"ـق"},"a":"Occlusive vélaire profonde","w":["قمر","قلم","قطة"],"d":2},{"n":"الكاف","t":"Kaf","p":"comme « k » dans « kilo »","f":{"isolated":"ك","beginning":"كـ","middle":"ـكـ","end":"ـك"},"a":"Occlusive vélaire","w":["كتاب","كلب","كرسي"],"d":1},{"n":"اللام","t":"Lam","p":"comme « l » dans « lune »","f":{"isolated":"ل","beginning":"لـ","middle":"ـلـ","end":"ـل"},"a":"Latérale alvéolaire","w":["ليمون","لبن","لوح"],"d":1},{"n":"الميم","t":"Mim","p":"comme « m » dans « maman »","f":{"isolated":"م","beginning":"مـ","middle":"ـمـ","end":"ـم"},"a":"Nasale des lèvres","w":["ماء","مسجد","موز"],"d":1},{"n":"النون","t":"Nun","p":"comme « n » dans « nid »","f":{"isolated":"ن","beginning":"نـ","middle":"ـنـ","end":"ـن"},"a":"Nasale alvéolaire","w":["نهر","نجمة","نار"],"d":1},{"n":"الهاء","t":"Ha","p":"un « h » doux, comme un souffle","f":{"isolated":"ه","beginning":"هـ","middle":"ـهـ","end":"ـة"},"a":"Fricative glottale douce","w":["هدهد","هلال","هرم"],"d":1},{"n":"الواو","t":"Waw","p":"comme « ou » dans « oui »","f":{"isolated":"و","beginning":"و","middle":"ـو","end":"ـو"},"a":"Semi-voyelle des lèvres","w":["وردة","ولد","وطن"],"d":1},{"n":"الياء","t":"Ya","p":"comme « y » dans « yoyo »","f":{"isolated":"ي","beginning":"يـ","middle":"ـيـ","end":"ـي"},"a":"Semi-voyelle palatale","w":["يد","يمامة","ياسمين"],"d":1}];
+// étape bonus : la hamza (ce n’est pas une des 28 lettres de l’alphabet, c’est un signe)
+LETTERS.push({"n":"الهمزة","t":"Hamza","p":"ce n’est pas une lettre : c’est un petit arrêt du souffle dans la gorge, comme au milieu de « a-a »","f":{"isolated":"ء","beginning":"ء","middle":"ء","end":"ء"},"a":"Un signe, pas une lettre de l’alphabet","w":["سماء","ماء","دعاء"],"d":1,"bonus":1});
+const NL=28,HZ=28,NS=29;
 const FLAG=[
   {a:"أسد",t:"Asad",fr:"Lion",en:"Lion"},{a:"باب",t:"Bab",fr:"Porte",en:"Door"},{a:"تاج",t:"Taj",fr:"Couronne",en:"Crown"},
   {a:"ثوب",t:"Thawb",fr:"Vêtement",en:"Garment"},{a:"جمل",t:"Jamal",fr:"Chameau",en:"Camel"},{a:"حوت",t:"Hout",fr:"Baleine",en:"Whale"},
@@ -501,15 +507,16 @@ const FLAG=[
   {a:"كتاب",t:"Kitab",fr:"Livre",en:"Book"},{a:"ليمون",t:"Laymoun",fr:"Citron",en:"Lemon"},{a:"ماء",t:"Ma'",fr:"Eau",en:"Water"},
   {a:"نهر",t:"Nahr",fr:"Rivière",en:"River"},{a:"هدهد",t:"Hudhud",fr:"Huppe (oiseau)",en:"Hoopoe bird"},{a:"وردة",t:"Warda",fr:"Rose",en:"Rose"},
   {a:"يد",t:"Yad",fr:"Main",en:"Hand"}
-];
+,
+  {a:"سماء",t:"Samaa",fr:"Ciel",en:"Sky"}];
 // Nom de la lettre tel qu'il est dit : avec tanwîn (bâ'un, tâ'un, thâ'un…), sauf wâw
 const NM={'ا':'أَلِفٌ','ب':'بَاءٌ','ت':'تَاءٌ','ث':'ثَاءٌ','ج':'جِيمٌ','ح':'حَاءٌ','خ':'خَاءٌ','د':'دَالٌ','ذ':'ذَالٌ','ر':'رَاءٌ','ز':'زَايٌ','س':'سِينٌ','ش':'شِينٌ','ص':'صَادٌ',
-  'ض':'ضَادٌ','ط':'طَاءٌ','ظ':'ظَاءٌ','ع':'عَيْنٌ','غ':'غَيْنٌ','ف':'فَاءٌ','ق':'قَافٌ','ك':'كَافٌ','ل':'لَامٌ','م':'مِيمٌ','ن':'نُونٌ','ه':'هَاء','و':'وَاو','ي':'يَاءٌ'};
+  'ض':'ضَادٌ','ط':'طَاءٌ','ظ':'ظَاءٌ','ع':'عَيْنٌ','غ':'غَيْنٌ','ف':'فَاءٌ','ق':'قَافٌ','ك':'كَافٌ','ل':'لَامٌ','م':'مِيمٌ','ن':'نُونٌ','ه':'هَاء','و':'وَاو','ي':'يَاءٌ','ء':'هَمْزَةٌ'};
 function nm(l){return NM[l.f.isolated]||l.f.isolated}
 // Mot d'exemple tel qu'il est dit, avec tanwîn (rajulun…)
 const WV={'أسد':'أَسَدٌ','باب':'بَابٌ','تاج':'تَاجٌ','ثوب':'ثَوْبٌ','جمل':'جَمَلٌ','حوت':'حُوتٌ','خبز':'خُبْزٌ','دار':'دَارٌ','ذهب':'ذَهَبٌ','رجل':'رَجُلٌ',
   'زيت':'زَيْتٌ','سمك':'سَمَكٌ','شمس':'شَمْسٌ','صقر':'صَقْرٌ','ضفدع':'ضِفْدَعٌ','طير':'طَيْرٌ','ظبي':'ظَبْيٌ','عين':'عَيْنٌ','غزال':'غَزَالٌ','فيل':'فِيلٌ',
-  'قمر':'قَمَرٌ','كتاب':'كِتَابٌ','ليمون':'لَيْمُونٌ','ماء':'مَاءٌ','نهر':'نَهْرٌ','هدهد':'هُدْهُدٌ','وردة':'وَرْدَةٌ','يد':'يَدٌ'};
+  'قمر':'قَمَرٌ','كتاب':'كِتَابٌ','ليمون':'لَيْمُونٌ','ماء':'مَاءٌ','نهر':'نَهْرٌ','هدهد':'هُدْهُدٌ','وردة':'وَرْدَةٌ','سماء':'سَمَاءٌ','يد':'يَدٌ'};
 function wv(w){return WV[w.a]||w.a}
 const MITHL='مِثْلُ',DUA='اللَّهُمَّ بَارِكْ';
 // Mot avec la lettre apprise d'une autre couleur. Les ZWJ (U+200D) gardent les lettres liées malgré la balise.
@@ -530,7 +537,7 @@ const COUNTRIES=[
   {k:'dakar',fr:'Sénégal',en:'Senegal',ar:'السنغال',from:16,to:19,amb:'sea'},
   {k:'mauritanie',fr:'Mauritanie',en:'Mauritania',ar:'موريتانيا',from:19,to:22,amb:'desert'},
   {k:'yemen',fr:'Yémen',en:'Yemen',ar:'اليمن',from:22,to:25,amb:'wind'},
-  {k:'jerusalem',fr:'Jérusalem',en:'Jerusalem',ar:'القدس',land:{fr:'Palestine',en:'Palestine',ar:'فلسطين'},from:25,to:28,amb:'city'}
+  {k:'jerusalem',fr:'Jérusalem',en:'Jerusalem',ar:'القدس',land:{fr:'Palestine',en:'Palestine',ar:'فلسطين'},from:25,to:29,amb:'city'}
 ];
 // Un lieu (et un décor) différent à chaque étape : [fr, en, ar] dans l'ordre des lettres
 const PLACES=[
@@ -542,16 +549,17 @@ const PLACES=[
   ['Dakar','Dakar','داكار'],['Saint-Louis','Saint-Louis','سان لويس'],['Touba','Touba','طوبى'],
   ['Chinguetti','Chinguetti','شنقيط'],['Nouakchott','Nouakchott','نواكشوط'],['Ouadane','Ouadane','وادان'],
   ['Sanaa','Sanaa','صنعاء'],['Shibam','Shibam','شبام'],['Aden','Aden','عدن'],
-  ['Vieille ville','Old City','البلدة القديمة'],['Mosquée Al-Aqsa','Al-Aqsa Mosque','المسجد الأقصى'],['Bab al-Amud','Damascus Gate','باب العمود']
+  ['Vieille ville','Old City','البلدة القديمة'],['Mosquée Al-Aqsa','Al-Aqsa Mosque','المسجد الأقصى'],['Bab al-Amud','Damascus Gate','باب العمود'],
+  ['Dôme du Rocher','Dome of the Rock','قبة الصخرة']
 ];
-function pname(i){const p=PLACES[Math.min(Math.max(i,0),27)];return p[{fr:0,en:1,ar:2}[S.lang]??0]}
-function cOfIdx(i){const k=Math.min(Math.max(i,0),27);return COUNTRIES.find(c=>k>=c.from&&k<c.to)}
+function pname(i){const p=PLACES[Math.min(Math.max(i,0),NS-1)];return p[{fr:0,en:1,ar:2}[S.lang]??0]}
+function cOfIdx(i){const k=Math.min(Math.max(i,0),NS-1);return COUNTRIES.find(c=>k>=c.from&&k<c.to)}
 function ctry(c){return c.land?(c.land[S.lang]||c.land.fr):cname(c)}
 // « Quba, Médine » : on ajoute la ville quand le lieu ne la nomme pas déjà
 function pcity(i){const c=cOfIdx(i),n=pname(i),cn=cname(c);return c.land&&!n.includes(cn.replace(/^(La |Al-)/,''))?n+(S.lang==='ar'?'، ':', ')+cn:n}
 function plabel(i){return pcity(i)+' · '+ctry(cOfIdx(i))}
-function placeImg(i){const k=Math.min(Math.max(i,0),27),c=COUNTRIES.find(c=>k>=c.from&&k<c.to),n=k-c.from;return c.k+'_street'+(n?n:'')+'.webp'}
-function streetHint(i){const h=$('#street-hint');h.innerHTML=`<b class="pl">📍 ${esc(pcity(i))}<span class="cty">${esc(ctry(cOfIdx(i)))}</span></b>${esc(t('hintWalk',t('chez',LETTERS[i])))}`;return h}
+function placeImg(i){const k=Math.min(Math.max(i,0),NS-1),c=COUNTRIES.find(c=>k>=c.from&&k<c.to),n=k-c.from;return c.k+'_street'+(n?n:'')+'.webp'}
+function streetHint(i){const h=$('#street-hint');h.innerHTML=`<b class="pl">📍 ${esc(pcity(i))}<span class="cty">${esc(ctry(cOfIdx(i)))}</span></b>${i===HZ?`<span class="hzb">⭐ ${esc(t('hamzaIntro'))}</span>`:''}${esc(t('hintWalk',t('chez',LETTERS[i])))}`;return h}
 function arName(l){return l.n.replace(/^ال/,'')}
 const T={
 fr:{
@@ -568,7 +576,8 @@ fr:{
  writePill:'Écris la lettre comme sur le modèle.',writeWatch:'Regarde bien comment on écrit la lettre.',writeYourTurn:'À toi ! Commence au point vert et suis le modèle.',watch:'Revoir',writeTip:'Suis le modèle avec ton doigt ✍️',writeGood:'Bien écrit ! 👏',writeBad:'Presque ! Suis bien le modèle.',writeEmpty:'Trace d’abord la lettre avec ton doigt.',
  quizPill:'Quelle lettre as-tu entendue ?',replay:'Réécouter',wrong:'Écoute encore…',
  finA:'Bravo ! Macha Allah !',finP1:'Tu viens d’accomplir quelque chose de grandiose : tu as appris tout l’alphabet arabe, la langue du Coran !',finP2:'Tu peux revenir sur les lettres quand tu veux pour en réviser une.',finGo:'Continue l’aventure avec nous !',finRev:'Réviser une lettre',finMap:'Voir la carte',finAgain:'Revoir la fête',
- rewardT:'Macha Allah !',rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
+ rewardT:'Macha Allah !',shelfH:'Trouve la hamza',findLH:'Trouve la hamza',notThisLH:'Ce n’est pas celle-là. Cherche la hamza',walkToH:'Appuie sur les pas pour aller à la boutique de la hamza',learnedLH:'Tu viens d’apprendre la hamza',reviewedLH:'Tu as révisé la hamza',learnThisH:'Apprendre la hamza',learnPillH:'Découvre la hamza',isLetterH:'Voici la hamza',writePillH:'Écris la hamza comme sur le modèle.',writeWatchH:'Regarde bien comment on écrit la hamza.',writeEmptyH:'Trace d’abord la hamza avec ton doigt.',quizPillH:'Qu’as-tu entendu ?',rewardSH:()=>'Tu as appris la hamza 🎉',reviewSH:()=>'Tu as révisé la hamza 👏',frontH:()=>'Entrons dans la boutique et découvrons la hamza.',hamzaIntro:'Bonus ! La hamza ne fait pas partie des 28 lettres de l’alphabet : c’est un signe, un petit arrêt du souffle dans la gorge. Tu la verras souvent dans le Coran !',bonus:'Bonus',
+ rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
  newCountry:c=>`Nouveau pays : ${c} !`,locked:'Termine d’abord la lettre précédente.',done:'Tu as terminé tout le voyage. Macha Allah !',
  letters:'lettres',settings:'Paramètres',lang:'Langue',chooseChar:'Choisis ton personnage',charSub:'Il t’accompagnera pendant tout le voyage.',character:'Ton personnage',charNames:['Garçon','Garçon d’Afrique de l’Ouest','Fille','Fille d’Afrique de l’Ouest'],voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
 en:{
@@ -585,7 +594,8 @@ en:{
  writePill:'Write the letter like the model.',writeWatch:'Watch how the letter is written.',writeYourTurn:'Your turn! Start at the green dot and follow the model.',watch:'Watch again',writeTip:'Trace over the model with your finger ✍️',writeGood:'Well written! 👏',writeBad:'Almost! Follow the model closely.',writeEmpty:'Trace the letter with your finger first.',
  quizPill:'Which letter did you hear?',replay:'Listen again',wrong:'Listen again…',
  finA:'Bravo! MashaAllah!',finP1:'You have done something wonderful: you learned the whole Arabic alphabet, the language of the Quran!',finP2:'You can come back to the letters anytime to review one.',finGo:'Continue the adventure with us!',finRev:'Review a letter',finMap:'See the map',finAgain:'Watch the party again',
- rewardT:'MashaAllah!',rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
+ rewardT:'MashaAllah!',shelfH:'Find the hamza',findLH:'Find the hamza',notThisLH:'Not that one. Look for the hamza',walkToH:'Tap the footsteps to walk to the hamza’s shop',learnedLH:'You learned the hamza',reviewedLH:'You reviewed the hamza',learnThisH:'Learn the hamza',learnPillH:'Discover the hamza',isLetterH:'This is the hamza',writePillH:'Write the hamza like the model.',writeWatchH:'Watch how the hamza is written.',writeEmptyH:'Trace the hamza with your finger first.',quizPillH:'What did you hear?',rewardSH:()=>'You learned the hamza 🎉',reviewSH:()=>'You reviewed the hamza 👏',frontH:()=>'Let’s go into the shop and discover the hamza.',hamzaIntro:'Bonus! The hamza is not one of the 28 letters of the alphabet: it is a sign, a little stop of the breath in the throat. You will see it often in the Quran!',bonus:'Bonus',
+ rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
  newCountry:c=>`New country: ${c}!`,locked:'Finish the previous letter first.',done:'You finished the whole journey. MashaAllah!',
  letters:'letters',settings:'Settings',lang:'Language',chooseChar:'Choose your character',charSub:'They will travel with you all the way.',character:'Your character',charNames:['Boy','West African boy','Girl','West African girl'],voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
 ar:{
@@ -602,7 +612,8 @@ ar:{
  writePill:'اكتب الحرف مثل النموذج.',writeWatch:'شاهد جيدًا كيف يُكتب الحرف.',writeYourTurn:'دورك! ابدأ من النقطة الخضراء واتبع النموذج.',watch:'شاهد مجددًا',writeTip:'اتبع النموذج بإصبعك ✍️',writeGood:'أحسنت الكتابة! 👏',writeBad:'قريب! اتبع النموذج جيدًا.',writeEmpty:'ارسم الحرف بإصبعك أولًا.',
  quizPill:'أيّ حرف سمعت؟',replay:'أعد الاستماع',wrong:'استمع مرة أخرى…',
  finA:'أحسنت! ما شاء الله!',finP1:'لقد أنجزت شيئًا عظيمًا: تعلّمت حروف الهجاء العربية كلها، لغة القرآن!',finP2:'يمكنك الرجوع إلى الحروف متى شئت لتراجع حرفًا.',finGo:'تابع المغامرة معنا!',finRev:'راجع حرفًا',finMap:'الخريطة',finAgain:'أعد الاحتفال',
- rewardT:'ما شاء الله!',rewardS:l=>`تعلّمت حرف ${arName(l)} 🎉`,reviewS:l=>`راجعت حرف ${arName(l)} 👏`,
+ rewardT:'ما شاء الله!',shelfH:'ابحث عن الهمزة',findLH:'ابحث عن الهمزة',notThisLH:'ليست هذه. ابحث عن الهمزة',walkToH:'المس الخطوات لتمشي إلى دكّان الهمزة',learnedLH:'تعلّمت الهمزة',reviewedLH:'راجعت الهمزة',learnThisH:'تعلّم الهمزة',learnPillH:'اكتشف الهمزة',isLetterH:'هذه هي الهمزة',writePillH:'اكتب الهمزة مثل النموذج.',writeWatchH:'شاهد جيدًا كيف تُكتب الهمزة.',writeEmptyH:'ارسم الهمزة بإصبعك أولًا.',quizPillH:'ماذا سمعت؟',rewardSH:()=>'تعلّمت الهمزة 🎉',reviewSH:()=>'راجعت الهمزة 👏',frontH:()=>'لندخل الدكّان ونكتشف الهمزة.',hamzaIntro:'مكافأة! الهمزة ليست من الحروف الثمانية والعشرين، بل هي علامة: وقفة صغيرة للنَّفَس في الحلق. ستراها كثيرًا في القرآن!',bonus:'مكافأة',
+ rewardS:l=>`تعلّمت حرف ${arName(l)} 🎉`,reviewS:l=>`راجعت حرف ${arName(l)} 👏`,
  newCountry:c=>`بلد جديد: ${c}!`,locked:'أكمل الحرف السابق أولًا.',done:'أكملت الرحلة كلها. ما شاء الله!',
  letters:'حروف',settings:'الإعدادات',lang:'اللغة',chooseChar:'اختر شخصيتك',charSub:'سترافقك طوال الرحلة.',character:'شخصيتك',charNames:['ولد','ولد من غرب أفريقيا','بنت','بنت من غرب أفريقيا'],voice:'صوت المعلّم',male:'أستاذ',female:'أستاذة',sound:'أصوات الطبيعة',on:'مفعّلة',off:'متوقفة',alphabet:'مراجعة الحروف',reset:'البدء من جديد',resetQ:'متأكد؟ المس مرة أخرى لمسح كل شيء',resetOk:'تم مسح التقدّم',backMap:'العودة إلى الخريطة',close:'إغلاق'}
 };
@@ -622,15 +633,16 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let S={lang:'fr',mastered:[],xp:0,mentor:'m',char:'',sound:true,intro:false,tut:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('rihla')||'{}'))}catch(e){}
 if(!Array.isArray(S.mastered))S.mastered=[];
-S.mastered=S.mastered.filter(i=>Number.isInteger(i)&&i>=0&&i<28);
+S.mastered=S.mastered.filter(i=>Number.isInteger(i)&&i>=0&&i<NS);
 if(typeof S.sound!=='boolean')S.sound=true;
 if(!S.tut||typeof S.tut!=='object')S.tut={};
 if(!T[S.lang])S.lang='fr';
 function save(){try{localStorage.setItem('rihla',JSON.stringify(S))}catch(e){}}
-function t(k,...a){const d=T[S.lang]||T.fr;const v=k in d?d[k]:T.fr[k];return typeof v==='function'?v(...a):v}
+let HZON=false; // vrai pendant l'étape de la hamza : les textes « …H » remplacent « la lettre »
+function t(k,...a){const d=T[S.lang]||T.fr;if(HZON&&(k+'H') in T.fr)k+='H';const v=k in d?d[k]:T.fr[k];return typeof v==='function'?v(...a):v}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function cOf(i){const k=Math.min(Math.max(i,0),27);return COUNTRIES.findIndex(c=>k>=c.from&&k<c.to)}
-function curIdx(){for(let i=0;i<28;i++)if(!S.mastered.includes(i))return i;return 28}
+function cOf(i){const k=Math.min(Math.max(i,0),NS-1);return COUNTRIES.findIndex(c=>k>=c.from&&k<c.to)}
+function curIdx(){for(let i=0;i<NS;i++)if(!S.mastered.includes(i))return i;return NS}
 function cname(c){return c[S.lang]||c.fr}
 function lname(l){return S.lang==='ar'?arName(l):l.t}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -668,9 +680,9 @@ function renderHud(){
   }else{
     let loc;const cur=curIdx();
     // deux lignes : le lieu (ou la ville), puis le pays et l'étape
-    if(s==='map'){const c=COUNTRIES[G.mapC];loc=[cname(c),[c.land?ctry(c):'',(cur<28&&cOf(cur)===G.mapC)?(c.land?t('chez',LETTERS[cur]):`${t('chez',LETTERS[cur])} · ${cur+1}/28`):`${c.to-c.from} ${t('letters')}`].filter(Boolean).join(' · ')]}
-    else{const c=cOfIdx(G.idx);loc=[pname(G.idx),c.land?cname(c)+(S.lang==='ar'?'، ':', ')+ctry(c):`${ctry(c)} · ${G.idx+1}/28`]}
-    h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${S.mastered.length}</b>/28</span></div><div class="mid"><div class="chip"><span class="tx tx2"><b>${esc(loc[0])}</b><small>${esc(loc[1])}</small></span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
+    if(s==='map'){const c=COUNTRIES[G.mapC];loc=[cname(c),[c.land?ctry(c):'',(cur<NS&&cOf(cur)===G.mapC)?(c.land?t('chez',LETTERS[cur]):`${t('chez',LETTERS[cur])} · ${cur+1}/28`):`${c.to-c.from} ${t('letters')}`].filter(Boolean).join(' · ')]}
+    else{const c=cOfIdx(G.idx);loc=[pname(G.idx),c.land?cname(c)+(S.lang==='ar'?'، ':', ')+ctry(c):(G.idx===HZ?`${ctry(c)} · ${t('bonus')}`:`${ctry(c)} · ${G.idx+1}/28`)]}
+    h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${S.mastered.filter(i=>i<NL).length}</b>/28</span></div><div class="mid"><div class="chip"><span class="tx tx2"><b>${esc(loc[0])}</b><small>${esc(loc[1])}</small></span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
   }
 }
 function hudSpeak(){
@@ -702,13 +714,13 @@ function renderMap(){
     const i=c.from+k,l=LETTERS[i],st=S.mastered.includes(i)?'done':i===cur?'cur':'todo';
     return `<div class="nw" style="left:${p[0]*100}%;top:${p[1]*100}%"><button class="node ${st}${i===G.unlock?' pop':''}" onclick="tapNode(${i})" aria-label="${esc(l.t)}"><span class="ar">${l.f.isolated}</span>${st==='done'?'<i class="chk">✓</i>':''}</button>${st==='cur'?`<span class="nlabel">${esc(t('chez',l))}</span>`:''}</div>`;
   }).join('');
-  $('#map-go').textContent=cur>=28?t('alphabet'):(S.mastered.length?t('cont'):t('start'));
+  $('#map-go').textContent=cur>=NS?t('alphabet'):(S.mastered.length?t('cont'):t('start'));
   $('#map-prev').hidden=ci===0;
   $('#map-next').hidden=ci>=COUNTRIES.length-1;
 }
 function openMap(){closeOv();stopRec();stopVoice();G.busy=false;G.mapC=cOf(curIdx());renderMap();go('map')}
 function mapNav(d){const n=G.mapC+d;if(n<0||n>=COUNTRIES.length)return;G.mapC=n;renderMap();go('map')}
-function mapGo(){coachOff();const cur=curIdx();if(cur>=28){openAlphabet();return}startJourney(cur)}
+function mapGo(){coachOff();const cur=curIdx();if(cur>=NS){openAlphabet();return}startJourney(cur)}
 function tapNode(i){startJourney(i)}
 function banner(m){const b=$('#banner');b.textContent=m;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 
@@ -716,14 +728,14 @@ function banner(m){const b=$('#banner');b.textContent=m;b.classList.remove('show
 let walkP=0,auto=false,joy=0,lastT=0,raf=0,stepAcc=0;
 function applyWalk(){$('#walkwrap').style.transform=`scale(${(1+walkP*.7).toFixed(4)})`}
 function startJourney(i){
-  G.idx=i;G.mapC=cOf(i);G.busy=false;
+  G.idx=i;G.mapC=cOf(i);G.busy=false;HZON=i===HZ;
   const c=COUNTRIES[G.mapC],l=LETTERS[i];
   bgSrc($('#street-bg'),placeImg(i),c.k+'_street.webp');
   walkP=0;auto=false;joy=0;applyWalk();
   $('#sc-street').classList.remove('walking');
   streetHint(i).classList.remove('gone');
-  preload(['shop.webp','interior.webp','basket.webp','pedestal.webp','wood.webp',...(i<27?[placeImg(i+1)]:[])]);
-  go('street');sayLet('walkTo',l);setTimeout(()=>coach('#steps','street'),900);
+  preload(['shop.webp','interior.webp','basket.webp','pedestal.webp','wood.webp',...(i<NS-1?[placeImg(i+1)]:[])]);
+  go('street');if(i===HZ)sayQ([[t('hamzaIntro'),S.lang],[t('walkTo'),S.lang],[nm(l),'ar']]);else sayLet('walkTo',l);setTimeout(()=>coach('#steps','street'),900);
 }
 function walkTick(ts){
   const dt=Math.min(.05,(ts-(lastT||ts))/1000);lastT=ts;
@@ -780,7 +792,7 @@ function basketHTML(i,fn,k){
   return `<button class="bk" data-i="${i}" onclick="${fn}(${i},this)" aria-label="${esc(l.t)}"><span class="bkin"><img src="${A}basket.webp" alt=""><span class="l3d" data-l="${l.f.isolated}" style="--c1:${p[0]};--c2:${p[1]};--s:${p[2]}"><span>${l.f.isolated}</span></span></span></button>`;
 }
 function renderShelf(){
-  const st=G.page*8,arr=[];for(let i=st;i<Math.min(28,st+8);i++)arr.push(i);
+  const st=G.page*8,arr=[];for(let i=st;i<Math.min(NS,st+8);i++)arr.push(i);
   $('#baskets').innerHTML=arr.map(i=>basketHTML(i,'pickBasket')).join('');$('#want-l').textContent=LETTERS[G.idx].f.isolated;
   $('#dots').innerHTML=[0,1,2,3].map(k=>`<button class="${k===G.page?'on':''}" onclick="shelfPage(${k})" aria-label="${k+1}"></button>`).join('');
 }
@@ -827,6 +839,7 @@ function matchPron(tr,l){
   const ws=n.match(/[ء-ي]+/g)||[];
   if(ws.some(w=>w.startsWith(ch)||(w.length>2&&w.startsWith('ال')&&w.slice(2).startsWith(ch))))return true;
   if(ch==='ه'&&ws.some(w=>w.startsWith('ة')))return true;
+  if(ch==='ء'&&ws.some(w=>/^[اء]/.test(w)))return true;
   const low=tr.toLowerCase().trim(),tl=l.t.toLowerCase();
   return /^[a-z]/.test(low)&&low.split(/\s+/).includes(tl);
 }
@@ -1113,8 +1126,8 @@ function fwBoom(){   // petit « poum » doux, puis crépitement (bruit filtré,
 function afterReward(){
   const prevC=cOf(G.idx),cur=curIdx();G.mapC=cOf(cur);
   renderMap();go('map');
-  if(cur>=28&&G.unlock>=0){G.unlock=-1;showFinale();return}
-  if(cur>=28){banner(t('done'));speak(t('done'))}
+  if(cur>=NS&&G.unlock>=0){G.unlock=-1;showFinale();return}
+  if(cur>=NS){banner(t('done'));speak(t('done'))}
   else if(G.unlock>=0&&G.mapC!==prevC){const m=t('newCountry',cname(COUNTRIES[G.mapC]));banner(m);speak(m)}
   G.unlock=-1;
 }
@@ -1227,7 +1240,7 @@ function renderSettings(){
   <div class="lab">${esc(t('character'))}</div><div class="set-chars">${CHAR_IDS.map(charBtn).join('')}</div>
   <div class="lab">${esc(t('sound'))}</div><div class="seg"><button class="${S.sound?'on':''}" onclick="setSound(true)">${esc(t('on'))}</button><button class="${!S.sound?'on':''}" onclick="setSound(false)">${esc(t('off'))}</button></div>
   ${G.screen!=='map'?`<button class="lbtn" onclick="openMap()">${esc(t('backMap'))}</button>`:''}
-  <button class="lbtn" onclick="closeOv();storyStart()">${esc(t('replayIntro'))}</button>${S.mastered.length>=28?`<button class="lbtn" onclick="closeOv();showFinale()">🎆 ${esc(t('finAgain'))}</button>`:''}
+  <button class="lbtn" onclick="closeOv();storyStart()">${esc(t('replayIntro'))}</button>${(S.finale||S.mastered.filter(i=>i<NL).length>=28)?`<button class="lbtn" onclick="closeOv();showFinale()">🎆 ${esc(t('finAgain'))}</button>`:''}
   <button class="lbtn" onclick="openAlphabet()">${esc(t('alphabet'))}</button>
   <button class="lbtn danger" id="reset-btn" onclick="resetAll()">${esc(t('reset'))}</button>
   <button class="btn green wide" onclick="closeOv()">${esc(t('close'))}</button>`;
@@ -1252,10 +1265,10 @@ function resetAll(){
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent=t('resetQ');return}
   S.mastered=[];S.xp=0;save();closeOv();openMap();toast(t('resetOk'));
 }
-function alphaTap(i,el){say(nm(LETTERS[i]),'ar');$$('#alpha-grid .at').forEach(b=>b.classList.toggle('sel',b===el));const g=$('#alpha-go');g.hidden=false;g.textContent=t('learnThis')+' '+LETTERS[i].f.isolated;g.onclick=()=>{closeOv();startJourney(i)}}
+function alphaTap(i,el){say(nm(LETTERS[i]),'ar');$$('#alpha-grid .at').forEach(b=>b.classList.toggle('sel',b===el));const g=$('#alpha-go');g.hidden=false;const hz0=HZON;HZON=i===HZ;g.textContent=t('learnThis')+' '+LETTERS[i].f.isolated;HZON=hz0;g.onclick=()=>{closeOv();startJourney(i)}}
 function openAlphabet(){const g0=$('#alpha-go');if(g0)g0.hidden=true;
   $('#alpha-h').textContent=t('alphabet');
-  $('#alpha-grid').innerHTML=LETTERS.map((l,i)=>`<button class="at${S.mastered.includes(i)?' m':''}" onclick="alphaTap(${i},this)"><span class="ar">${l.f.isolated}</span><small>${esc(lname(l))}</small></button>`).join('');
+  $('#alpha-grid').innerHTML=LETTERS.map((l,i)=>`<button class="at${S.mastered.includes(i)?' m':''}${i===HZ?' bonus':''}" onclick="alphaTap(${i},this)"><span class="ar">${l.f.isolated}</span><small>${esc(lname(l))}</small></button>`).join('');
   $('#ov-set').classList.remove('on');$('#ov-alpha').classList.add('on');
 }
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2300)}
@@ -1404,7 +1417,7 @@ function init(){
   if(!CHARS[S.char])S.char=S.mentor==='f'?'girl':'boy';S.mentor=CHARS[S.char].g;
   $$('.spks').forEach(sparkles);rigInit();dust();loadVoice();loadStrokes();
   applyLang();layout();
-  const cur=curIdx();G.idx=Math.min(cur,27);G.mapC=cOf(cur);
+  const cur=curIdx();G.idx=Math.min(cur,NS-1);G.mapC=cOf(cur);
   renderMap();showIntro();if(!S.picked)setTimeout(openCharPick,900);
   // aperçu de la fête finale : …/rihla-app.html#fete (la voix démarre au premier toucher)
   if(location.hash==='#fete')setTimeout(()=>{closeOv();showFinale();document.addEventListener('click',()=>{if(G.screen==='finale')showFinale()},{once:true})},700);
