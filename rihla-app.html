@@ -195,8 +195,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .paper{padding:.6em;border-radius:.55em;background:linear-gradient(135deg,#a87442,#6a401b 60%,#4e2d12);box-shadow:0 16px 30px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,160,.25)}
 .psheet{position:relative;width:100%;height:100%;border-radius:.25em;overflow:hidden;background:radial-gradient(110% 90% at 50% 40%,#fdf8ea,#f1e4c4 70%,#e3cf9e);box-shadow:inset 0 0 18px rgba(120,80,20,.3)}
 .psheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#demo{pointer-events:none;opacity:0;transition:opacity .5s}#demo.on{opacity:1;transition:none}
 .wst{text-align:center;font-weight:900;min-height:1.3em;text-shadow:0 1px 3px #000;flex:0 0 auto}
-.wbtns{display:flex;gap:.8em;justify-content:center;flex:0 0 auto;flex-wrap:wrap}
+.wbtns{display:flex;gap:.6em;justify-content:center;flex:0 0 auto;flex-wrap:wrap}
 
 /* REWARD */
 .rdim{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 36%,rgba(255,190,80,.35),rgba(0,0,0,.25) 60%,rgba(0,0,0,.72))}
@@ -362,9 +363,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="woodbg"></div><div class="vig"></div>
     <div class="wcol">
       <div class="wtop"><div class="model"><div class="ar" id="model-l"></div></div><div class="wtip parch" id="wtip"></div></div>
-      <div class="pwrap" id="pwrap"><div class="paper" id="paper"><div class="psheet"><canvas id="ghost"></canvas><canvas id="trace"></canvas></div></div></div>
+      <div class="pwrap" id="pwrap"><div class="paper" id="paper"><div class="psheet"><canvas id="ghost"></canvas><canvas id="demo"></canvas><canvas id="trace"></canvas></div></div></div>
       <div class="wst" id="w-status"></div>
-      <div class="wbtns"><button class="btn wood" onclick="clearTrace()" data-t="clear"></button><button class="btn green" onclick="validateWrite()" data-t="check"></button><button class="btn wood" id="w-skip" onclick="startQuiz()" hidden><span data-t="skip"></span> ›</button></div>
+      <div class="wbtns"><button class="btn wood" id="w-watch" onclick="coachOff();playDemo()"></button><button class="btn wood" onclick="clearTrace()" data-t="clear"></button><button class="btn green" onclick="validateWrite()" data-t="check"></button><button class="btn wood" id="w-skip" onclick="startQuiz()" hidden><span data-t="skip"></span> ›</button></div>
     </div>
   </section>
 
@@ -432,7 +433,7 @@ fr:{
  shelf:'Choisis la lettre que nous allons apprendre.',notThis:l=>`Ce n’est pas celle-là. Cherche ${l.t} !`,
  learnPill:'Découvre la lettre',isLetter:'Ceci est la lettre',reads:'Elle se lit :',
  sayPill:'Répète après moi',sayTap:'Touche le micro et dis',listening:'Je t’écoute…',heard:'J’ai entendu',sayGood:'Bravo, très bien prononcé !',sayOk:'Bien ! On continue.',sayNone:'Je n’ai pas entendu, réessaie.',micNo:'Micro indisponible : dis la lettre à voix haute, puis touche Passer.',micDenied:'Micro refusé : autorise-le pour que je t’entende.',
- writePill:'Écris la lettre comme sur le modèle.',writeTip:'Suis le modèle avec ton doigt ✍️',writeGood:'Bien écrit ! 👏',writeBad:'Presque ! Suis bien le modèle.',writeEmpty:'Trace d’abord la lettre avec ton doigt.',
+ writePill:'Écris la lettre comme sur le modèle.',writeWatch:'Regarde bien comment on écrit la lettre.',writeYourTurn:'À toi ! Commence au point vert et suis le modèle.',watch:'Revoir',writeTip:'Suis le modèle avec ton doigt ✍️',writeGood:'Bien écrit ! 👏',writeBad:'Presque ! Suis bien le modèle.',writeEmpty:'Trace d’abord la lettre avec ton doigt.',
  quizPill:'Quelle lettre as-tu entendue ?',replay:'Réécouter',wrong:'Écoute encore…',
  rewardT:'Macha Allah !',rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
  newCountry:c=>`Nouveau pays : ${c} !`,locked:'Termine d’abord la lettre précédente.',done:'Tu as terminé tout le voyage. Macha Allah !',
@@ -448,7 +449,7 @@ en:{
  shelf:'Choose the letter we are going to learn.',notThis:l=>`Not that one. Find ${l.t}!`,
  learnPill:'Discover the letter',isLetter:'This is the letter',reads:'It reads:',
  sayPill:'Repeat after me',sayTap:'Tap the mic and say',listening:'Listening…',heard:'I heard',sayGood:'Great, perfectly pronounced!',sayOk:'Good! Let’s continue.',sayNone:'I didn’t hear you, try again.',micNo:'Mic unavailable: say the letter out loud, then tap Skip.',micDenied:'Mic blocked: allow it so I can hear you.',
- writePill:'Write the letter like the model.',writeTip:'Trace over the model with your finger ✍️',writeGood:'Well written! 👏',writeBad:'Almost! Follow the model closely.',writeEmpty:'Trace the letter with your finger first.',
+ writePill:'Write the letter like the model.',writeWatch:'Watch how the letter is written.',writeYourTurn:'Your turn! Start at the green dot and follow the model.',watch:'Watch again',writeTip:'Trace over the model with your finger ✍️',writeGood:'Well written! 👏',writeBad:'Almost! Follow the model closely.',writeEmpty:'Trace the letter with your finger first.',
  quizPill:'Which letter did you hear?',replay:'Listen again',wrong:'Listen again…',
  rewardT:'MashaAllah!',rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
  newCountry:c=>`New country: ${c}!`,locked:'Finish the previous letter first.',done:'You finished the whole journey. MashaAllah!',
@@ -464,7 +465,7 @@ ar:{
  shelf:'اختر الحرف الذي سنتعلّمه.',notThis:l=>`ليس هذا. ابحث عن ${arName(l)}!`,
  learnPill:'اكتشف الحرف',isLetter:'هذا هو الحرف',reads:'يُقرأ:',
  sayPill:'كرّر بعدي',sayTap:'المس الميكروفون وقل',listening:'أستمع إليك…',heard:'سمعت',sayGood:'أحسنت! نطق ممتاز',sayOk:'جيد! لنكمل.',sayNone:'لم أسمعك، حاول مجددًا.',micNo:'الميكروفون غير متاح: قل الحرف بصوت عالٍ ثم المس تخطَّ.',micDenied:'الميكروفون مرفوض: اسمح به لأسمعك.',
- writePill:'اكتب الحرف مثل النموذج.',writeTip:'اتبع النموذج بإصبعك ✍️',writeGood:'أحسنت الكتابة! 👏',writeBad:'قريب! اتبع النموذج جيدًا.',writeEmpty:'ارسم الحرف بإصبعك أولًا.',
+ writePill:'اكتب الحرف مثل النموذج.',writeWatch:'شاهد جيدًا كيف يُكتب الحرف.',writeYourTurn:'دورك! ابدأ من النقطة الخضراء واتبع النموذج.',watch:'شاهد مجددًا',writeTip:'اتبع النموذج بإصبعك ✍️',writeGood:'أحسنت الكتابة! 👏',writeBad:'قريب! اتبع النموذج جيدًا.',writeEmpty:'ارسم الحرف بإصبعك أولًا.',
  quizPill:'أيّ حرف سمعت؟',replay:'أعد الاستماع',wrong:'استمع مرة أخرى…',
  rewardT:'ما شاء الله!',rewardS:l=>`تعلّمت حرف ${arName(l)} 🎉`,reviewS:l=>`راجعت حرف ${arName(l)} 👏`,
  newCountry:c=>`بلد جديد: ${c}!`,locked:'أكمل الحرف السابق أولًا.',done:'أكملت الرحلة كلها. ما شاء الله!',
@@ -478,6 +479,7 @@ const ICON={
  lock:'<svg viewBox="0 0 24 24" width="1.35em" height="1.35em"><path d="M7.5 10V7.8a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="#f2d27a" stroke-width="2.2"/><rect x="5" y="10" width="14" height="10.5" rx="2.2" fill="#f2d27a"/><circle cx="12" cy="15" r="1.6" fill="#5a3d10"/></svg>',
  feet:'<svg viewBox="0 0 48 48" width="2.3em" height="2.3em" fill="#fff"><g transform="rotate(-14 15 32)"><ellipse cx="15" cy="32" rx="5" ry="8"/><ellipse cx="15" cy="43.5" rx="3.8" ry="3.2"/><circle cx="10.8" cy="22" r="1.6"/><circle cx="13.6" cy="20.6" r="1.8"/><circle cx="16.9" cy="20.8" r="1.7"/><circle cx="19.4" cy="22.6" r="1.4"/></g><g transform="rotate(14 33 17)"><ellipse cx="33" cy="17" rx="5" ry="8"/><ellipse cx="33" cy="28.5" rx="3.8" ry="3.2"/><circle cx="28.6" cy="7" r="1.4"/><circle cx="31.1" cy="5.8" r="1.7"/><circle cx="34.4" cy="5.6" r="1.8"/><circle cx="37.2" cy="7" r="1.6"/></g></svg>',
  mic:'<svg viewBox="0 0 24 24" width="2.5em" height="2.5em" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>',
  arrow:'<svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
 };
 
@@ -507,9 +509,10 @@ function layout(){
   st.style.setProperty('--fw',fw+'px');st.style.setProperty('--fh',fh+'px');
   st.style.setProperty('--sw',W+'px');st.style.setProperty('--sh',H+'px');
   const u=Math.min(W,H*.6);st.style.fontSize=Math.max(11,Math.min(20,u*.041))+'px';
-  if(G.screen==='write'){sizePaper();initTrace(LETTERS[G.idx].f.isolated)}
+  if(G.screen==='write'){const was=demo.on;stopDemo();sizePaper();initTrace(LETTERS[G.idx].f.isolated);if(was)playDemo();else startBadges()}
 }
 function go(s){
+  if(G.screen==='write'&&s!=='write')stopDemo();
   G.screen=s;coachOff();
   $$('.scene').forEach(e=>e.classList.toggle('on',e.id==='sc-'+s));
   renderHud();setAmb();rigLoop();
@@ -702,14 +705,77 @@ function startPron(){
   try{r.start()}catch(e){stopRec();st.textContent=t('micNo')}
 }
 
+// ===== Démonstration : comment s'écrit la lettre =====
+let STROKES={},demo={raf:0,on:false};
+function loadStrokes(){fetch(A+'strokes.json').then(r=>r.ok?r.json():{}).then(j=>{STROKES=j||{}}).catch(()=>{})}
+function inkBox(cv){
+  const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  return x1>x0?{x:x0,y:y0,w:x1-x0+2,h:y1-y0+2}:null;
+}
+function demoPlan(ch){
+  const sd=STROKES[ch];if(!sd)return null;
+  const dpr=Math.min(2.5,window.devicePixelRatio||1),ink=document.createElement('canvas');ink.width=ink.height=Math.round(wsize*dpr);
+  const ix=ink.getContext('2d');ix.setTransform(dpr,0,0,dpr,0,0);drawGlyph(ix,ch,wsize,'#2a170a');
+  const b=inkBox(ink);if(!b)return null;const bx=b.x/dpr,by=b.y/dpr,bw=b.w/dpr,bh=b.h/dpr;
+  const P=p=>[bx+p[0]*bw,by+p[1]*bh];
+  const strokes=sd.s.map(s=>{const pts=s.map(P),len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,len,total:len[len.length-1]}});
+  const dots=sd.d.map(d=>({c:P([d.x,d.y]),r:d.r*bh}));
+  return{ch,ink,dpr,strokes,dots,brush:Math.max(8,sd.w*bh*1.35),speed:wsize*.5};
+}
+function badge(ctx,x,y,n,s){ctx.save();ctx.fillStyle='#3c8c2b';ctx.strokeStyle='#fff';ctx.lineWidth=s*.13;ctx.beginPath();ctx.arc(x,y,s*.5,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font=`900 ${s*.62}px Nunito,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+s*.04);ctx.restore()}
+function startBadges(){
+  const pl=demoPlan(LETTERS[G.idx].f.isolated);if(!pl)return;const g=$('#ghost').getContext('2d');
+  pl.strokes.forEach((s,i)=>badge(g,s.pts[0][0],s.pts[0][1],i+1,wsize*.07));
+}
+function stopDemo(){if(demo.raf)cancelAnimationFrame(demo.raf);demo.raf=0;demo.on=false;const d=$('#demo');if(d){d.classList.remove('on')}$('#trace').style.pointerEvents=''}
+function playDemo(){
+  stopDemo();const ch=LETTERS[G.idx].f.isolated,pl=demoPlan(ch),cv=$('#demo');
+  if(!pl){afterDemo(false);return}
+  clearTrace();$('#trace').style.pointerEvents='none';$('#w-status').textContent=t('writeWatch');
+  cv.width=cv.height=Math.round(wsize*pl.dpr);const ctx=cv.getContext('2d');ctx.setTransform(pl.dpr,0,0,pl.dpr,0,0);
+  cv.classList.add('on');demo.on=true;
+  const seq=[];let T=600;
+  pl.strokes.forEach((s,i)=>{const d=Math.max(700,s.total/pl.speed*1000);seq.push({k:'s',i,t0:T,t1:T+d});T+=d+380});
+  pl.dots.forEach((d,i)=>{seq.push({k:'d',i,t0:T,t1:T+320});T+=380});
+  const END=T+700,t0=performance.now();
+  sayQ([[t('writeWatch'),S.lang]]);
+  const frame=now=>{
+    const tt=now-t0;ctx.clearRect(0,0,wsize,wsize);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=pl.brush;ctx.strokeStyle='#000';ctx.fillStyle='#000';
+    let pen=null,cur=null;
+    for(const q of seq){
+      if(tt<q.t0)continue;const f=Math.min(1,(tt-q.t0)/(q.t1-q.t0));
+      if(q.k==='s'){const s=pl.strokes[q.i],e=(1-Math.cos(Math.PI*f))/2,L=s.total*e;ctx.beginPath();ctx.moveTo(s.pts[0][0],s.pts[0][1]);
+        let j=1;for(;j<s.pts.length&&s.len[j]<=L;j++)ctx.lineTo(s.pts[j][0],s.pts[j][1]);
+        if(j<s.pts.length){const a=s.pts[j-1],b=s.pts[j],u=(L-s.len[j-1])/Math.max(1e-6,s.len[j]-s.len[j-1]);const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;ctx.lineTo(x,y);if(f<1)pen=[x,y]}
+        ctx.stroke();if(f<1)cur=q}
+      else{const d=pl.dots[q.i],e=f<1?1-Math.pow(1-f,3)*(1-2.2*f*(1-f)):1;ctx.beginPath();ctx.arc(d.c[0],d.c[1],Math.max(.1,d.r*1.25*e),0,Math.PI*2);ctx.fill();if(f<1)pen=d.c}
+    }
+    ctx.globalCompositeOperation='source-in';ctx.drawImage(pl.ink,0,0,wsize,wsize);ctx.globalCompositeOperation='source-over';
+    for(const q of seq)if(q.k==='s'&&tt>=q.t0-250){const s=pl.strokes[q.i];badge(ctx,s.pts[0][0],s.pts[0][1],q.i+1,wsize*.07)}
+    if(pen){const r=wsize*.045,gr=ctx.createRadialGradient(pen[0],pen[1],0,pen[0],pen[1],r*2.2);gr.addColorStop(0,'rgba(255,240,170,.95)');gr.addColorStop(.35,'rgba(255,200,80,.7)');gr.addColorStop(1,'rgba(255,180,60,0)');
+      ctx.fillStyle=gr;ctx.beginPath();ctx.arc(pen[0],pen[1],r*2.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(pen[0],pen[1],r*.42,0,Math.PI*2);ctx.fill()}
+    if(tt<END){demo.raf=requestAnimationFrame(frame)}else{demo.raf=0;afterDemo(true)}
+  };
+  demo.raf=requestAnimationFrame(frame);
+}
+function afterDemo(played){
+  demo.on=false;$('#demo').classList.remove('on');$('#trace').style.pointerEvents='';
+  startBadges();$('#w-status').textContent=t('writeYourTurn');
+  if(played)speak(t('writeYourTurn'));
+  const pl=demoPlan(LETTERS[G.idx].f.isolated);
+  if(pl&&!S.tut.write){S.tut.write=1;save();const c=$('#coach'),st=$('#stage').getBoundingClientRect(),r=$('#trace').getBoundingClientRect(),p=pl.strokes[0].pts[0];
+    coachEl=null;c.style.left=(r.left-st.left+p[0]*r.width/wsize-c.offsetWidth*.28)+'px';c.style.top=(r.top-st.top+p[1]*r.height/wsize)+'px';c.classList.add('on');clearTimeout(coachTm);coachTm=setTimeout(coachOff,6000)}
+}
+
 // ===== WRITE (écriture au doigt, tracé validé) =====
 const GRID=26;let wctx=null,wmask=null,wgrid=null,wsize=260;
 function startWrite(){
   const l=LETTERS[G.idx];G.tries=0;
   $('#model-l').textContent=l.f.isolated;$('#wtip').textContent=t('writeTip');
   $('#w-status').textContent='';$('#w-skip').hidden=true;
-  go('write');speak(t('writePill'));
-  const run=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sizePaper();initTrace(l.f.isolated)}));
+  go('write');stopDemo();$('#w-watch').innerHTML=`${ICON.eye} ${esc(t('watch'))}`;
+  const run=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sizePaper();initTrace(l.f.isolated);setTimeout(()=>{if(G.screen==='write')playDemo()},350)}));
   if(document.fonts&&document.fonts.load)document.fonts.load('700 80px "Noto Naskh Arabic"',l.f.isolated).then(run,run);else run();
 }
 function sizePaper(){const w=$('#pwrap'),p=$('#paper');const s=Math.floor(Math.min(w.clientWidth,w.clientHeight));if(s>0){p.style.width=s+'px';p.style.height=s+'px'}}
@@ -747,8 +813,8 @@ function initTrace(ch){
     const n=Math.ceil(Math.hypot(p.x-last.x,p.y-last.y)/(wsize/GRID/2));for(let s=1;s<=n;s++)mark({x:last.x+(p.x-last.x)*s/n,y:last.y+(p.y-last.y)*s/n});last=p;e.preventDefault()};
   const stop=()=>{drawing=false};c.onpointerup=stop;c.onpointercancel=stop;
 }
-function clearTrace(){const c=$('#trace');if(wctx){wctx.clearRect(0,0,c.width,c.height);wgrid=Array.from({length:GRID},()=>new Array(GRID).fill(false))}$('#w-status').textContent=''}
-function validateWrite(){
+function clearTrace(){if(demo.on)return;const c=$('#trace');if(wctx){wctx.clearRect(0,0,c.width,c.height);wgrid=Array.from({length:GRID},()=>new Array(GRID).fill(false))}$('#w-status').textContent=''}
+function validateWrite(){if(demo.on)return;coachOff();
   const st=$('#w-status');if(!wmask||!wgrid)return;
   let mc=0,cov=0,uc=0,out=0;
   for(let gx=0;gx<GRID;gx++)for(let gy=0;gy<GRID;gy++){
@@ -1051,7 +1117,7 @@ document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.
 // ===== Init =====
 function init(){
   $('#steps').innerHTML=ICON.feet;$('#mic').innerHTML=ICON.mic;$('#lc-spk').innerHTML=ICON.spk;$('#front-go').innerHTML=ICON.arrow;
-  $$('.spks').forEach(sparkles);rigInit();dust();loadVoice();
+  $$('.spks').forEach(sparkles);rigInit();dust();loadVoice();loadStrokes();
   applyLang();layout();
   const cur=curIdx();G.idx=Math.min(cur,27);G.mapC=cOf(cur);
   renderMap();showIntro();
