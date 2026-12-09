@@ -210,19 +210,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #fw{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .fcol{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.5em;overflow-y:auto;padding:calc(max(.8em,env(safe-area-inset-top)) + 1.2em) 5% max(1.2em,env(safe-area-inset-bottom));text-align:center}
 .ftitle{margin:0;font-size:1em;line-height:1.05;font-weight:900;color:#ffe07a;text-shadow:0 0 .35em rgba(255,190,60,.75),0 .08em 0 #9a5a0c,0 .2em .5em rgba(0,0,0,.6);animation:fpop 1s cubic-bezier(.2,1.6,.4,1) both}
-.ftitle span{display:block;font-size:2.7em;white-space:nowrap}
-.ftitle small{display:block;font-size:1.3em;margin-top:.2em;color:#fff3c4}
+.ftitle span{display:block;font-size:2.4em;white-space:nowrap}
+.ftitle small{display:block;font-size:1.2em;margin-top:.15em;color:#fff3c4}
+.ftitle em{display:block;font-style:normal;font-size:1.9em;line-height:1.5;margin-top:.05em;color:#ffe07a}
 @keyframes fpop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
-.fmid{display:flex;flex-direction:column;align-items:center;gap:.75em;width:100%}
-.flogo{position:relative;display:flex;align-items:center;gap:.45em;background:#FDFAF3;border:2px solid #D4A843;border-radius:1em;padding:.35em .9em;box-shadow:0 0 1.3em rgba(255,215,120,.6),0 10px 24px rgba(0,0,0,.5);opacity:0}
-.flogo img{display:block;height:3.3em;width:auto;max-width:68vw;object-fit:contain}
-.flogo b{font-family:Georgia,'Times New Roman',serif;font-size:1.35em;color:#1B5E3A;white-space:nowrap}
+.fmid{display:flex;flex-direction:column;align-items:center;gap:.6em;width:100%}
+.flogo{position:relative;display:flex;align-items:center;gap:.5em;background:rgba(253,250,243,.82);border:2px solid rgba(212,168,67,.85);border-radius:1.1em;padding:.4em 1em;box-shadow:0 0 1.3em rgba(255,215,120,.6),0 10px 24px rgba(0,0,0,.5);opacity:0}
+.flogo img{display:block;height:min(8.5em,15vh);width:auto;max-width:84vw;object-fit:contain}
+.flogo{max-width:94vw;box-sizing:border-box}
+.flogo img.mk{height:min(6.2em,11vh)}
+.flogo b{font-family:Georgia,'Times New Roman',serif;font-size:min(1.9em,3.6vh,7.4vw);color:#1B5E3A;white-space:nowrap}
 .flogo.boom{animation:fboom .9s cubic-bezier(.18,1.3,.4,1) both}
 .flogo.boom::after{content:'';position:absolute;inset:-70% -25%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,200,.9),rgba(255,205,90,.45) 45%,rgba(255,190,60,0) 72%);pointer-events:none;z-index:-1;animation:fring .95s .26s ease-out both}
-@keyframes fboom{0%{opacity:0;transform:scale(2.8)}38%{opacity:1;transform:scale(.86)}62%{transform:scale(1.09)}82%{transform:scale(.98)}100%{opacity:1;transform:scale(1)}}
+@keyframes fboom{0%{opacity:0;transform:scale(2.4)}38%{opacity:.95;transform:scale(.88)}62%{transform:scale(1.07)}82%{transform:scale(.98)}100%{opacity:.88;transform:scale(1)}}
 @keyframes fring{0%{opacity:0;transform:scale(.4)}18%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+@media (max-height:720px){
+  .flogo img.mk{height:9vh}
+  .fcol{padding-top:calc(max(.5em,env(safe-area-inset-top)) + .5em);padding-bottom:max(.7em,env(safe-area-inset-bottom));gap:.25em}
+  .ftitle span{font-size:2em}.ftitle small{font-size:1.05em}.ftitle em{font-size:1.55em;line-height:1.35}
+  .flogo{padding:.28em .8em}.flogo img{height:11.5vh}
+  .fmid{gap:.45em}.fletters{gap:.22em;max-width:15.5em}.fletters b{font-size:.98em;line-height:1.25}
+  .fpanel{font-size:.84em;padding:.6em .8em .7em}.fpanel p{margin:.05em 0 .35em}.fbtns{gap:.5em;margin-top:.2em}.fbtns .btn.big{padding:.62em 2em}
+}
 .fletters{display:grid;grid-template-columns:repeat(7,1fr);gap:.3em;width:100%;max-width:17em;direction:rtl}
-.fletters b{font-size:1.2em;line-height:1.45;color:#3a2207;background:radial-gradient(circle at 40% 30%,#fff6c8,#ffd34a 60%,#e29a12);border-radius:.45em;box-shadow:0 0 .6em rgba(255,200,70,.55),inset 0 -2px 0 rgba(120,60,0,.35);animation:fpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.fletters b{font-size:1.1em;line-height:1.4;color:#3a2207;background:radial-gradient(circle at 40% 30%,#fff6c8,#ffd34a 60%,#e29a12);border-radius:.45em;box-shadow:0 0 .6em rgba(255,200,70,.55),inset 0 -2px 0 rgba(120,60,0,.35);animation:fpop .5s cubic-bezier(.2,1.6,.4,1) both}
 .fpanel{width:100%;max-width:25em;padding:.8em .9em .9em;font-size:.94em;background:linear-gradient(180deg,rgba(78,48,22,.93),rgba(44,26,10,.95));border:2px solid #c9974a;border-radius:1.1em;box-shadow:0 14px 30px rgba(0,0,0,.6);color:#fff3d6;font-weight:800;animation:fpop .8s .6s both}
 .fpanel p{margin:.1em 0 .45em;line-height:1.3}
 .fpanel p:first-child{color:#ffe07a;font-size:1.08em}
@@ -450,7 +461,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="fsky"></div>
     <canvas id="fw"></canvas>
     <div class="fcol">
-      <h1 class="ftitle"><span id="fin-t1">Bravo !</span><small id="fin-t2"></small></h1>
+      <h1 class="ftitle"><span id="fin-t1">Bravo !</span><small id="fin-t2"></small><em class="ar" id="fin-dua"></em></h1>
       <div class="fmid">
         <div class="flogo" id="fin-logo"><img src="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png" alt="Médin'Immersion"></div>
         <div class="fletters" id="fin-l"></div>
@@ -493,7 +504,7 @@ const WV={'أسد':'أَسَدٌ','باب':'بَابٌ','تاج':'تَاجٌ','�
   'زيت':'زَيْتٌ','سمك':'سَمَكٌ','شمس':'شَمْسٌ','صقر':'صَقْرٌ','ضفدع':'ضِفْدَعٌ','طير':'طَيْرٌ','ظبي':'ظَبْيٌ','عين':'عَيْنٌ','غزال':'غَزَالٌ','فيل':'فِيلٌ',
   'قمر':'قَمَرٌ','كتاب':'كِتَابٌ','ليمون':'لَيْمُونٌ','ماء':'مَاءٌ','نهر':'نَهْرٌ','هدهد':'هُدْهُدٌ','وردة':'وَرْدَةٌ','يد':'يَدٌ'};
 function wv(w){return WV[w.a]||w.a}
-const MITHL='مِثْلُ';
+const MITHL='مِثْلُ',DUA='اللَّهُمَّ بَارِكْ';
 // Mot avec la lettre apprise d'une autre couleur. Les ZWJ (U+200D) gardent les lettres liées malgré la balise.
 function hlWord(w,ch){
   const A=[...w],base=c=>'أإآ'.includes(c)?'ا':c,ar=c=>!!c&&/[ء-ي]/.test(c),solo='اأإآدذرزوؤةء',Z='‍';
@@ -544,7 +555,7 @@ fr:{
  sayPill:'Répète après moi',sayTap:'Touche le micro et dis',listening:'Je t’écoute…',heard:'J’ai entendu',sayGood:'Bravo, très bien prononcé !',sayOk:'Bien ! On continue.',sayNone:'Je ne t’ai pas entendu. Recommence.',micNo:'Micro indisponible : dis la lettre à voix haute, puis touche Passer.',micDenied:'Micro refusé : autorise-le pour que je t’entende.',
  writePill:'Écris la lettre comme sur le modèle.',writeWatch:'Regarde bien comment on écrit la lettre.',writeYourTurn:'À toi ! Commence au point vert et suis le modèle.',watch:'Revoir',writeTip:'Suis le modèle avec ton doigt ✍️',writeGood:'Bien écrit ! 👏',writeBad:'Presque ! Suis bien le modèle.',writeEmpty:'Trace d’abord la lettre avec ton doigt.',
  quizPill:'Quelle lettre as-tu entendue ?',replay:'Réécouter',wrong:'Écoute encore…',
- finA:'Bravo ! Macha Allah ! Mabrouk !',finP1:'Tu viens d’accomplir quelque chose de grandiose : tu as appris tout l’alphabet arabe, la langue du Coran !',finP2:'Tu peux revenir sur les lettres quand tu veux pour en réviser une.',finGo:'Continue l’aventure avec nous !',finRev:'Réviser une lettre',finMap:'Voir la carte',finAgain:'Revoir la fête',
+ finA:'Bravo ! Macha Allah !',finP1:'Tu viens d’accomplir quelque chose de grandiose : tu as appris tout l’alphabet arabe, la langue du Coran !',finP2:'Tu peux revenir sur les lettres quand tu veux pour en réviser une.',finGo:'Continue l’aventure avec nous !',finRev:'Réviser une lettre',finMap:'Voir la carte',finAgain:'Revoir la fête',
  rewardT:'Macha Allah !',rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
  newCountry:c=>`Nouveau pays : ${c} !`,locked:'Termine d’abord la lettre précédente.',done:'Tu as terminé tout le voyage. Macha Allah !',
  letters:'lettres',settings:'Paramètres',lang:'Langue',chooseChar:'Choisis ton personnage',charSub:'Il t’accompagnera pendant tout le voyage.',character:'Ton personnage',charNames:['Garçon','Garçon d’Afrique de l’Ouest','Fille','Fille d’Afrique de l’Ouest'],voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
@@ -561,7 +572,7 @@ en:{
  sayPill:'Repeat after me',sayTap:'Tap the mic and say',listening:'Listening…',heard:'I heard',sayGood:'Great, perfectly pronounced!',sayOk:'Good! Let’s continue.',sayNone:'I didn’t hear you, try again.',micNo:'Mic unavailable: say the letter out loud, then tap Skip.',micDenied:'Mic blocked: allow it so I can hear you.',
  writePill:'Write the letter like the model.',writeWatch:'Watch how the letter is written.',writeYourTurn:'Your turn! Start at the green dot and follow the model.',watch:'Watch again',writeTip:'Trace over the model with your finger ✍️',writeGood:'Well written! 👏',writeBad:'Almost! Follow the model closely.',writeEmpty:'Trace the letter with your finger first.',
  quizPill:'Which letter did you hear?',replay:'Listen again',wrong:'Listen again…',
- finA:'Bravo! MashaAllah! Mabrouk!',finP1:'You have done something wonderful: you learned the whole Arabic alphabet, the language of the Quran!',finP2:'You can come back to the letters anytime to review one.',finGo:'Continue the adventure with us!',finRev:'Review a letter',finMap:'See the map',finAgain:'Watch the party again',
+ finA:'Bravo! MashaAllah!',finP1:'You have done something wonderful: you learned the whole Arabic alphabet, the language of the Quran!',finP2:'You can come back to the letters anytime to review one.',finGo:'Continue the adventure with us!',finRev:'Review a letter',finMap:'See the map',finAgain:'Watch the party again',
  rewardT:'MashaAllah!',rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
  newCountry:c=>`New country: ${c}!`,locked:'Finish the previous letter first.',done:'You finished the whole journey. MashaAllah!',
  letters:'letters',settings:'Settings',lang:'Language',chooseChar:'Choose your character',charSub:'They will travel with you all the way.',character:'Your character',charNames:['Boy','West African boy','Girl','West African girl'],voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
@@ -578,7 +589,7 @@ ar:{
  sayPill:'كرّر بعدي',sayTap:'المس الميكروفون وقل',listening:'أستمع إليك…',heard:'سمعت',sayGood:'أحسنت! نطق ممتاز',sayOk:'جيد! لنكمل.',sayNone:'لم أسمعك، حاول مجددًا.',micNo:'الميكروفون غير متاح: قل الحرف بصوت عالٍ ثم المس تخطَّ.',micDenied:'الميكروفون مرفوض: اسمح به لأسمعك.',
  writePill:'اكتب الحرف مثل النموذج.',writeWatch:'شاهد جيدًا كيف يُكتب الحرف.',writeYourTurn:'دورك! ابدأ من النقطة الخضراء واتبع النموذج.',watch:'شاهد مجددًا',writeTip:'اتبع النموذج بإصبعك ✍️',writeGood:'أحسنت الكتابة! 👏',writeBad:'قريب! اتبع النموذج جيدًا.',writeEmpty:'ارسم الحرف بإصبعك أولًا.',
  quizPill:'أيّ حرف سمعت؟',replay:'أعد الاستماع',wrong:'استمع مرة أخرى…',
- finA:'أحسنت! ما شاء الله! مبروك!',finP1:'لقد أنجزت شيئًا عظيمًا: تعلّمت حروف الهجاء العربية كلها، لغة القرآن!',finP2:'يمكنك الرجوع إلى الحروف متى شئت لتراجع حرفًا.',finGo:'تابع المغامرة معنا!',finRev:'راجع حرفًا',finMap:'الخريطة',finAgain:'أعد الاحتفال',
+ finA:'أحسنت! ما شاء الله!',finP1:'لقد أنجزت شيئًا عظيمًا: تعلّمت حروف الهجاء العربية كلها، لغة القرآن!',finP2:'يمكنك الرجوع إلى الحروف متى شئت لتراجع حرفًا.',finGo:'تابع المغامرة معنا!',finRev:'راجع حرفًا',finMap:'الخريطة',finAgain:'أعد الاحتفال',
  rewardT:'ما شاء الله!',rewardS:l=>`تعلّمت حرف ${arName(l)} 🎉`,reviewS:l=>`راجعت حرف ${arName(l)} 👏`,
  newCountry:c=>`بلد جديد: ${c}!`,locked:'أكمل الحرف السابق أولًا.',done:'أكملت الرحلة كلها. ما شاء الله!',
  letters:'حروف',settings:'الإعدادات',lang:'اللغة',chooseChar:'اختر شخصيتك',charSub:'سترافقك طوال الرحلة.',character:'شخصيتك',charNames:['ولد','ولد من غرب أفريقيا','بنت','بنت من غرب أفريقيا'],voice:'صوت المعلّم',male:'أستاذ',female:'أستاذة',sound:'أصوات الطبيعة',on:'مفعّلة',off:'متوقفة',alphabet:'مراجعة الحروف',reset:'البدء من جديد',resetQ:'متأكد؟ المس مرة أخرى لمسح كل شيء',resetOk:'تم مسح التقدّم',backMap:'العودة إلى الخريطة',close:'إغلاق'}
@@ -1026,13 +1037,15 @@ function showFinale(){
   $('#fin-t1').textContent=a[0].replace(/ !/,'\u00a0!');$('#fin-t2').textContent=a.slice(1).join(' ').replace(/ !/g,'\u00a0!');
   const nb=x=>x.replace(/ ([!?:;»])/g,'\u00a0$1');
   $('#fin-p1').textContent=nb(t('finP1'));$('#fin-p2').textContent=nb(t('finP2')+' '+t('finGo'));
+  $('#fin-dua').textContent=DUA;
   $('#fin-rev').textContent=t('finRev');$('#fin-map').textContent=t('finMap');
   $('#fin-l').innerHTML=LETTERS.map((l,i)=>`<b class="ar" style="animation-delay:${(1.2+i*.09).toFixed(2)}s">${l.f.isolated}</b>`).join('');
   go('finale');fwStart();
   const lg=$('#fin-logo'),im=lg.querySelector('img:not([src^="rihla"])');if(im){im.onerror=finLogoFallback;if(im.complete&&!im.naturalWidth)finLogoFallback()}
   lg.classList.remove('boom');void lg.offsetWidth;
   setTimeout(()=>{if(G.screen!=='finale')return;lg.classList.add('boom');setTimeout(()=>fwBurstAt(lg),330)},900);
-  sayQ([[t('finA'),S.lang],['400','pause'],[t('finP1'),S.lang],['500','pause'],[t('finP2'),S.lang],[t('finGo'),S.lang]]);
+  // « Bravo ! Macha Allah ! » puis « Allahumma bârik » en arabe, voix du même genre que le personnage
+  sayQ([[t('finA'),S.lang],[DUA,'ar'],['500','pause'],[t('finP1'),S.lang],['500','pause'],[t('finP2'),S.lang],[t('finGo'),S.lang]]);
 }
 function finaleReview(){fwStop();stopVoice();G.mapC=cOf(27);renderMap();go('map');openAlphabet()}
 function finaleMap(){fwStop();stopVoice();G.mapC=cOf(27);renderMap();go('map')}
@@ -1068,7 +1081,7 @@ function fwStart(){
 function fwBurstAt(el){   // grosse gerbe dorée centrée sur le logo, au moment de l'impact
   if(!FW.on||!FW.burst)return;const cv=$('#fw'),r=el.getBoundingClientRect(),c=cv.getBoundingClientRect(),k=cv.width/c.width;
   const x=(r.left+r.width/2-c.left)*k,y=(r.top+r.height/2-c.top)*k;FW.burst({x,y,h:45},1.5);setTimeout(()=>FW.burst&&FW.burst({x,y,h:15},1.2),160)}
-function finLogoFallback(){const l=$('#fin-logo');l.innerHTML='<img src="rihla-assets/mi_mark.webp" alt=""><b>Médin’Immersion</b>'}
+function finLogoFallback(){const l=$('#fin-logo');l.innerHTML='<img class="mk" src="rihla-assets/mi_mark.webp" alt=""><b>Médin’Immersion</b>'}
 function fwStop(){FW.on=false;cancelAnimationFrame(FW.raf);const cv=$('#fw');cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}
 function fwBoom(){   // petit « poum » doux, puis crépitement (bruit filtré, pas de musique)
   if(!S.sound||!AU.ctx||!AU.noise)return;
@@ -1364,7 +1377,7 @@ function init(){
   const cur=curIdx();G.idx=Math.min(cur,27);G.mapC=cOf(cur);
   renderMap();showIntro();if(!S.picked)setTimeout(openCharPick,900);
   // aperçu de la fête finale : …/rihla-app.html#fete (la voix démarre au premier toucher)
-  if(location.hash==='#fete')setTimeout(()=>{closeOv();showFinale();document.addEventListener('pointerdown',()=>{if(G.screen==='finale')showFinale()},{once:true})},700);
+  if(location.hash==='#fete')setTimeout(()=>{closeOv();showFinale();document.addEventListener('click',()=>{if(G.screen==='finale')showFinale()},{once:true})},700);
   preload([placeImg(G.idx),COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')]);
 }
 window.addEventListener('resize',()=>{layout();placeCoach()});
