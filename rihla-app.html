@@ -94,6 +94,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .gshadow{position:absolute;left:50%;bottom:2.2%;width:20%;height:3%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:2}
 @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.2deg)}50%{transform:translateX(-50%) translateY(-2%) rotate(1.2deg)}}
 .hint{position:absolute;left:50%;top:5.3em;transform:translateX(-50%);width:84%;max-width:24em;padding:.75em 1em;text-align:center;font-weight:800;z-index:6;transition:opacity .5s,transform .5s}
+.hint .pl{display:block;font-size:1.15em;font-weight:900;color:#8a3b12;margin-bottom:.25em;letter-spacing:.01em}
 .hint.gone{opacity:0;transform:translate(-50%,-10px);pointer-events:none}
 .joy{position:absolute;left:5%;bottom:max(1.4em,env(safe-area-inset-bottom));width:6.6em;height:6.6em;border-radius:50%;z-index:6;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,.05) 62%,rgba(0,0,0,.18));border:2px solid rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .joy .knob{position:absolute;left:50%;top:50%;width:2.9em;height:2.9em;margin:-1.45em;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),rgba(255,255,255,.2));border:2px solid rgba(255,255,255,.65);transition:transform .15s}
@@ -470,11 +471,26 @@ const COUNTRIES=[
   {k:'egypte',fr:'Égypte',en:'Egypt',ar:'مصر',from:7,to:10,amb:'city'},
   {k:'maroc',fr:'Maroc',en:'Morocco',ar:'المغرب',from:10,to:13,amb:'city'},
   {k:'algerie',fr:'Algérie',en:'Algeria',ar:'الجزائر',from:13,to:16,amb:'sea'},
-  {k:'dakar',fr:'Dakar',en:'Dakar',ar:'داكار',from:16,to:19,amb:'sea'},
+  {k:'dakar',fr:'Sénégal',en:'Senegal',ar:'السنغال',from:16,to:19,amb:'sea'},
   {k:'mauritanie',fr:'Mauritanie',en:'Mauritania',ar:'موريتانيا',from:19,to:22,amb:'desert'},
   {k:'yemen',fr:'Yémen',en:'Yemen',ar:'اليمن',from:22,to:25,amb:'wind'},
   {k:'jerusalem',fr:'Jérusalem',en:'Jerusalem',ar:'القدس',from:25,to:28,amb:'city'}
 ];
+// Un lieu (et un décor) différent à chaque étape : [fr, en, ar] dans l'ordre des lettres
+const PLACES=[
+  ['Masjid an-Nabawi','Prophet’s Mosque','المسجد النبوي'],['Quba','Quba','قباء'],['Mont Uhud','Mount Uhud','جبل أحد'],['Palmeraie de Médine','Medina palm grove','نخيل المدينة'],
+  ['Masjid al-Haram','Masjid al-Haram','المسجد الحرام'],['Mina','Mina','منى'],['Arafat','Arafat','عرفات'],
+  ['Le Caire','Cairo','القاهرة'],['Alexandrie','Alexandria','الإسكندرية'],['Assouan','Aswan','أسوان'],
+  ['Marrakech','Marrakesh','مراكش'],['Fès','Fez','فاس'],['Chefchaouen','Chefchaouen','شفشاون'],
+  ['Alger','Algiers','الجزائر العاصمة'],['Constantine','Constantine','قسنطينة'],['Ghardaïa','Ghardaia','غرداية'],
+  ['Dakar','Dakar','داكار'],['Saint-Louis','Saint-Louis','سان لويس'],['Touba','Touba','طوبى'],
+  ['Chinguetti','Chinguetti','شنقيط'],['Nouakchott','Nouakchott','نواكشوط'],['Ouadane','Ouadane','وادان'],
+  ['Sanaa','Sanaa','صنعاء'],['Shibam','Shibam','شبام'],['Aden','Aden','عدن'],
+  ['Vieille ville','Old City','البلدة القديمة'],['Mosquée Al-Aqsa','Al-Aqsa Mosque','المسجد الأقصى'],['Bab al-Amud','Damascus Gate','باب العمود']
+];
+function pname(i){const p=PLACES[Math.min(Math.max(i,0),27)];return p[{fr:0,en:1,ar:2}[S.lang]??0]}
+function placeImg(i){const k=Math.min(Math.max(i,0),27),c=COUNTRIES.find(c=>k>=c.from&&k<c.to),n=k-c.from;return c.k+'_street'+(n?n:'')+'.webp'}
+function streetHint(i){const h=$('#street-hint');h.innerHTML=`<b class="pl">📍 ${esc(pname(i))}</b>${esc(t('hintWalk',t('chez',LETTERS[i])))}`;return h}
 function arName(l){return l.n.replace(/^ال/,'')}
 const T={
 fr:{
@@ -585,7 +601,7 @@ function renderHud(){
   }else{
     let loc;const cur=curIdx();
     if(s==='map'){const c=COUNTRIES[G.mapC];loc=(cur<28&&cOf(cur)===G.mapC)?`${cname(c)} · ${t('chez',LETTERS[cur])} · ${cur+1}/28`:`${cname(c)} · ${c.to-c.from} ${t('letters')}`}
-    else loc=`${cname(COUNTRIES[cOf(G.idx)])} · ${t('chez',l)} · ${G.idx+1}/28`;
+    else loc=`${pname(G.idx)} · ${G.idx+1}/28`;
     h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${S.mastered.length}</b>/28</span></div><div class="mid"><div class="chip"><span class="tx">${esc(loc)}</span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
   }
 }
@@ -634,11 +650,11 @@ function applyWalk(){$('#walkwrap').style.transform=`scale(${(1+walkP*.7).toFixe
 function startJourney(i){
   G.idx=i;G.mapC=cOf(i);G.busy=false;
   const c=COUNTRIES[G.mapC],l=LETTERS[i];
-  $('#street-bg').src=A+c.k+'_street.webp';
+  const bg=$('#street-bg');bg.onerror=()=>{bg.onerror=null;bg.src=A+c.k+'_street.webp'};bg.src=A+placeImg(i);
   walkP=0;auto=false;joy=0;applyWalk();
   $('#sc-street').classList.remove('walking');
-  const h=$('#street-hint');h.textContent=t('hintWalk',t('chez',l));h.classList.remove('gone');
-  preload(['shop.webp','interior.webp','basket.webp','pedestal.webp','wood.webp']);
+  streetHint(i).classList.remove('gone');
+  preload(['shop.webp','interior.webp','basket.webp','pedestal.webp','wood.webp',...(i<27?[placeImg(i+1)]:[])]);
   go('street');sayLet('walkTo',l);setTimeout(()=>coach('#steps','street'),900);
 }
 function walkTick(ts){
@@ -1089,7 +1105,7 @@ function applyLang(){
 function setLang(l){
   S.lang=l;save();applyLang();renderSettings();renderHud();
   if(G.screen==='map')renderMap();
-  if(G.screen==='street'){const h=$('#street-hint');h.textContent=t('hintWalk',t('chez',LETTERS[G.idx]))}
+  if(G.screen==='street')streetHint(G.idx);
   if(G.screen==='front')setupFront();
   if(G.screen==='intro')renderIntro();
   if(G.screen==='story')renderSlide(false);
@@ -1240,7 +1256,7 @@ function init(){
   applyLang();layout();
   const cur=curIdx();G.idx=Math.min(cur,27);G.mapC=cOf(cur);
   renderMap();showIntro();if(!S.picked)setTimeout(openCharPick,900);
-  preload([COUNTRIES[G.mapC].k+'_street.webp',COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')]);
+  preload([placeImg(G.idx),COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')]);
 }
 window.addEventListener('resize',()=>{layout();placeCoach()});
 init();
