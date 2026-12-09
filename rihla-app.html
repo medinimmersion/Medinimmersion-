@@ -232,6 +232,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ibottom .seg{background:rgba(26,17,8,.6);border:1px solid rgba(255,226,170,.25);width:100%;max-width:20em}
 .ibottom .seg button{color:#f6e4b0}
 .brand{font-size:.78em;font-weight:800;opacity:.75;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 3px #000}
+.cpick{position:absolute;left:0;right:0;top:46%;display:flex;justify-content:space-between;padding:0 4%;z-index:5;pointer-events:none}
+.cpick .ccol{display:flex;flex-direction:column;gap:.75em;pointer-events:auto;animation:titleIn 1.2s cubic-bezier(.2,1.2,.4,1) .6s both}
+.chr{position:relative;width:4.7em;aspect-ratio:3/4;border-radius:1em;padding:0;overflow:hidden;border:2px solid rgba(255,226,170,.5);background:linear-gradient(180deg,#4a78a3,#1f3d5c);box-shadow:0 6px 14px rgba(0,0,0,.45);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s,filter .2s;filter:saturate(.85) brightness(.92)}
+.chr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:none}
+.chr.on{border-color:#ffd257;box-shadow:0 0 0 3px rgba(255,210,87,.55),0 8px 18px rgba(0,0,0,.5);transform:scale(1.08);filter:none}
+.chr.on::after{content:'✓';position:absolute;right:.3em;top:.3em;width:1.35em;height:1.35em;border-radius:50%;background:#4b9433;color:#fff;font-weight:900;font-size:.8em;line-height:1.35em;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.chr:active{transform:scale(.96)}
+.set-chars{display:flex;gap:.6em;justify-content:center;margin:.2em 0 .4em}
+.set-chars .chr{width:3.9em}
 #sc-intro .boy{height:40%;bottom:12%}#sc-intro .gshadow{bottom:11.3%}
 .dust{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .dust i{position:absolute;bottom:-4%;width:.32em;height:.32em;border-radius:50%;background:radial-gradient(circle,#fff6d0,rgba(255,210,120,0) 70%);animation:rise linear infinite;opacity:0}
@@ -292,6 +301,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="vig"></div>
     <div class="dust" id="dust"></div>
     <div class="gshadow"></div><div class="boy" data-rig></div>
+    <div class="cpick" id="intro-chars"></div>
     <div class="title"><div class="t-ar">رحلة</div><h1 class="t-main">RIHLA</h1><p class="t-sub" data-t="tagline"></p></div>
     <div class="ibottom"><div class="seg" id="intro-lang"></div><button class="btn green big" id="intro-go" onclick="introStart()"></button><small class="brand">MédinImmersion</small></div>
   </section>
@@ -437,7 +447,7 @@ fr:{
  quizPill:'Quelle lettre as-tu entendue ?',replay:'Réécouter',wrong:'Écoute encore…',
  rewardT:'Macha Allah !',rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
  newCountry:c=>`Nouveau pays : ${c} !`,locked:'Termine d’abord la lettre précédente.',done:'Tu as terminé tout le voyage. Macha Allah !',
- letters:'lettres',settings:'Paramètres',lang:'Langue',voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
+ letters:'lettres',settings:'Paramètres',lang:'Langue',chooseChar:'Choisis ton personnage',character:'Ton personnage',charNames:['Garçon','Garçon d’Afrique de l’Ouest','Fille','Fille d’Afrique de l’Ouest'],voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
 en:{
  tagline:'The Arabic alphabet journey',introGo:'Start the adventure',introCont:'Continue the adventure',skipIntro:'Skip intro',letsgo:'Let’s go!',replayIntro:'Watch the intro again',
  story:['Salam! Welcome to RIHLA. You are going on a great journey through nine countries to learn the Arabic alphabet.','On the map, each stop is a shop. Each shop hides a new letter.','In the shop, you discover the letter, repeat it, write it with your finger, then find it by listening.','Each letter you learn gives you a star. Win all twenty-eight stars to know the whole alphabet. Ready? Let’s go!'],
@@ -453,7 +463,7 @@ en:{
  quizPill:'Which letter did you hear?',replay:'Listen again',wrong:'Listen again…',
  rewardT:'MashaAllah!',rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
  newCountry:c=>`New country: ${c}!`,locked:'Finish the previous letter first.',done:'You finished the whole journey. MashaAllah!',
- letters:'letters',settings:'Settings',lang:'Language',voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
+ letters:'letters',settings:'Settings',lang:'Language',chooseChar:'Choose your character',character:'Your character',charNames:['Boy','West African boy','Girl','West African girl'],voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
 ar:{
  tagline:'رحلة الحروف العربية',introGo:'ابدأ المغامرة',introCont:'تابع المغامرة',skipIntro:'تخطَّ المقدمة',letsgo:'هيا بنا!',replayIntro:'إعادة المقدمة',
  story:['السلام عليكم! مرحبًا بك في رحلة. ستسافر عبر تسعة بلدان لتتعلّم الحروف العربية.','على الخريطة، كل محطة دكّان. وفي كل دكّان حرف جديد.','في الدكّان تكتشف الحرف، وتكرّره، وتكتبه بإصبعك، ثم تجده بالاستماع.','كل حرف تتعلّمه يمنحك نجمة. اجمع ثمانيًا وعشرين نجمة لتعرف كل الحروف. هل أنت مستعد؟ هيا بنا!'],
@@ -469,7 +479,7 @@ ar:{
  quizPill:'أيّ حرف سمعت؟',replay:'أعد الاستماع',wrong:'استمع مرة أخرى…',
  rewardT:'ما شاء الله!',rewardS:l=>`تعلّمت حرف ${arName(l)} 🎉`,reviewS:l=>`راجعت حرف ${arName(l)} 👏`,
  newCountry:c=>`بلد جديد: ${c}!`,locked:'أكمل الحرف السابق أولًا.',done:'أكملت الرحلة كلها. ما شاء الله!',
- letters:'حروف',settings:'الإعدادات',lang:'اللغة',voice:'صوت المعلّم',male:'أستاذ',female:'أستاذة',sound:'أصوات الطبيعة',on:'مفعّلة',off:'متوقفة',alphabet:'مراجعة الحروف',reset:'البدء من جديد',resetQ:'متأكد؟ المس مرة أخرى لمسح كل شيء',resetOk:'تم مسح التقدّم',backMap:'العودة إلى الخريطة',close:'إغلاق'}
+ letters:'حروف',settings:'الإعدادات',lang:'اللغة',chooseChar:'اختر شخصيتك',character:'شخصيتك',charNames:['ولد','ولد من غرب أفريقيا','بنت','بنت من غرب أفريقيا'],voice:'صوت المعلّم',male:'أستاذ',female:'أستاذة',sound:'أصوات الطبيعة',on:'مفعّلة',off:'متوقفة',alphabet:'مراجعة الحروف',reset:'البدء من جديد',resetQ:'متأكد؟ المس مرة أخرى لمسح كل شيء',resetOk:'تم مسح التقدّم',backMap:'العودة إلى الخريطة',close:'إغلاق'}
 };
 
 const ICON={
@@ -484,7 +494,7 @@ const ICON={
 };
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let S={lang:'fr',mastered:[],xp:0,mentor:'m',sound:true,intro:false,tut:{}};
+let S={lang:'fr',mastered:[],xp:0,mentor:'m',char:'',sound:true,intro:false,tut:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('rihla')||'{}'))}catch(e){}
 if(!Array.isArray(S.mastered))S.mastered=[];
 S.mastered=S.mastered.filter(i=>Number.isInteger(i)&&i>=0&&i<28);
@@ -876,13 +886,21 @@ function afterReward(){
 
 
 // ===== Marionnette du garçon (marche façon dessin animé) =====
-const RIG={"footL": {"l": 7.571, "t": 89.902, "w": 42.429, "h": 10.098}, "footR": {"l": 50.0, "t": 89.902, "w": 41.143, "h": 10.098}, "pack": {"l": 13.857, "t": 20.365, "w": 71.429, "h": 31.99}, "upper": {"l": 10.143, "t": 0.0, "w": 79.857, "h": 57.7}, "skirt": {"l": 7.286, "t": 57.361, "w": 85.571, "h": 34.578}, "armL": {"l": 0.0, "t": 23.504, "w": 18.143, "h": 34.196, "ox": 55.12, "oy": 5.71}, "armR": {"l": 82.0, "t": 23.504, "w": 18.0, "h": 34.196, "ox": 44.44, "oy": 5.71}};
+const RIG_BOY={"footL":{"l":7.571,"t":89.902,"w":42.429,"h":10.098},"footR":{"l":50.0,"t":89.902,"w":41.143,"h":10.098},"pack":{"l":13.857,"t":20.365,"w":71.429,"h":31.99},"upper":{"l":10.143,"t":0.0,"w":79.857,"h":57.7},"skirt":{"l":7.286,"t":57.361,"w":85.571,"h":34.578},"armL":{"l":0.0,"t":23.504,"w":18.143,"h":34.196,"ox":55.12,"oy":5.71},"armR":{"l":82.0,"t":23.504,"w":18.0,"h":34.196,"ox":44.44,"oy":5.71},"W":700,"H":2357};
+const RIG_GIRL={"footL":{"l":7.545,"t":91.43,"w":42.455,"h":8.57},"footR":{"l":50.0,"t":91.43,"w":42.583,"h":8.57},"pack":{"l":19.054,"t":18.456,"w":59.974,"h":28.935},"skirt":{"l":7.289,"t":60.755,"w":85.55,"h":32.329},"armL":{"l":0.0,"t":25.583,"w":19.565,"h":35.511,"ox":68.63,"oy":4.42},"armR":{"l":80.563,"t":25.668,"w":19.437,"h":35.426,"ox":30.92,"oy":4.19},"upper":{"l":8.184,"t":0.0,"w":83.376,"h":61.095},"cape":{"l":8.568,"t":23.801,"w":82.609,"h":8.655},"W":782,"H":2357};
+const CHARS={boy:{img:'boy',rig:RIG_BOY,g:'m'},boyaf:{img:'boyaf',rig:RIG_BOY,g:'m'},girl:{img:'girl',rig:RIG_GIRL,g:'f'},girlaf:{img:'girlaf',rig:RIG_GIRL,g:'f'}};
+const CHAR_IDS=['boy','boyaf','girl','girlaf'];
+function CH(){return CHARS[S.char]||CHARS.boy}
 function rigHTML(){
-  const p=(n,c)=>{const r=RIG[n];return `<img class="rp ${c}" src="${A}boy_${n}.webp" alt="" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%${r.ox!=null?`;transform-origin:${r.ox}% ${r.oy}%`:''}">`};
-  return p('footL','ft fl')+p('footR','ft fr')+'<div class="rb">'+p('skirt','sk')+p('upper','up')+p('armL','am al')+p('armR','am ar')+p('pack','pk')+'</div>';
+  const c=CH(),R=c.rig;
+  const p=(n,k)=>{const r=R[n];if(!r)return '';return `<img class="rp ${k}" src="${A}${c.img}_${n}.webp" alt="" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%${r.ox!=null?`;transform-origin:${r.ox}% ${r.oy}%`:''}">`};
+  return p('footL','ft fl')+p('footR','ft fr')+'<div class="rb">'+p('skirt','sk')+p('upper','up')+p('armL','am al')+p('armR','am ar')+p('cape','cp')+p('pack','pk')+'</div>';
 }
 const RIGS=[];let rigRaf=0,rigT=0;
-function rigInit(){$$('[data-rig]').forEach(el=>{el.innerHTML=rigHTML();RIGS.push({el,sc:el.closest('.scene'),ph:0,sp:0,target:0,time:Math.random()*9,fl:el.querySelector('.fl'),fr:el.querySelector('.fr'),rb:el.querySelector('.rb'),sk:el.querySelector('.sk'),pk:el.querySelector('.pk'),al:el.querySelector('.al'),ar:el.querySelector('.ar'),snd:!!el.closest('#sc-street,#sc-front')})})}
+function rigEl(el,sc,o){const c=CH();el.style.aspectRatio=c.rig.W+'/'+c.rig.H;el.innerHTML=rigHTML();const q=x=>el.querySelector(x);
+  return Object.assign({el,sc,ph:0,sp:0,target:0,time:Math.random()*9,fl:q('.fl'),fr:q('.fr'),rb:q('.rb'),sk:q('.sk'),pk:q('.pk'),al:q('.al'),ar:q('.ar'),snd:false},o||{})}
+function rigInit(){const prev=new Map(RIGS.map(r=>[r.el,r]));RIGS.length=0;
+  $$('[data-rig],#story-boy').forEach(el=>{const p=prev.get(el);RIGS.push(rigEl(el,el.closest('.scene'),p?{target:p.target,sp:p.sp,ph:p.ph,time:p.time,snd:p.snd}:{snd:!!el.closest('#sc-street,#sc-front')}))});rigLoop()}
 function rigSet(sel,v){RIGS.forEach(r=>{if(r.sc&&r.sc.matches(sel))r.target=v});rigLoop()}
 function rigLoop(){if(!rigRaf){rigT=0;rigRaf=requestAnimationFrame(rigTick)}}
 function rigTick(ts){
@@ -924,8 +942,12 @@ function coachOff(){coachEl=null;const c=$('#coach');if(c)c.classList.remove('on
 // ===== Écran titre + intro animée =====
 function renderIntro(){
   $('#intro-lang').innerHTML=[['fr','Français'],['en','English'],['ar','العربية']].map(([k,n])=>`<button class="${S.lang===k?'on':''}" onclick="setLang('${k}')">${n}</button>`).join('');
-  $('#intro-go').textContent=S.intro?t('introCont'):t('introGo');
+  $('#intro-go').textContent=S.intro?t('introCont'):t('introGo');renderChars();
 }
+function charBtn(id){const i=CHAR_IDS.indexOf(id),n=esc(t('charNames')[i]);return `<button class="chr ${S.char===id?'on':''}" onclick="setChar('${id}')" aria-label="${n}" title="${n}"><img src="${A}char_${id}.webp" alt=""></button>`}
+function renderChars(){const p=$('#intro-chars');if(p)p.innerHTML=`<div class="ccol">${charBtn('boy')+charBtn('boyaf')}</div><div class="ccol">${charBtn('girl')+charBtn('girlaf')}</div>`}
+function setChar(id){if(!CHARS[id])return;S.char=id;S.mentor=CHARS[id].g;save();rigInit();renderChars();
+  if($('#ov-set').classList.contains('on'))renderSettings();if(G.screen==='intro')rigSet('#sc-intro',0);speak(t('rewardT'))}
 function dust(){$('#dust').innerHTML=Array.from({length:22},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*80-40)|0}px;animation-duration:${(7+Math.random()*7).toFixed(1)}s;animation-delay:${(-Math.random()*12).toFixed(1)}s;transform:scale(${(.5+Math.random()).toFixed(2)})"></i>`).join('')}
 function showIntro(){renderIntro();go('intro');rigSet('#sc-intro',0)}
 function introStart(){actx();setAmb();if(!S.intro)storyStart();else{openMap();setTimeout(()=>coach('#map-go','map'),800)}}
@@ -937,9 +959,9 @@ function renderSlide(anim){
   if(bg.getAttribute('src')!==src){bg.src=src;bg.classList.remove('kb');void bg.offsetWidth;if(k===0)bg.classList.add('kb')}
   fr.classList.toggle('fb',k===2);bg.style.filter=k===3?'brightness(.55)':'';
   $('#story-path').innerHTML='';$('#story-nodes').innerHTML='';art.innerHTML='';
-  if(k===0){art.innerHTML='<div class="gshadow"></div><div class="boy" id="story-boy"></div>';const el=$('#story-boy');el.innerHTML=rigHTML();
+  if(k===0){art.innerHTML='<div class="gshadow"></div><div class="boy" id="story-boy"></div>';
     const old=RIGS.findIndex(r=>r.sc===$('#sc-story'));if(old>=0)RIGS.splice(old,1);
-    RIGS.push({el,sc:$('#sc-story'),ph:0,sp:0,target:.75,time:0,fl:el.querySelector('.fl'),fr:el.querySelector('.fr'),rb:el.querySelector('.rb'),sk:el.querySelector('.sk'),pk:el.querySelector('.pk'),al:el.querySelector('.al'),ar:el.querySelector('.ar'),snd:true});rigLoop()}
+    RIGS.push(rigEl($('#story-boy'),$('#sc-story'),{target:.75,time:0,snd:true}));rigLoop()}
   else{const i=RIGS.findIndex(r=>r.sc===$('#sc-story'));if(i>=0)RIGS.splice(i,1)}
   if(k===1){const pts=NODE_T[4],P=[[.5,.95],...pts,[.55,.2]].map(p=>[p[0]*1000,p[1]*1500]);
     $('#story-path').innerHTML=`<path class="p-sh" d="${smooth(P,P.length-1)}"/><path class="dr" d="${smooth(P,P.length-1)}"/>`;
@@ -961,7 +983,7 @@ function closeOv(){$$('.ov').forEach(o=>o.classList.remove('on'))}
 function renderSettings(){
   $('#set-panel').innerHTML=`<h3>${esc(t('settings'))}</h3>
   <div class="lab">${esc(t('lang'))}</div><div class="seg">${[['fr','Français'],['en','English'],['ar','العربية']].map(([k,n])=>`<button class="${S.lang===k?'on':''}" onclick="setLang('${k}')">${n}</button>`).join('')}</div>
-  <div class="lab">${esc(t('voice'))}</div><div class="seg"><button class="${S.mentor!=='f'?'on':''}" onclick="setVoice('m')">${esc(t('male'))}</button><button class="${S.mentor==='f'?'on':''}" onclick="setVoice('f')">${esc(t('female'))}</button></div>
+  <div class="lab">${esc(t('character'))}</div><div class="set-chars">${CHAR_IDS.map(charBtn).join('')}</div>
   <div class="lab">${esc(t('sound'))}</div><div class="seg"><button class="${S.sound?'on':''}" onclick="setSound(true)">${esc(t('on'))}</button><button class="${!S.sound?'on':''}" onclick="setSound(false)">${esc(t('off'))}</button></div>
   ${G.screen!=='map'?`<button class="lbtn" onclick="openMap()">${esc(t('backMap'))}</button>`:''}
   <button class="lbtn" onclick="closeOv();storyStart()">${esc(t('replayIntro'))}</button>
@@ -982,7 +1004,7 @@ function setLang(l){
   if(G.screen==='intro')renderIntro();
   if(G.screen==='story')renderSlide(false);
 }
-function setVoice(m){S.mentor=m;save();renderSettings();speak(t('rewardT'))}
+function setVoice(m){setChar(m==='f'?'girl':'boy')}
 function setSound(v){S.sound=v;save();renderSettings();actx();setAmb()}
 function resetAll(){
   const b=$('#reset-btn');
@@ -1021,7 +1043,9 @@ function utter(x,lang){
 // Voix humaines pré-enregistrées (rihla-voice/), sinon voix de l'appareil
 let VOICE={},VQ=[],vTok=0;const vAudio=new Audio();vAudio.preload='auto';
 function loadVoice(){fetch('rihla-voice/index.json').then(r=>r.ok?r.json():{}).then(j=>{VOICE=j||{}}).catch(()=>{})}
-function clipFor(x,l){const b=l==='ar'?'ar':l==='en'?'en':'fr';return (S.mentor!=='f'&&VOICE[b+'-m|'+x])||VOICE[b+'|'+x]}
+function clipFor(x,l){const b=l==='ar'?'ar':l==='en'?'en':'fr',f=CH().g==='f';
+  const own={fr:f?'fr':'fr-m',ar:f?'ar-f':'ar',en:f?'en':'en-m'}[b],other={fr:'fr-m',ar:'ar-f',en:'en-m'}[b];
+  return VOICE[own+'|'+x]||VOICE[b+'|'+x]||VOICE[other+'|'+x]}
 function stopVoice(){vTok++;VQ=[];try{vAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}talk(false)}
 function talk(on){if(AU.talk!==on){AU.talk=on;setAmb()}}
 function sayQ(list){stopVoice();const tok=vTok;VQ=list.map(([x,l])=>[clean(x),l]).filter(i=>i[0]);nextVoice(tok)}
@@ -1117,11 +1141,12 @@ document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.
 // ===== Init =====
 function init(){
   $('#steps').innerHTML=ICON.feet;$('#mic').innerHTML=ICON.mic;$('#lc-spk').innerHTML=ICON.spk;$('#front-go').innerHTML=ICON.arrow;
+  if(!CHARS[S.char])S.char=S.mentor==='f'?'girl':'boy';S.mentor=CHARS[S.char].g;
   $$('.spks').forEach(sparkles);rigInit();dust();loadVoice();loadStrokes();
   applyLang();layout();
   const cur=curIdx();G.idx=Math.min(cur,27);G.mapC=cOf(cur);
   renderMap();showIntro();
-  preload([COUNTRIES[G.mapC].k+'_street.webp',COUNTRIES[G.mapC].k+'_map.webp','boy_upper.webp']);
+  preload([COUNTRIES[G.mapC].k+'_street.webp',COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')]);
 }
 window.addEventListener('resize',()=>{layout();placeCoach()});
 init();
