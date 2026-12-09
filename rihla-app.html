@@ -731,22 +731,38 @@ function startPron(){
   coachOff();if(rec){stopRec();return}
   if(!SR){st.textContent=t('micNo');return}
   stopVoice();
-  const r=new SR();rec=r;r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=false;
   $('#mic').classList.add('rec');st.textContent=t('listening');hd.textContent='';ambDuck(true);
-  let got=false;
-  r.onresult=e=>{
-    got=true;const alts=[];for(let i=0;i<e.results[0].length;i++)alts.push(e.results[0][i].transcript);
-    const txt=(alts[0]||'').trim();hd.textContent=txt?t('heard')+' : '+txt:'';
-    const ok=alts.some(a=>matchPron(a,l));stopRec();
-    if(ok){st.textContent=t('sayGood');speak(st.textContent);setTimeout(()=>{if(G.screen==='say')startWrite()},1900)}
-    else if(txt){G.sayTries=(G.sayTries||0)+1;st.textContent=t('sayBad');
-      sayQ([[t('sayBad'),S.lang],[l.f.isolated,'ar']]);
-      if(G.sayTries>=2)$('#say-skip').classList.add('pulse')}
-    else{st.textContent=t('sayNone');setTimeout(sayLetter,400)}
+  // Écoute patiente (voix d'enfant, souvent courte ou douce) : on accepte aussi les résultats partiels,
+  // et si rien n'a été capté on réécoute une 2e fois automatiquement. Chaque échec est dit à voix haute.
+  const all=[],t0=Date.now();let last='',err='',done=false,pass=0;
+  const finish=()=>{
+    if(done)return;done=true;stopRec();
+    if(err==='not-allowed'||err==='service-not-allowed'){st.textContent=t('micDenied');return}
+    G.sayTries=(G.sayTries||0)+1;
+    if(last){st.textContent=t('sayBad');sayQ([[t('sayBad'),S.lang],[l.f.isolated,'ar']])}
+    else if(err&&err!=='no-speech'&&err!=='aborted')st.textContent=t('micNo');
+    else{st.textContent=t('sayNone');sayQ([[t('sayNone'),S.lang],[l.f.isolated,'ar']])}
+    if(G.sayTries>=2)$('#say-skip').classList.add('pulse');
   };
-  r.onerror=ev=>{got=true;stopRec();const er=ev&&ev.error;st.textContent=(er==='not-allowed'||er==='service-not-allowed')?t('micDenied'):er==='no-speech'?t('sayNone'):t('micNo')};
-  r.onend=()=>{if(rec===r)stopRec();if(!got)st.textContent=t('sayNone')};
-  try{r.start()}catch(e){stopRec();st.textContent=t('micNo')}
+  const listen=()=>{
+    const r=new SR();rec=r;r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=true;r.continuous=false;pass++;
+    r.onresult=e=>{
+      if(done||rec!==r)return;let ok=false;
+      for(let i=0;i<e.results.length;i++){const R=e.results[i];
+        for(let j=0;j<R.length;j++){const x=(R[j].transcript||'').trim();if(!x)continue;if(!all.includes(x))all.push(x);if(matchPron(x,l))ok=true}
+        const x0=R[0]&&(R[0].transcript||'').trim();if(x0)last=x0}
+      hd.textContent=last?t('heard')+' : '+last:'';
+      if(ok){done=true;stopRec();st.textContent=t('sayGood');speak(st.textContent);setTimeout(()=>{if(G.screen==='say')startWrite()},1900)}
+    };
+    r.onerror=ev=>{if(rec===r)err=(ev&&ev.error)||'error'};
+    r.onend=()=>{
+      if(done||rec!==r)return;
+      if(!last&&pass<2&&(!err||err==='no-speech')&&Date.now()-t0<9000){err='';listen();return}
+      finish();
+    };
+    try{r.start()}catch(e){err='error';finish()}
+  };
+  listen();
 }
 
 // ===== Démonstration : comment s'écrit la lettre =====
@@ -1140,7 +1156,7 @@ function setAmb(){
   const c=AU.ctx,now=c.currentTime,s=G.screen,indoor=LESSON.includes(s);
   const p=AMB[COUNTRIES[s==='map'?G.mapC:cOf(G.idx)].amb];
   const vol=(!S.sound||AU.duck)?0:(s==='map'?.6:indoor?.4:.9)*(AU.talk?.45:1);
-  AU.out.gain.cancelScheduledValues(now);AU.out.gain.setTargetAtTime(vol,now,.5);
+  AU.out.gain.cancelScheduledValues(now);AU.out.gain.setTargetAtTime(vol,now,AU.duck?.06:.5);
   AU.lp.frequency.cancelScheduledValues(now);AU.lp.frequency.setTargetAtTime(indoor?420:16000,now,.3);
   AU.wind=p.wind;AU.sea=p.sea;AU.birds=indoor?0:p.birds;
   AU.windG.gain.setTargetAtTime(p.wind,now,1);
