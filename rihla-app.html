@@ -1045,7 +1045,8 @@ let VOICE={},VQ=[],vTok=0;const vAudio=new Audio();vAudio.preload='auto';
 function loadVoice(){fetch('rihla-voice/index.json').then(r=>r.ok?r.json():{}).then(j=>{VOICE=j||{}}).catch(()=>{})}
 function clipFor(x,l){const b=l==='ar'?'ar':l==='en'?'en':'fr',f=CH().g==='f';
   const own={fr:f?'fr':'fr-m',ar:f?'ar-f':'ar',en:f?'en':'en-m'}[b],other={fr:'fr-m',ar:'ar-f',en:'en-m'}[b];
-  return VOICE[own+'|'+x]||VOICE[b+'|'+x]||VOICE[other+'|'+x]}
+  // français/anglais : jamais la voix de l'autre genre (sinon voix de l'appareil, du bon genre) ; arabe : la voix masculine, qui prononce juste, en secours
+  return VOICE[own+'|'+x]||(b==='ar'?VOICE[b+'|'+x]||VOICE[other+'|'+x]:(f?VOICE[b+'|'+x]:''))}
 function stopVoice(){vTok++;VQ=[];try{vAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}talk(false)}
 function talk(on){if(AU.talk!==on){AU.talk=on;setAmb()}}
 function sayQ(list){stopVoice();const tok=vTok;VQ=list.map(([x,l])=>[clean(x),l]).filter(i=>i[0]);nextVoice(tok)}
