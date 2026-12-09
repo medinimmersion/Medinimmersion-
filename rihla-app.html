@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>MédinImmersion RIHLA</title>
+<link rel="preload" as="image" href="rihla-assets/medine_street_lq.webp" fetchpriority="high">
 <meta name="theme-color" content="#1a120a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,7 +21,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ar{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;font-weight:700;direction:rtl}
 
 #backdrop{position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9974a' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M36 14l6.4 15.6L58 36l-15.6 6.4L36 58l-6.4-15.6L14 36l15.6-6.4z'/%3E%3Crect x='20.4' y='20.4' width='31.2' height='31.2'/%3E%3Cpath d='M0 0l14 14M72 0L58 14M0 72l14-14M72 72L58 58'/%3E%3C/g%3E%3C/svg%3E") center/72px 72px,radial-gradient(ellipse at 50% 35%,#3b2715 0%,#1c120a 55%,#0c0704 100%)}
-#stage{position:relative;margin:0 auto;height:100vh;height:100dvh;width:min(100vw,calc(100vh*.8));width:min(100vw,calc(100dvh*.8));overflow:hidden;background:#1a120a;box-shadow:0 0 80px rgba(0,0,0,.7);font-size:16px}
+#stage{position:relative;margin:0 auto;height:100vh;height:100dvh;width:min(100vw,calc(100vh*.8));width:min(100vw,calc(100dvh*.8));overflow:hidden;background:#1a120a;box-shadow:0 0 80px rgba(0,0,0,.7);font-size:16px;font-size:clamp(12px,calc(min(100vw,60vh)*.046),23px);font-size:clamp(12px,calc(min(100vw,60dvh)*.046),23px)}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s;overflow:hidden}
 .scene.on{opacity:1;visibility:visible;transition:opacity .55s ease}
 .frame{position:absolute;left:50%;top:50%;width:var(--fw,100%);height:var(--fh,100%);transform:translate(-50%,-50%)}
@@ -30,6 +31,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .blurbg{position:absolute;inset:0;background:url(rihla-assets/interior.webp) center bottom/cover;filter:brightness(.72)}
 .blurbg::after{content:"";position:absolute;inset:0;background:radial-gradient(85% 55% at 50% 66%,rgba(255,170,70,.16),rgba(0,0,0,.5))}
 .woodbg{position:absolute;inset:0;background:url(rihla-assets/wood.webp) center/cover}
+.scene:not(.seen) .blurbg,.scene:not(.seen) .woodbg{background-image:none}
 .woodbg::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 55%,rgba(255,180,90,.12),rgba(0,0,0,.5))}
 
 /* HUD */
@@ -39,6 +41,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hud .mid{flex:1;display:flex;justify-content:center;min-width:0}
 .hud .mid .chip{max-width:100%;overflow:hidden;font-size:.92em}
 .hud .mid .chip span.tx{overflow:hidden;text-overflow:ellipsis}
+.hud .mid .chip span.tx2{display:flex;flex-direction:column;align-items:center;min-width:0;line-height:1.12}
+.hud .mid .chip span.tx2>*{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud .mid .chip span.tx2 b{font-weight:800}.hud .mid .chip span.tx2 small{font-size:.78em;font-weight:700;opacity:.85}
+.hud .mid .chip:has(.tx2){padding:.3em .75em}
 .hud .ins{flex-direction:column;gap:.25em;white-space:normal;text-align:center;border-radius:1.1em;padding:.45em 1em}
 .sdots{display:flex;gap:.3em}
 .sdots i{width:.45em;height:.45em;border-radius:50%;background:rgba(255,255,255,.3)}
@@ -95,6 +101,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.2deg)}50%{transform:translateX(-50%) translateY(-2%) rotate(1.2deg)}}
 .hint{position:absolute;left:50%;top:5.3em;transform:translateX(-50%);width:84%;max-width:24em;padding:.75em 1em;text-align:center;font-weight:800;z-index:6;transition:opacity .5s,transform .5s}
 .hint .pl{display:block;font-size:1.15em;font-weight:900;color:#8a3b12;margin-bottom:.25em;letter-spacing:.01em}
+.hint .pl .cty{display:block;font-size:.8em;font-weight:800;color:#a8622a;margin-top:.05em}
 .hint.gone{opacity:0;transform:translate(-50%,-10px);pointer-events:none}
 .joy{position:absolute;left:5%;bottom:max(1.4em,env(safe-area-inset-bottom));width:6.6em;height:6.6em;border-radius:50%;z-index:6;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,.05) 62%,rgba(0,0,0,.18));border:2px solid rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .joy .knob{position:absolute;left:50%;top:50%;width:2.9em;height:2.9em;margin:-1.45em;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),rgba(255,255,255,.2));border:2px solid rgba(255,255,255,.65);transition:transform .15s}
@@ -356,7 +363,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div id="backdrop"></div>
 <main id="stage">
   <section class="scene" id="sc-intro">
-    <div class="frame"><img class="bg kb" src="rihla-assets/medine_street.webp" alt=""></div>
+    <div class="frame"><img class="bg kb" id="intro-bg" src="rihla-assets/medine_street_lq.webp" fetchpriority="high" alt=""></div>
     <div class="vig"></div>
     <div class="dust" id="dust"></div>
     <div class="gshadow"></div><div class="boy" data-rig></div>
@@ -392,14 +399,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </section>
 
   <section class="scene" id="sc-front">
-    <div class="frame"><img class="bg" src="rihla-assets/shop.webp" alt=""><div class="sign"><b class="sg-a"></b><i class="sg-b"></i></div><div class="chalk ar"></div></div>
+    <div class="frame"><img class="bg" data-src="rihla-assets/shop.webp" alt=""><div class="sign"><b class="sg-a"></b><i class="sg-b"></i></div><div class="chalk ar"></div></div>
     <div class="vig"></div>
     <div class="gshadow"></div><div class="boy" data-rig></div>
     <div class="bubble parch" id="bubble"><p id="front-text"></p><button class="btn green go" id="front-go" onclick="enterShop()"></button></div>
   </section>
 
   <section class="scene" id="sc-shelf">
-    <div class="frame fb"><img class="bg" src="rihla-assets/interior.webp" alt=""></div>
+    <div class="frame fb"><img class="bg" data-src="rihla-assets/interior.webp" alt=""></div>
     <div class="vig"></div>
     <div class="want" id="want"><span class="want-l ar" id="want-l"></span></div>
     <div class="baskets" id="baskets"></div>
@@ -414,7 +421,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         <div class="lc-r"><small id="lc-reads"></small><b id="lc-name"></b><button class="sbtn" id="lc-spk" onclick="sayLetter()" aria-label="listen"></button></div>
         <p class="lc-hint" id="lc-hint"></p>
       </div>
-      <div class="podium"><div class="halo"></div><div class="glowl" id="glow-learn"></div><img src="rihla-assets/pedestal.webp" alt=""><div class="spks"></div></div>
+      <div class="podium"><div class="halo"></div><div class="glowl" id="glow-learn"></div><img data-src="rihla-assets/pedestal.webp" alt=""><div class="spks"></div></div>
       <button class="btn green big" onclick="startSay()" data-t="next"></button>
     </div>
   </section>
@@ -422,7 +429,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <section class="scene" id="sc-say">
     <div class="blurbg"></div><div class="vig"></div>
     <div class="lcol">
-      <div class="podium"><div class="halo"></div><div class="glowl" id="glow-say"></div><img src="rihla-assets/pedestal.webp" alt=""><div class="spks"></div></div>
+      <div class="podium"><div class="halo"></div><div class="glowl" id="glow-say"></div><img data-src="rihla-assets/pedestal.webp" alt=""><div class="spks"></div></div>
       <div class="saybox"><div class="chip" id="say-status"></div><div class="heard" id="say-heard"></div></div>
       <button class="mic" id="mic" onclick="startPron()" aria-label="micro"></button>
       <div class="lrow"><button class="btn wood" id="say-listen" onclick="sayLetter()"></button><button class="btn wood" id="say-skip" onclick="startWrite()"><span data-t="skip"></span> ›</button></div>
@@ -440,14 +447,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </section>
 
   <section class="scene" id="sc-quiz">
-    <div class="frame fb"><img class="bg" src="rihla-assets/interior.webp" alt=""></div>
+    <div class="frame fb"><img class="bg" data-src="rihla-assets/interior.webp" alt=""></div>
     <div class="vig"></div>
     <button class="btn wood replay" id="q-replay" onclick="sayLetter()"></button>
     <div class="qbaskets" id="qbaskets"></div>
   </section>
 
   <section class="scene" id="sc-reward">
-    <div class="frame"><img class="bg" src="rihla-assets/shop.webp" alt=""><div class="sign"><b class="sg-a"></b><i class="sg-b"></i></div><div class="chalk ar"></div></div>
+    <div class="frame"><img class="bg" data-src="rihla-assets/shop.webp" alt=""><div class="sign"><b class="sg-a"></b><i class="sg-b"></i></div><div class="chalk ar"></div></div>
     <div class="rdim"></div>
     <div id="confetti"></div>
     <div class="rcol">
@@ -463,7 +470,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="fcol">
       <h1 class="ftitle"><span id="fin-t1">Bravo !</span><small id="fin-t2"></small><em class="ar" id="fin-dua"></em></h1>
       <div class="fmid">
-        <div class="flogo" id="fin-logo"><img src="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png" alt="Médin'Immersion"></div>
+        <div class="flogo" id="fin-logo"><img data-src="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png" alt="Médin'Immersion"></div>
         <div class="fletters" id="fin-l"></div>
       </div>
       <div class="fpanel"><p id="fin-p1"></p><p id="fin-p2"></p>
@@ -515,15 +522,15 @@ function hlWord(w,ch){
     return `${p&&base(A[i-1])===ch?Z:''}${c}${n&&base(A[i+1])===ch?Z:''}`}).join('');
 }
 const COUNTRIES=[
-  {k:'medine',fr:'Médine',en:'Medina',ar:'المدينة',from:0,to:4,amb:'city'},
-  {k:'mecque',fr:'La Mecque',en:'Mecca',ar:'مكة',from:4,to:7,amb:'city'},
+  {k:'medine',fr:'Médine',en:'Medina',ar:'المدينة',land:{fr:'Arabie saoudite',en:'Saudi Arabia',ar:'السعودية'},from:0,to:4,amb:'city'},
+  {k:'mecque',fr:'La Mecque',en:'Mecca',ar:'مكة',land:{fr:'Arabie saoudite',en:'Saudi Arabia',ar:'السعودية'},from:4,to:7,amb:'city'},
   {k:'egypte',fr:'Égypte',en:'Egypt',ar:'مصر',from:7,to:10,amb:'city'},
   {k:'maroc',fr:'Maroc',en:'Morocco',ar:'المغرب',from:10,to:13,amb:'city'},
   {k:'algerie',fr:'Algérie',en:'Algeria',ar:'الجزائر',from:13,to:16,amb:'sea'},
   {k:'dakar',fr:'Sénégal',en:'Senegal',ar:'السنغال',from:16,to:19,amb:'sea'},
   {k:'mauritanie',fr:'Mauritanie',en:'Mauritania',ar:'موريتانيا',from:19,to:22,amb:'desert'},
   {k:'yemen',fr:'Yémen',en:'Yemen',ar:'اليمن',from:22,to:25,amb:'wind'},
-  {k:'jerusalem',fr:'Jérusalem',en:'Jerusalem',ar:'القدس',from:25,to:28,amb:'city'}
+  {k:'jerusalem',fr:'Jérusalem',en:'Jerusalem',ar:'القدس',land:{fr:'Palestine',en:'Palestine',ar:'فلسطين'},from:25,to:28,amb:'city'}
 ];
 // Un lieu (et un décor) différent à chaque étape : [fr, en, ar] dans l'ordre des lettres
 const PLACES=[
@@ -538,8 +545,13 @@ const PLACES=[
   ['Vieille ville','Old City','البلدة القديمة'],['Mosquée Al-Aqsa','Al-Aqsa Mosque','المسجد الأقصى'],['Bab al-Amud','Damascus Gate','باب العمود']
 ];
 function pname(i){const p=PLACES[Math.min(Math.max(i,0),27)];return p[{fr:0,en:1,ar:2}[S.lang]??0]}
+function cOfIdx(i){const k=Math.min(Math.max(i,0),27);return COUNTRIES.find(c=>k>=c.from&&k<c.to)}
+function ctry(c){return c.land?(c.land[S.lang]||c.land.fr):cname(c)}
+// « Quba, Médine » : on ajoute la ville quand le lieu ne la nomme pas déjà
+function pcity(i){const c=cOfIdx(i),n=pname(i),cn=cname(c);return c.land&&!n.includes(cn.replace(/^(La |Al-)/,''))?n+(S.lang==='ar'?'، ':', ')+cn:n}
+function plabel(i){return pcity(i)+' · '+ctry(cOfIdx(i))}
 function placeImg(i){const k=Math.min(Math.max(i,0),27),c=COUNTRIES.find(c=>k>=c.from&&k<c.to),n=k-c.from;return c.k+'_street'+(n?n:'')+'.webp'}
-function streetHint(i){const h=$('#street-hint');h.innerHTML=`<b class="pl">📍 ${esc(pname(i))}</b>${esc(t('hintWalk',t('chez',LETTERS[i])))}`;return h}
+function streetHint(i){const h=$('#street-hint');h.innerHTML=`<b class="pl">📍 ${esc(pcity(i))}<span class="cty">${esc(ctry(cOfIdx(i)))}</span></b>${esc(t('hintWalk',t('chez',LETTERS[i])))}`;return h}
 function arName(l){return l.n.replace(/^ال/,'')}
 const T={
 fr:{
@@ -639,6 +651,8 @@ function go(s){
   if(G.screen==='finale'&&s!=='finale')fwStop();
   G.screen=s;coachOff();
   $$('.scene').forEach(e=>e.classList.toggle('on',e.id==='sc-'+s));
+  const sc=$('#sc-'+s);if(sc){if(!sc.classList.contains('seen')){sc.classList.add('seen');sc.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
+    sc.querySelectorAll('img[data-pending]').forEach(i=>bgSrc(i,i.dataset.pending,i.dataset.fb||null))}
   renderHud();setAmb();rigLoop();
   if(s!=='say')stopRec();
 }
@@ -653,9 +667,10 @@ function renderHud(){
     h.innerHTML=`<button class="rbtn" onclick="openMap()" aria-label="${esc(t('backMap'))}">✕</button><div class="mid"><div class="chip ins"><span>${esc(ins)}</span>${k>=0?`<span class="sdots">${steps.map((x,i)=>`<i class="${i<k?'d':i===k?'c':''}"></i>`).join('')}</span>`:''}</div></div><button class="rbtn" onclick="hudSpeak()" aria-label="${esc(t('listen'))}">${ICON.spk}</button>`;
   }else{
     let loc;const cur=curIdx();
-    if(s==='map'){const c=COUNTRIES[G.mapC];loc=(cur<28&&cOf(cur)===G.mapC)?`${cname(c)} · ${t('chez',LETTERS[cur])} · ${cur+1}/28`:`${cname(c)} · ${c.to-c.from} ${t('letters')}`}
-    else loc=`${pname(G.idx)} · ${G.idx+1}/28`;
-    h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${S.mastered.length}</b>/28</span></div><div class="mid"><div class="chip"><span class="tx">${esc(loc)}</span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
+    // deux lignes : le lieu (ou la ville), puis le pays et l'étape
+    if(s==='map'){const c=COUNTRIES[G.mapC];loc=[cname(c),[c.land?ctry(c):'',(cur<28&&cOf(cur)===G.mapC)?(c.land?t('chez',LETTERS[cur]):`${t('chez',LETTERS[cur])} · ${cur+1}/28`):`${c.to-c.from} ${t('letters')}`].filter(Boolean).join(' · ')]}
+    else{const c=cOfIdx(G.idx);loc=[pname(G.idx),c.land?cname(c)+(S.lang==='ar'?'، ':', ')+ctry(c):`${ctry(c)} · ${G.idx+1}/28`]}
+    h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${S.mastered.length}</b>/28</span></div><div class="mid"><div class="chip"><span class="tx tx2"><b>${esc(loc[0])}</b><small>${esc(loc[1])}</small></span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
   }
 }
 function hudSpeak(){
@@ -678,7 +693,7 @@ function smooth(P,upto){
 }
 function renderMap(){
   const ci=G.mapC,c=COUNTRIES[ci],cur=curIdx(),pts=NODE_T[c.to-c.from];
-  $('#map-bg').src=A+c.k+'_map.webp';
+  bgSrc($('#map-bg'),c.k+'_map.webp');
   const P=[[.5,.95],...pts,[.55,.2]].map(p=>[p[0]*1000,p[1]*1500]);
   let reached=0;pts.forEach((p,k)=>{const i=c.from+k;if(S.mastered.includes(i)||i===cur)reached=k+1});
   if(reached===pts.length&&S.mastered.includes(c.to-1))reached=P.length-1;
@@ -703,7 +718,7 @@ function applyWalk(){$('#walkwrap').style.transform=`scale(${(1+walkP*.7).toFixe
 function startJourney(i){
   G.idx=i;G.mapC=cOf(i);G.busy=false;
   const c=COUNTRIES[G.mapC],l=LETTERS[i];
-  const bg=$('#street-bg');bg.onerror=()=>{bg.onerror=null;bg.src=A+c.k+'_street.webp'};bg.src=A+placeImg(i);
+  bgSrc($('#street-bg'),placeImg(i),c.k+'_street.webp');
   walkP=0;auto=false;joy=0;applyWalk();
   $('#sc-street').classList.remove('walking');
   streetHint(i).classList.remove('gone');
@@ -1032,7 +1047,7 @@ function reward(){
 // ===== Fin du voyage : feu d'artifice et félicitations =====
 function showFinale(){
   S.finale=true;save();
-  $('#fin-bg').src=A+'jerusalem_street2.webp';
+  bgSrc($('#fin-bg'),'jerusalem_street2.webp');
   const a=t('finA').split(/(?<=[!！])\s+/);
   $('#fin-t1').textContent=a[0].replace(/ !/,'\u00a0!');$('#fin-t2').textContent=a.slice(1).join(' ').replace(/ !/g,'\u00a0!');
   const nb=x=>x.replace(/ ([!?:;»])/g,'\u00a0$1');
@@ -1181,8 +1196,8 @@ let SLIDE=0;
 function storyStart(){SLIDE=0;go('story');renderSlide(true)}
 function renderSlide(anim){
   const k=SLIDE,c=COUNTRIES[0],bg=$('#story-bg'),art=$('#story-art'),fr=$('#story-frame');
-  const src=A+[c.k+'_street',c.k+'_map','interior','shop'][k]+'.webp';
-  if(bg.getAttribute('src')!==src){bg.src=src;bg.classList.remove('kb');void bg.offsetWidth;if(k===0)bg.classList.add('kb')}
+  const src=[c.k+'_street',c.k+'_map','interior','shop'][k]+'.webp';
+  if(bg.dataset.full!==src){bgSrc(bg,src);bg.classList.remove('kb');void bg.offsetWidth;if(k===0)bg.classList.add('kb')}
   fr.classList.toggle('fb',k===2);bg.style.filter=k===3?'brightness(.55)':'';
   $('#story-path').innerHTML='';$('#story-nodes').innerHTML='';art.innerHTML='';
   if(k===0){art.innerHTML='<div class="gshadow"></div><div class="boy" id="story-boy"></div>';
@@ -1245,6 +1260,15 @@ function openAlphabet(){const g0=$('#alpha-go');if(g0)g0.hidden=true;
 }
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2300)}
 function preload(list){list.forEach(s=>{const i=new Image();i.src=A+s})}
+// décor : l'aperçu léger (_lq) s'affiche tout de suite, l'image nette le remplace quand elle est chargée
+function bgSrc(img,f,fb,done){if(!img)return;img.dataset.full=f;
+  if(img.closest('.scene:not(.on)')){img.dataset.pending=f;img.dataset.fb=fb||'';img.src=A+f.replace(/\.webp$/,'_lq.webp');if(done)done();return}
+  img.removeAttribute('data-pending');const pre=new Image();pre.src=A+f;
+  const swap=()=>{if(img.dataset.full===f)img.src=A+f;if(done)done()};
+  if(pre.complete&&pre.naturalWidth){swap();return}
+  img.src=A+f.replace(/\.webp$/,'_lq.webp');
+  pre.onload=()=>{(pre.decode?pre.decode():Promise.resolve()).catch(()=>{}).then(swap)};
+  pre.onerror=()=>{if(fb&&img.dataset.full===f)bgSrc(img,fb,null,done);else if(done)done()}}
 function sparkles(el){el.innerHTML=Array.from({length:12},()=>`<i style="left:${(5+Math.random()*88).toFixed(0)}%;top:${(Math.random()*80).toFixed(0)}%;animation-delay:${(Math.random()*2.6).toFixed(2)}s;--s:${(.6+Math.random()*.9).toFixed(2)}"></i>`).join('')}
 
 // ===== Voix (synthèse vocale) =====
@@ -1378,7 +1402,8 @@ function init(){
   renderMap();showIntro();if(!S.picked)setTimeout(openCharPick,900);
   // aperçu de la fête finale : …/rihla-app.html#fete (la voix démarre au premier toucher)
   if(location.hash==='#fete')setTimeout(()=>{closeOv();showFinale();document.addEventListener('click',()=>{if(G.screen==='finale')showFinale()},{once:true})},700);
-  preload([placeImg(G.idx),COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')]);
+  let pl=false;const rest=()=>{if(pl)return;pl=true;preload([placeImg(G.idx),COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')])};
+  bgSrc($('#intro-bg'),'medine_street.webp',null,rest);setTimeout(rest,9000);
 }
 window.addEventListener('resize',()=>{layout();placeCoach()});
 init();
