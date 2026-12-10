@@ -1101,8 +1101,8 @@ const TRL={'ا':'','ب':'b','ت':'t','ث':'th','ج':'dj','ح':'ḥ','خ':'kh','�
 function sylAr(ch,v,lg){if(ch==='ا'){if(lg&&v==='a')return 'آ';return (v==='i'?'إ':'أ')+HARAKA[v]+(lg?MADD[v]:'')}return ch+HARAKA[v]+(lg?MADD[v]:'')}
 function sylLat(ch,v,lg){const en=S.lang==='en',c=en&&ch==='ش'?'sh':en&&ch==='ج'?'j':(TRL[ch]??''),V=en?{a:['a','ā'],i:['i','ī'],u:['u','ū']}:{a:['a','â'],i:['i','î'],u:['ou','oû']};return c+V[v][lg?1:0]}
 function syls(l){const ch=l.f.isolated,o=[];for(const lg of [0,1])for(const v of 'aiu')o.push({ar:sylAr(ch,v,lg),lat:sylLat(ch,v,lg),v,lg});return o}
-// quiz : sans l’écriture latine (sinon « a / i / ou » donne la réponse)
-function vCard(s,k,fn,noLat){return `<button class="vcard${s.lg?' long':''}" data-k="${k}" onclick="${fn}(${k},this)"><span class="ar">${s.ar}</span>${S.lang==='ar'||noLat?'':`<small>${esc(s.lat)}</small>`}</button>`}
+// quiz : sans l’écriture latine ni la couleur des sons longs (sinon la carte donne la réponse)
+function vCard(s,k,fn,noLat){return `<button class="vcard${s.lg&&!noLat?' long':''}" data-k="${k}" onclick="${fn}(${k},this)"><span class="ar">${s.ar}</span>${S.lang==='ar'||noLat?'':`<small>${esc(s.lat)}</small>`}</button>`}
 function startVLearn(){
   const l=LETTERS[G.idx],ss=syls(l);G.syl=ss;
   $('#v-short').innerHTML=ss.slice(0,3).map((s,k)=>vCard(s,k,'vTap')).join('');
