@@ -51,6 +51,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sdots i.d{background:#9bd46f}.sdots i.c{background:#ffd45e;box-shadow:0 0 6px #ffd45e}
 .rbtn{flex:0 0 auto;width:2.6em;height:2.6em;border-radius:50%;display:grid;place-items:center;background:rgba(26,17,8,.7);border:1px solid rgba(255,226,170,.3);box-shadow:0 4px 12px rgba(0,0,0,.35);font-size:1em;font-weight:900}
 .star{font-size:.95em}
+/* bandeau des lieux (carte, rue…) : plus grand, pour bien lire */
+.hud.loc .star{font-size:1.04em;padding-left:.8em;padding-right:.8em}
+.hud.loc .mid .chip{font-size:1.06em;padding-left:.6em;padding-right:.6em}
+.hud.loc .mid .chip span.tx2 small{font-size:.84em}
+.hud.loc .rbtn{width:2.85em;height:2.85em;font-size:1.08em}
 .star.bump{animation:bump .6s cubic-bezier(.2,1.8,.4,1) .5s}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 
@@ -361,10 +366,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* ===== Niveau 2 : voyelles et madd ===== */
-.lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 4.4em);transform:translateX(-50%);display:flex;gap:.3em;padding:.3em;border-radius:999px;background:rgba(26,17,8,.74);border:1px solid rgba(255,226,170,.3);box-shadow:0 6px 16px rgba(0,0,0,.4);z-index:5}
-.lvls button{color:#f6e7c8;font-weight:900;font-size:.86em;padding:.45em 1.05em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
-.lvls button small{display:block;font-weight:700;font-size:.8em;opacity:.85}
+/* bas de la carte : les deux niveaux, puis (niveau 2) les cours à revoir */
+.lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 4.4em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.45em;width:max-content;max-width:calc(100% - .6em);z-index:5}
+.lvls .lv,.lvls .crs{display:flex;gap:.3em;padding:.3em;border-radius:999px;background:rgba(26,17,8,.8);border:1px solid rgba(255,226,170,.3);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.lvls button{color:#f6e7c8;font-weight:900;font-size:1.04em;padding:.42em 1.25em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
+.lvls button small{display:block;font-weight:700;font-size:.8em;opacity:.88}
 .lvls button.on{background:linear-gradient(180deg,#ffe08a,#e9b526 60%,#c98f14);color:#3a2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.lvls .crs button{display:flex;flex-direction:column;align-items:center;gap:.06em;font-size:.88em;padding:.3em .85em .4em;background:rgba(255,226,170,.12);box-shadow:inset 0 0 0 1px rgba(255,226,170,.28)}
+.lvls .crs .ic{display:flex;justify-content:center;gap:.4em;font-size:1.3em;line-height:1.3;direction:rtl}
+.lvls .crs .hk-stack>span:first-child{filter:brightness(1.75) saturate(1.2)}
 /* ===== Niveau 2 : les harakat seules, sur un support ===== */
 #hk-col{gap:.55em}
 .hk-strip{display:flex;gap:.25em;justify-content:center;flex-wrap:nowrap}
@@ -424,8 +434,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hkpop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .hkpop .ar{font-size:3em;line-height:1.3;color:#ffe9a8;text-shadow:0 2px 0 #6b4210}
 .hkpop b{font-weight:900;font-size:1.3em;color:#fff}
-.lvls button.hkb{padding:.32em .5em;font-size:.72em}
-.lvls button.hkb svg{width:1.25em;height:1.2em;vertical-align:middle}
 .hk-strip.sm span{font-size:.68em}
 .lvb{font-style:normal;font-weight:900;font-size:.72em;margin-left:.35em;padding:.1em .45em;border-radius:999px;background:#ffd76a;color:#3a2410}
 .vcol{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(max(.75em,env(safe-area-inset-top)) + 4.6em) 5% max(1.4em,env(safe-area-inset-bottom));gap:.65em}
@@ -699,7 +707,7 @@ fr:{
  rewardT:'Macha Allah !',shelfH:'Trouve la hamza',findLH:'Trouve la hamza',notThisLH:'Ce n’est pas celle-là. Cherche la hamza',walkToH:'Appuie sur les pas pour aller à la boutique de la hamza',learnedLH:'Tu viens d’apprendre la hamza',reviewedLH:'Tu as révisé la hamza',learnThisH:'Apprendre la hamza',learnPillH:'Découvre la hamza',isLetterH:'Voici la hamza',writePillH:'Écris la hamza comme sur le modèle.',writeWatchH:'Regarde bien comment on écrit la hamza.',writeEmptyH:'Trace d’abord la hamza avec ton doigt.',quizPillH:'Qu’as-tu entendu ?',rewardSH:()=>'Tu as appris la hamza 🎉',reviewSH:()=>'Tu as révisé la hamza 👏',frontH:()=>'Entrons dans la boutique et découvrons la hamza.',hamzaIntro:'Bonus ! La hamza ne fait pas partie des 28 lettres de l’alphabet : c’est un signe, un petit arrêt du souffle dans la gorge. Dans le Coran, tu la verras souvent !',bonus:'Bonus',
  vShortLab:'Les petites voyelles : son court',vLongLab:'Avec le madd : son long',vTip:'Touche une carte pour l’entendre, puis répète.',vListen:'Écoute et répète après moi.',vLong:'Maintenant, on allonge le son : c’est le madd.',vMadd:'Et quand on ajoute un Alif, un Ya ou un Waw, le son devient long : c’est le madd !',v2intro:'Niveau 2 ! Maintenant, toutes les lettres chantent avec les voyelles.',vLearnPill:'Écoute et répète',vQuizPill:'Retrouve le son',vqWhich:'Quel son as-tu entendu ?',vqLen:'Court ou long ?',vqGood:'Bravo !',learnedV:'Tu sais lire la lettre',rewardV:l=>`Tu sais lire ${l.t} avec les voyelles 🎉`,frontV:'Entrons dans la boutique : cette lettre va chanter avec les voyelles.',lvl1:'Niveau 1',lvl2:'Niveau 2',lvl1n:'Les lettres',lvl2n:'Les voyelles',lvlSay1:'Niveau 1 : les lettres.',lvlSay2:'Niveau 2 : les voyelles et le madd.',v2done:'Tu as terminé le niveau 2. Macha Allah !',finL2:'Niveau 2 : les voyelles',
  hkThis:'Voici la',hkShapeLine:'C’est un petit trait penché.',hkShapeLoop:'C’est une petite boucle, comme un petit waw.',hkListenRep:'Écoute, puis répète :',hkSound:'Elle fait le son :',hkGame:'Petit jeu',hkTwIntro:'Maintenant, le tanwin : on double la haraka, et on entend un petit noun à la fin.',hkTwo:'Ce sont deux',hkQuizIntro:'Petit jeu ! Écoute bien, puis touche la bonne syllabe.',mdIntro:'Nouveau cours : les lettres longues ! L’alif, le waw et le ya allongent le son : c’est le madd.',mdThis:'Voici la lettre',mdAfter:'Après la',mdLong:'elle allonge le son :',mdShort:'Son court :',mdLongW:'Son long :',mdDone:'Macha Allah ! Tu connais les lettres longues. Maintenant, place aux lettres !',mdDoneT:'Tu connais les lettres longues !',mdAgain:'Lettres longues',mdTitle:'Les lettres longues',mdSndW:'son long',mdShortW:'court',mdLongW2:'long',mdPillB:'Court ou long ?',hkTwoT:n=>`Ce sont deux ${n}.`,mdPillA:n=>`La lettre ${n}`,mdTitleA:n=>`La lettre ${n} : le son long`,mdTitleB:()=>'Avec le Ba : court, puis long',mdTipA:(hn,n,v)=>`Après la ${hn}, la lettre ${n} allonge le son : « <b>${v}</b> ».<br>Répète : « ${v} ».`,mdTipB:(n,a,b)=>`« ${a} » est court. Avec la lettre ${n}, il devient long : « <b>${b}</b> ».<br>Répète : « ${b} ».`,hkSupIs:'Ce grand trait, c’est le support.',hkGoesB:'se met en dessous du support.',hkGoesT:'se met au-dessus du support.',hkRep:'Répète :',hkWhere:'Où est la',hkOpts:'En haut, en dessous, ou à côté du support ?',hkLook:'Regarde bien le support, et essaie encore.',hkIsB:'est en dessous du support.',hkIsT:'est au-dessus du support.',hkWith:'avec la lettre',hkMakes:'ça fait :',hkDone:'Macha Allah ! Tu connais les harakat et le tanwin. Maintenant, les lettres longues !',hkIntro:'Avant les lettres, on apprend les petits signes des voyelles : les harakat.',
- hkGood:'Bien !',hkSndW:'son',hkTop:'En haut',hkBot:'En dessous',hkSide:'À côté',hkSupWord:'support',hkBelowW:'en dessous',hkAboveW:'au-dessus',hkTipQ:'Ce grand trait, c’est le support. Touche la bonne réponse.',hkIRep:'Je répète',hkListening:'J’écoute…',hkLetters:'Les lettres',hkAgain:'Harakat',hkDoneT:'Tu connais les harakat et le tanwin !',
+ hkGood:'Bien !',hkSndW:'son',hkTop:'En haut',hkBot:'En dessous',hkSide:'À côté',hkSupWord:'support',hkBelowW:'en dessous',hkAboveW:'au-dessus',hkTipQ:'Ce grand trait, c’est le support. Touche la bonne réponse.',hkIRep:'Je répète',hkListening:'J’écoute…',hkLetters:'Les lettres',hkAgain:'Harakat + tanwin',hkDoneT:'Tu connais les harakat et le tanwin !',
  hkPillA:n=>`La ${n}`,hkPillQ:n=>`Où est la ${n} ?`,hkPillB:n=>`${n[0].toUpperCase()+n.slice(1)} + lettre`,hkTitleA:n=>`Voici la ${n}`,hkTitleS:(n,b)=>`La ${n} va ${b?'en dessous':'au-dessus'} du support`,hkTitleB:n=>`La ${n} avec la lettre Ba`,
  hkTipA:(sh,n,v)=>`${sh}<br>Elle fait le son « <b>${v}</b> ».<br>Répète : « ${n} : ${v} ».`,hkTipS:(n,b,v)=>`La ${n} se met <b>${b?'en dessous':'au-dessus'}</b> du support.<br>Répète : « ${n} : ${v} ».`,hkTipOk:(n,b)=>`La ${n} est <b>${b?'en dessous':'au-dessus'}</b> du support.`,hkTipB:(n,v,lat)=>`La ${n} avec le Ba fait le son « ${v} ».<br>Ba + ${n} = « ${lat} ». Répète : « ${lat} ».`,
  
@@ -723,7 +731,7 @@ en:{
  rewardT:'MashaAllah!',shelfH:'Find the hamza',findLH:'Find the hamza',notThisLH:'Not that one. Look for the hamza',walkToH:'Tap the footsteps to walk to the hamza’s shop',learnedLH:'You learned the hamza',reviewedLH:'You reviewed the hamza',learnThisH:'Learn the hamza',learnPillH:'Discover the hamza',isLetterH:'This is the hamza',writePillH:'Write the hamza like the model.',writeWatchH:'Watch how the hamza is written.',writeEmptyH:'Trace the hamza with your finger first.',quizPillH:'What did you hear?',rewardSH:()=>'You learned the hamza 🎉',reviewSH:()=>'You reviewed the hamza 👏',frontH:()=>'Let’s go into the shop and discover the hamza.',hamzaIntro:'Bonus! The hamza is not one of the 28 letters of the alphabet: it is a sign, a little stop of the breath in the throat. You will see it often in the Quran!',bonus:'Bonus',
  vShortLab:'Short vowels: short sound',vLongLab:'With madd: long sound',vTip:'Tap a card to hear it, then repeat.',vListen:'Listen and repeat after me.',vLong:'Now we stretch the sound: this is madd.',vMadd:'And when we add an Alif, a Ya or a Waw, the sound becomes long: this is madd!',v2intro:'Level 2! Now every letter sings with the vowels.',vLearnPill:'Listen and repeat',vQuizPill:'Find the sound',vqWhich:'Which sound did you hear?',vqLen:'Short or long?',vqGood:'Well done!',learnedV:'You can read the letter',rewardV:l=>`You can read ${l.t} with the vowels 🎉`,frontV:'Let’s go into the shop: this letter is going to sing with the vowels.',lvl1:'Level 1',lvl2:'Level 2',lvl1n:'The letters',lvl2n:'The vowels',lvlSay1:'Level 1: the letters.',lvlSay2:'Level 2: the vowels and madd.',v2done:'You finished level 2. MashaAllah!',finL2:'Level 2: the vowels',
  hkThis:'Here is the',hkShapeLine:'It is a little slanted line.',hkShapeLoop:'It is a little loop, like a tiny waw.',hkListenRep:'Listen, then repeat:',hkSound:'It makes the sound:',hkGame:'Little game',hkTwIntro:'Now, the tanwin: we double the haraka, and we hear a little noon at the end.',hkTwo:'These are two',hkQuizIntro:'Little game! Listen carefully, then tap the right syllable.',mdIntro:'New lesson: the long letters! Alif, waw and ya make the sound long: this is madd.',mdThis:'Here is the letter',mdAfter:'After the',mdLong:'it makes the sound long:',mdShort:'Short sound:',mdLongW:'Long sound:',mdDone:'MashaAllah! You know the long letters. Now, on to the letters!',mdDoneT:'You know the long letters!',mdAgain:'Long letters',mdTitle:'The long letters',mdSndW:'long sound',mdShortW:'short',mdLongW2:'long',mdPillB:'Short or long?',hkTwoT:n=>`These are two ${n}s.`,mdPillA:n=>`The letter ${n}`,mdTitleA:n=>`The letter ${n}: the long sound`,mdTitleB:()=>'With Ba: short, then long',mdTipA:(hn,n,v)=>`After the ${hn}, the letter ${n} makes the sound long: “<b>${v}</b>”.<br>Repeat: “${v}”.`,mdTipB:(n,a,b)=>`“${a}” is short. With the letter ${n}, it becomes long: “<b>${b}</b>”.<br>Repeat: “${b}”.`,hkSupIs:'This big line is the support.',hkGoesB:'goes below the support.',hkGoesT:'goes above the support.',hkRep:'Repeat:',hkWhere:'Where is the',hkOpts:'Above, below, or next to the support?',hkLook:'Look at the support again, and try again.',hkIsB:'is below the support.',hkIsT:'is above the support.',hkWith:'with the letter',hkMakes:'makes:',hkDone:'MashaAllah! You know the harakat and the tanwin. Now, the long letters!',hkIntro:'Before the letters, we learn the little vowel signs: the harakat.',
- hkGood:'Good!',hkSndW:'sound',hkTop:'Above',hkBot:'Below',hkSide:'Next to',hkSupWord:'support',hkBelowW:'below',hkAboveW:'above',hkTipQ:'This big line is the support. Tap the right answer.',hkIRep:'I repeat',hkListening:'Listening…',hkLetters:'The letters',hkAgain:'Harakat',hkDoneT:'You know the harakat and the tanwin!',
+ hkGood:'Good!',hkSndW:'sound',hkTop:'Above',hkBot:'Below',hkSide:'Next to',hkSupWord:'support',hkBelowW:'below',hkAboveW:'above',hkTipQ:'This big line is the support. Tap the right answer.',hkIRep:'I repeat',hkListening:'Listening…',hkLetters:'The letters',hkAgain:'Harakat + tanwin',hkDoneT:'You know the harakat and the tanwin!',
  hkPillA:n=>`The ${n}`,hkPillQ:n=>`Where is the ${n}?`,hkPillB:n=>`${n[0].toUpperCase()+n.slice(1)} + letter`,hkTitleA:n=>`Here is the ${n}`,hkTitleS:(n,b)=>`The ${n} goes ${b?'below':'above'} the support`,hkTitleB:n=>`The ${n} with the letter Ba`,
  hkTipA:(sh,n,v)=>`${sh}<br>It makes the sound “<b>${v}</b>”.<br>Repeat: “${n}: ${v}”.`,hkTipS:(n,b,v)=>`The ${n} goes <b>${b?'below':'above'}</b> the support.<br>Repeat: “${n}: ${v}”.`,hkTipOk:(n,b)=>`The ${n} is <b>${b?'below':'above'}</b> the support.`,hkTipB:(n,v,lat)=>`The ${n} with Ba makes the sound “${v}”.<br>Ba + ${n} = “${lat}”. Repeat: “${lat}”.`,
  
@@ -747,7 +755,7 @@ ar:{
  rewardT:'ما شاء الله!',shelfH:'ابحث عن الهمزة',findLH:'ابحث عن الهمزة',notThisLH:'ليست هذه. ابحث عن الهمزة',walkToH:'المس الخطوات لتمشي إلى دكّان الهمزة',learnedLH:'تعلّمت الهمزة',reviewedLH:'راجعت الهمزة',learnThisH:'تعلّم الهمزة',learnPillH:'اكتشف الهمزة',isLetterH:'هذه هي الهمزة',writePillH:'اكتب الهمزة مثل النموذج.',writeWatchH:'شاهد جيدًا كيف تُكتب الهمزة.',writeEmptyH:'ارسم الهمزة بإصبعك أولًا.',quizPillH:'ماذا سمعت؟',rewardSH:()=>'تعلّمت الهمزة 🎉',reviewSH:()=>'راجعت الهمزة 👏',frontH:()=>'لندخل الدكّان ونكتشف الهمزة.',hamzaIntro:'مكافأة! الهمزة ليست من الحروف الثمانية والعشرين، بل هي علامة: وقفة صغيرة للنَّفَس في الحلق. ستراها كثيرًا في القرآن!',bonus:'مكافأة',
  vShortLab:'الحركات: صوت قصير',vLongLab:'مع المدّ: صوت طويل',vTip:'المس بطاقة لتسمعها، ثم كرّر.',vListen:'استمع وكرّر بعدي.',vLong:'والآن نمدّ الصوت: هذا هو المدّ.',vMadd:'وإذا أضفنا ألفًا أو ياءً أو واوًا يصبح الصوت طويلًا: هذا هو المدّ!',v2intro:'المستوى الثاني! الآن تُغنّي كلّ الحروف مع الحركات.',vLearnPill:'استمع وكرّر',vQuizPill:'اعثر على الصوت',vqWhich:'أيّ صوت سمعت؟',vqLen:'قصير أم طويل؟',vqGood:'أحسنت!',learnedV:'أصبحت تقرأ حرف',rewardV:l=>`أصبحت تقرأ ${arName(l)} مع الحركات 🎉`,frontV:'لندخل الدكّان: هذا الحرف سيُغنّي مع الحركات.',lvl1:'المستوى ١',lvl2:'المستوى ٢',lvl1n:'الحروف',lvl2n:'الحركات',lvlSay1:'المستوى الأول: الحروف.',lvlSay2:'المستوى الثاني: الحركات والمدّ.',v2done:'أنهيت المستوى الثاني. ما شاء الله!',finL2:'المستوى ٢: الحركات',
  hkThis:'هذه',hkShapeLine:'خطٌّ صغيرٌ مائل.',hkShapeLoop:'رأسٌ صغيرٌ مثل واوٍ صغيرة.',hkListenRep:'استمع ثم كرّر:',hkSound:'صوتُها:',hkGame:'لعبة',hkTwIntro:'والآن التنوين: نُضاعف الحركة، ونسمع نونًا صغيرة في الآخر.',hkTwo:'اثنتان من:',hkQuizIntro:'لعبة! استمع جيّدًا، ثم المس المقطع الصحيح.',mdIntro:'درس جديد: حروف المدّ! الألف والواو والياء تُطيل الصوت.',mdThis:'هذا حرف',mdAfter:'بعد',mdLong:'يُطيل الصوت:',mdShort:'صوت قصير:',mdLongW:'صوت طويل:',mdDone:'ما شاء الله! أصبحت تعرف حروف المدّ. والآن، الحروف!',mdDoneT:'أصبحت تعرف حروف المدّ!',mdAgain:'حروف المدّ',mdTitle:'حروف المدّ',mdSndW:'صوت طويل',mdShortW:'قصير',mdLongW2:'طويل',mdPillB:'قصير أم طويل؟',hkTwoT:n=>`اثنتان من ${n}.`,mdPillA:n=>`حرف ${n}`,mdTitleA:n=>`حرف ${n}: الصوت الطويل`,mdTitleB:()=>'مع الباء: قصير ثم طويل',mdTipA:(hn,n,v)=>`بعد ${hn}، حرف ${n} يُطيل الصوت: «${v}».<br>كرّر: «${v}».`,mdTipB:(n,a,b)=>`«${a}» قصير، ومع حرف ${n} يصبح طويلًا: «${b}».<br>كرّر: «${b}».`,hkSupIs:'هذا الخطّ الكبير هو الحامل.',hkGoesB:'تُوضع تحت الحامل.',hkGoesT:'تُوضع فوق الحامل.',hkRep:'كرّر:',hkWhere:'أين',hkOpts:'فوق، أم تحت، أم بجانب الحامل؟',hkLook:'انظر جيّدًا إلى الحامل، وحاول مرّة أخرى.',hkIsB:'تحت الحامل.',hkIsT:'فوق الحامل.',hkWith:'مع حرف',hkMakes:'تصبح:',hkDone:'ما شاء الله! أصبحت تعرف الحركات والتنوين. والآن، حروف المدّ!',hkIntro:'قبل الحروف، نتعلّم الحركات.',
- hkGood:'جيّد!',hkSndW:'صوتها',hkTop:'فوق',hkBot:'تحت',hkSide:'بجانب',hkSupWord:'الحامل',hkBelowW:'تحت',hkAboveW:'فوق',hkTipQ:'هذا الخطّ الكبير هو الحامل. المس الجواب الصحيح.',hkIRep:'أكرّر',hkListening:'أستمع…',hkLetters:'الحروف',hkAgain:'الحركات',hkDoneT:'أصبحت تعرف الحركات والتنوين!',
+ hkGood:'جيّد!',hkSndW:'صوتها',hkTop:'فوق',hkBot:'تحت',hkSide:'بجانب',hkSupWord:'الحامل',hkBelowW:'تحت',hkAboveW:'فوق',hkTipQ:'هذا الخطّ الكبير هو الحامل. المس الجواب الصحيح.',hkIRep:'أكرّر',hkListening:'أستمع…',hkLetters:'الحروف',hkAgain:'الحركات والتنوين',hkDoneT:'أصبحت تعرف الحركات والتنوين!',
  hkPillA:n=>n,hkPillQ:n=>`أين ${n}؟`,hkPillB:n=>`${n} مع حرف`,hkTitleA:n=>`هذه ${n}`,hkTitleS:(n,b)=>`${n} ${b?'تحت':'فوق'} الحامل`,hkTitleB:n=>`${n} مع حرف الباء`,
  hkTipA:(sh,n,v)=>`${sh}<br>صوتُها «${v}».<br>كرّر: «${n}: ${v}».`,hkTipS:(n,b,v)=>`${n} تُوضع <b>${b?'تحت':'فوق'}</b> الحامل.<br>كرّر: «${n}: ${v}».`,hkTipOk:(n,b)=>`${n} <b>${b?'تحت':'فوق'}</b> الحامل.`,hkTipB:(n,v,lat)=>`${n} مع الباء: «${lat}». كرّر: «${lat}».`,
  
@@ -816,18 +824,23 @@ function go(s){
 function renderHud(){
   const s=G.screen,l=LETTERS[Math.min(G.idx,27)],h=$('#hud');
   if(s==='intro'||s==='story'||s==='finale'){h.innerHTML='';return}
+  h.classList.toggle('loc',!LESSON.includes(s));
   if(LESSON.includes(s)){
     const steps=s==='hk'?Array(hkDots()[0]).fill(0):L2()?['vlearn','vquiz']:['learn','say','write','quiz'],k=s==='hk'?hkDots()[1]:steps.indexOf(s);
     const ins=s==='hk'?hkPill():{shelf:t('shelf'),learn:t('learnPill'),say:t('sayPill'),write:t('writePill'),quiz:t('quizPill'),vlearn:t('vLearnPill'),vquiz:t('vQuizPill')}[s];
     h.innerHTML=`<button class="rbtn" onclick="openMap()" aria-label="${esc(t('backMap'))}">✕</button><div class="mid"><div class="chip ins"><span>${esc(ins)}</span>${k>=0?`<span class="sdots">${steps.map((x,i)=>`<i class="${i<k?'d':i===k?'c':''}"></i>`).join('')}</span>`:''}</div></div><button class="rbtn" onclick="hudSpeak()" aria-label="${esc(t('listen'))}">${ICON.spk}</button>`;
   }else{
     let loc;const cur=curIdx();
-    // deux lignes : le lieu (ou la ville), puis le pays et l'étape
-    if(s==='map'){const c=COUNTRIES[G.mapC];loc=[cname(c),[c.land?ctry(c):'',(cur<NSL()&&cOf(cur)===G.mapC)?(c.land?t('chez',LETTERS[cur]):`${t('chez',LETTERS[cur])} · ${cur+1}/28`):`${c.to-c.from} ${t('letters')}`].filter(Boolean).join(' · ')]}
+    // deux lignes : le lieu (ou la ville), puis le pays ; sur la carte, « Chez … » est déjà écrit sous l'étape
+    if(s==='map'){const c=COUNTRIES[G.mapC];loc=[cname(c),c.land?ctry(c):(cur<NSL()&&cOf(cur)===G.mapC)?`${t('chez',LETTERS[cur])} · ${cur+1}/28`:`${c.to-c.from} ${t('letters')}`]}
     else{const c=cOfIdx(G.idx);loc=[pname(G.idx),c.land?cname(c)+(S.lang==='ar'?'، ':', ')+ctry(c):(G.idx===HZ?`${ctry(c)} · ${t('bonus')}`:`${ctry(c)} · ${G.idx+1}/28`)]}
     h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${MAST().filter(i=>i<NL).length}</b>/28</span>${L2()?'<i class="lvb">2</i>':''}</div><div class="mid"><div class="chip"><span class="tx tx2"><b>${esc(loc[0])}</b><small>${esc(loc[1])}</small></span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
+    fitHud();
   }
 }
+// texte du bandeau : aussi grand que possible ; s'il ne tient pas, il rapetisse un peu
+// (jamais sous l'ancienne taille) au lieu d'être coupé par « … »
+function fitHud(){$$('#hud .tx2>*').forEach(e=>{e.style.fontSize='';const px=parseFloat(getComputedStyle(e).fontSize);let k=1;while(e.scrollWidth>e.clientWidth+1&&k>.8){k-=.04;e.style.fontSize=(px*k).toFixed(2)+'px'}})}
 function hudSpeak(){
   const l=LETTERS[G.idx],s=G.screen;
   if(s==='shelf')sayLet('findL',l);
@@ -840,6 +853,15 @@ function hudSpeak(){
 
 // ===== MAP =====
 const NODE_T={3:[[.585,.715],[.405,.56],[.605,.405]],4:[[.6,.75],[.4,.62],[.615,.49],[.42,.36]]};
+// Les étapes gardent ce dessin, mais remontent (et se resserrent si l'écran est court)
+// pour que l'étiquette de l'étape en cours ne touche jamais les boutons du bas.
+function mapPts(n){
+  const base=NODE_T[n],st=$('#stage'),H=st.clientHeight,fh=parseFloat(st.style.getPropertyValue('--fh'))||H,f0=(H-fh)/2,em=parseFloat(st.style.fontSize)||16;
+  const lv=$('#lvls'),lt=lv&&lv.offsetHeight?lv.getBoundingClientRect().top-st.getBoundingClientRect().top:H*.8;
+  const lo=(lt-em*4-f0)/fh,hi=(em*7-f0)/fh,b0=base[0][1],span=b0-base[n-1][1];
+  const y0=Math.min(b0,lo),sc=Math.min(1,Math.max(.6,(y0-hi)/span));
+  return base.map(p=>[p[0],y0-(b0-p[1])*sc]);
+}
 function smooth(P,upto){
   let d=`M${P[0][0].toFixed(0)} ${P[0][1].toFixed(0)}`;
   for(let i=0;i<upto;i++){
@@ -850,9 +872,10 @@ function smooth(P,upto){
   return d;
 }
 function renderMap(){
-  const ci=G.mapC,c=COUNTRIES[ci],cur=curIdx(),M=MAST(),cto=Math.min(c.to,NSL()),pts=NODE_T[cto-c.from];
+  const ci=G.mapC,c=COUNTRIES[ci],cur=curIdx(),M=MAST(),cto=Math.min(c.to,NSL());
+  renderLvls();const pts=mapPts(cto-c.from);
   bgSrc($('#map-bg'),c.k+'_map.webp');
-  const P=[[.5,.95],...pts,[.55,.2]].map(p=>[p[0]*1000,p[1]*1500]);
+  const P=[[.5,.95],...pts,[.55,Math.min(.2,pts[pts.length-1][1]-.1)]].map(p=>[p[0]*1000,p[1]*1500]);
   let reached=0;pts.forEach((p,k)=>{const i=c.from+k;if(M.includes(i)||i===cur)reached=k+1});
   if(reached===pts.length&&M.includes(cto-1))reached=P.length-1;
   $('#map-path').innerHTML=`<path class="p-sh" d="${smooth(P,P.length-1)}"/><path class="p-all" d="${smooth(P,P.length-1)}"/>${reached?`<path class="p-done" d="${smooth(P,reached)}"/>`:''}`;
@@ -860,7 +883,7 @@ function renderMap(){
     const i=c.from+k,l=LETTERS[i],st=M.includes(i)?'done':i===cur?'cur':'todo';
     return `<div class="nw" style="left:${p[0]*100}%;top:${p[1]*100}%"><button class="node ${st}${i===G.unlock?' pop':''}" onclick="tapNode(${i})" aria-label="${esc(l.t)}"><span class="ar">${l.f.isolated}</span>${st==='done'?'<i class="chk">✓</i>':''}</button>${st==='cur'?`<span class="nlabel">${esc(t('chez',l))}</span>`:''}</div>`;
   }).join('');
-  $('#map-go').textContent=cur>=NSL()?t('alphabet'):(M.length?t('cont'):t('start'));renderLvls();
+  $('#map-go').textContent=cur>=NSL()?t('alphabet'):(M.length?t('cont'):t('start'));
   $('#map-prev').hidden=ci===0;
   $('#map-next').hidden=ci>=COUNTRIES.length-1;
 }
@@ -1231,7 +1254,10 @@ function vqAnswer(k,el){
 }
 function vRewardVoice(l){const q=[[t('rewardT'),S.lang],[t('learnedV'),S.lang],[nm(l),'ar'],['500','pause']];(G.syl||syls(l)).forEach(s=>q.push([s.ar,'ar'],['250','pause']));sayQ(q)}
 // choix du niveau sur la carte
-function renderLvls(){const b=$('#lvls');if(b)b.innerHTML=[1,2].map(n=>`<button class="${S.lvl===n?'on':''}" onclick="setLvl(${n})">${esc(t('lvl'+n))}<small>${esc(t('lvl'+n+'n'))}</small></button>`).join('')+(L2()&&S.hk?`<button class="hkb" onclick="startHk()">${hkIcon(HK[0])}${hkIcon(HK[1])}${hkIcon(HK[2])}<small>${esc(t('hkAgain'))}</small></button>`:'')+(L2()&&S.md?`<button class="hkb" onclick="startMd()">${MD.map(mdIcon).join('')}<small>${esc(t('mdAgain'))}</small></button>`:'')}
+// bas de la carte : 1re ligne les deux niveaux ; 2e ligne (niveau 2) les cours déjà commencés, à revoir
+function renderLvls(){const b=$('#lvls');if(!b)return;
+  const cr=L2()?(S.hk?`<button onclick="startHk()"><span class="ic">${[...HK,TW[1]].map(h=>hkSyl(h)).join('')}</span>${esc(t('hkAgain'))}</button>`:'')+(S.md?`<button onclick="startMd()"><span class="ic">${MD.map(h=>`<span class="ar">${h.ch}</span>`).join('')}</span>${esc(t('mdAgain'))}</button>`:''):'';
+  b.innerHTML=`<div class="lv">${[1,2].map(n=>`<button class="${S.lvl===n?'on':''}" onclick="setLvl(${n})">${esc(t('lvl'+n))}<small>${esc(t('lvl'+n+'n'))}</small></button>`).join('')}</div>`+(cr?`<div class="crs">${cr}</div>`:'')}
 function setLvl(n){if(S.lvl===n)return;S.lvl=n;save();G.mapC=cOf(Math.min(curIdx(),NSL()-1));renderMap();renderHud();speak(t('lvlSay'+n))}
 
 // ===== NIVEAU 2, d'abord deux petits cours =====
@@ -1783,7 +1809,8 @@ function init(){
   let pl=false;const rest=()=>{if(pl)return;pl=true;preload([placeImg(G.idx),COUNTRIES[G.mapC].k+'_map.webp',CH().img+'_upper.webp',...CHAR_IDS.map(id=>'char_'+id+'.webp')])};
   bgSrc($('#intro-bg'),'medine_street.webp',null,rest);setTimeout(rest,9000);
 }
-window.addEventListener('resize',()=>{layout();placeCoach()});
+window.addEventListener('resize',()=>{layout();if(G.screen==='map')renderMap();fitHud();placeCoach()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHud());
 init();
 </script>
 </body>
