@@ -281,8 +281,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ibottom{position:absolute;left:0;right:0;bottom:max(1.4em,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.8em;z-index:6;padding:0 6%}
 .ibottom .seg{background:rgba(26,17,8,.6);border:1px solid rgba(255,226,170,.25);width:100%;max-width:22em}
 .ibottom .seg button{color:#f6e4b0}
+/* écran titre : langues et « Continuer » à la taille des boutons Niveau / Commencer de la carte ; le bouton prend la largeur de la barre */
+.ibottom{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:94%;align-items:stretch;gap:.55em;padding:0}
+.ibottom .seg{width:auto;max-width:none;padding:.25em;gap:.25em}
+.ibottom .seg button{font-size:.88em;line-height:1.15;padding:.8em 1.05em;flex:1 1 auto}
+#intro-go.btn.big{font-size:1em;line-height:1.2;padding:.9em 1.4em}
+.ibottom .brand{align-self:center}
 .brand{font-size:.88em;font-weight:800;opacity:.75;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 3px #000}
 .cpick{position:absolute;left:0;right:0;top:46%;display:flex;justify-content:space-between;padding:0 4%;z-index:5;pointer-events:none}
+/* écran en hauteur : les personnages restent au-dessus de la barre des langues */
+@media (orientation:portrait){.cpick{top:min(46%,calc(100% - 23.8em))}}
 .cpick .ccol{display:flex;flex-direction:column;gap:.75em;pointer-events:auto;animation:titleIn 1.2s cubic-bezier(.2,1.2,.4,1) .6s both}
 .chr{position:relative;width:4.7em;aspect-ratio:3/4;border-radius:1em;padding:0;overflow:hidden;border:2px solid rgba(255,226,170,.5);background:linear-gradient(180deg,#4a78a3,#1f3d5c);box-shadow:0 6px 14px rgba(0,0,0,.45);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s,filter .2s;filter:saturate(.85) brightness(.92)}
 .chr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:none}
