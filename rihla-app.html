@@ -360,6 +360,34 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast{position:absolute;left:50%;bottom:24%;z-index:90;transform:translate(-50%,10px);opacity:0;transition:.3s;pointer-events:none;max-width:86%;text-align:center;white-space:normal;justify-content:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ===== Niveau 2 : voyelles et madd ===== */
+.lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 4.4em);transform:translateX(-50%);display:flex;gap:.3em;padding:.3em;border-radius:999px;background:rgba(26,17,8,.74);border:1px solid rgba(255,226,170,.3);box-shadow:0 6px 16px rgba(0,0,0,.4);z-index:5}
+.lvls button{color:#f6e7c8;font-weight:900;font-size:.86em;padding:.45em 1.05em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
+.lvls button small{display:block;font-weight:700;font-size:.8em;opacity:.85}
+.lvls button.on{background:linear-gradient(180deg,#ffe08a,#e9b526 60%,#c98f14);color:#3a2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.lvb{font-style:normal;font-weight:900;font-size:.72em;margin-left:.35em;padding:.1em .45em;border-radius:999px;background:#ffd76a;color:#3a2410}
+.vcol{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(max(.75em,env(safe-area-inset-top)) + 4.6em) 5% max(1.4em,env(safe-area-inset-bottom));gap:.65em}
+.vlab{font-weight:900;color:#ffe9b8;text-shadow:0 2px 6px rgba(0,0,0,.7);font-size:1em;text-align:center}
+.vrow{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;width:100%;max-width:24em}
+.vcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;padding:.45em .3em .5em;border-radius:.9em;color:#3a2410;background:radial-gradient(120% 95% at 50% 35%,#fbf2d8 0%,#f0dfb4 55%,#dcc088 100%);box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(120,80,30,.3);transition:transform .15s,box-shadow .15s}
+.vcard .ar{font-size:2.5em;line-height:1.45;transform:none;color:#3a2410}
+.vcard small{font-weight:900;font-size:1.02em;color:#7a4a1a}
+.vcard.long{background:radial-gradient(120% 95% at 50% 35%,#fff7da 0%,#ffe39a 55%,#e9b94a 100%)}
+.vcard.sing{transform:scale(1.1);box-shadow:0 0 0 .2em #ffd76a,0 0 1.4em rgba(255,215,106,.9),0 10px 22px rgba(0,0,0,.5)}
+.vcard.nope{animation:vshake .45s}
+.vcard.chosen{transform:scale(1.08);box-shadow:0 0 0 .22em #7cc257,0 0 1.4em rgba(124,194,87,.9)}
+@keyframes vshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-.4em)}40%{transform:translateX(.4em)}60%{transform:translateX(-.25em)}80%{transform:translateX(.25em)}}
+.vtip{padding:.55em 1em;font-weight:800;text-align:center;max-width:24em;font-size:.92em;margin:.2em 0}
+.vqopts{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em;width:100%;max-width:24em;margin:.6em 0}
+.vqopts.two{grid-template-columns:repeat(2,1fr);max-width:16em}
+.vqopts .vcard{padding:.7em .3em}
+.vqopts .vcard .ar{font-size:3.1em}
+.vqdots{display:flex;gap:.45em}
+.vqdots i{width:.65em;height:.65em;border-radius:50%;background:rgba(255,240,210,.35)}
+.vqdots i.d{background:#7cc257}.vqdots i.c{background:#ffd76a}
+#sc-vquiz .vqq{position:static;transform:none;font-size:1.1em}
+.rsyl{display:flex;gap:.25em .5em;justify-content:center;flex-wrap:wrap;direction:rtl}
+.rsyl .ar{font-size:1.75em;line-height:1.5;color:#ffe39a}
 </style>
 </head>
 <body>
@@ -389,6 +417,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <button class="navb prev" id="map-prev" onclick="mapNav(-1)" aria-label="‹">‹</button>
     <button class="navb next" id="map-next" onclick="mapNav(1)" aria-label="›">›</button>
     <div class="banner parch" id="banner"></div>
+    <div class="lvls" id="lvls"></div>
     <div class="bbar"><button class="btn green big" id="map-go" onclick="mapGo()"></button></div>
   </section>
 
@@ -456,6 +485,29 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="qbaskets" id="qbaskets"></div>
   </section>
 
+  <section class="scene" id="sc-vlearn">
+    <div class="blurbg"></div><div class="vig"></div>
+    <div class="vcol">
+      <div class="vlab" id="v-slab"></div>
+      <div class="vrow" id="v-short"></div>
+      <div class="vlab" id="v-llab"></div>
+      <div class="vrow" id="v-long"></div>
+      <p class="vtip parch" id="v-tip"></p>
+      <div class="lrow"><button class="btn wood" id="v-again" onclick="vPlayAll()"></button><button class="btn green" onclick="startVQuiz()" data-t="next"></button></div>
+    </div>
+  </section>
+
+  <section class="scene" id="sc-vquiz">
+    <div class="frame fb"><img class="bg" data-src="rihla-assets/interior.webp" alt=""></div>
+    <div class="vig"></div>
+    <div class="vcol">
+      <div class="chip vqq" id="vq-q"></div>
+      <div class="vqopts" id="vq-opts"></div>
+      <div class="vqdots" id="vq-dots"></div>
+      <button class="btn wood" id="vq-replay" onclick="vqReplay()"></button>
+    </div>
+  </section>
+
   <section class="scene" id="sc-reward">
     <div class="frame"><img class="bg" data-src="rihla-assets/shop.webp" alt=""><div class="sign"><b class="sg-a"></b><i class="sg-b"></i></div><div class="chalk ar"></div></div>
     <div class="rdim"></div>
@@ -477,7 +529,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         <div class="fletters" id="fin-l"></div>
       </div>
       <div class="fpanel"><p id="fin-p1"></p><p id="fin-p2"></p>
-        <div class="fbtns"><button class="btn green big" id="fin-rev" onclick="finaleReview()"></button><button class="btn wood" id="fin-map" onclick="finaleMap()"></button></div></div>
+        <div class="fbtns"><button class="btn green big" id="fin-rev" onclick="finaleReview()"></button><button class="btn wood" id="fin-map" onclick="finaleMap()"></button><button class="btn wood" id="fin-l2" onclick="finaleL2()"></button></div></div>
     </div>
   </section>
 
@@ -577,6 +629,7 @@ fr:{
  quizPill:'Quelle lettre as-tu entendue ?',replay:'Réécouter',wrong:'Écoute encore…',
  finA:'Bravo ! Macha Allah !',finP1:'Tu viens d’accomplir quelque chose de grandiose : tu as appris tout l’alphabet arabe, la langue du Coran !',finP2:'Tu peux revenir sur les lettres quand tu veux pour en réviser une.',finGo:'Continue l’aventure avec nous !',finRev:'Réviser une lettre',finMap:'Voir la carte',finAgain:'Revoir la fête',
  rewardT:'Macha Allah !',shelfH:'Trouve la hamza',findLH:'Trouve la hamza',notThisLH:'Ce n’est pas celle-là. Cherche la hamza',walkToH:'Appuie sur les pas pour aller à la boutique de la hamza',learnedLH:'Tu viens d’apprendre la hamza',reviewedLH:'Tu as révisé la hamza',learnThisH:'Apprendre la hamza',learnPillH:'Découvre la hamza',isLetterH:'Voici la hamza',writePillH:'Écris la hamza comme sur le modèle.',writeWatchH:'Regarde bien comment on écrit la hamza.',writeEmptyH:'Trace d’abord la hamza avec ton doigt.',quizPillH:'Qu’as-tu entendu ?',rewardSH:()=>'Tu as appris la hamza 🎉',reviewSH:()=>'Tu as révisé la hamza 👏',frontH:()=>'Entrons dans la boutique et découvrons la hamza.',hamzaIntro:'Bonus ! La hamza ne fait pas partie des 28 lettres de l’alphabet : c’est un signe, un petit arrêt du souffle dans la gorge. Dans le Coran, tu la verras souvent !',bonus:'Bonus',
+ vShortLab:'Les petites voyelles : son court',vLongLab:'Avec le madd : son long',vTip:'Touche une carte pour l’entendre, puis répète.',vListen:'Écoute et répète après moi.',vLong:'Maintenant, on allonge le son : c’est le madd.',vMadd:'Et quand on ajoute un Alif, un Ya ou un Waw, le son devient long : c’est le madd !',v2intro:'Niveau 2 ! Maintenant, les lettres chantent avec les voyelles. Le petit trait au-dessus de la lettre, la fatha, fait « a ». Le petit trait en dessous, la kasra, fait « i ». La petite boucle, la damma, fait « ou ».',vLearnPill:'Écoute et répète',vQuizPill:'Retrouve le son',vqWhich:'Quel son as-tu entendu ?',vqLen:'Court ou long ?',vqGood:'Bravo !',learnedV:'Tu sais lire la lettre',rewardV:l=>`Tu sais lire ${l.t} avec les voyelles 🎉`,frontV:'Entrons dans la boutique : cette lettre va chanter avec les voyelles.',lvl1:'Niveau 1',lvl2:'Niveau 2',lvl1n:'Les lettres',lvl2n:'Les voyelles',lvlSay1:'Niveau 1 : les lettres.',lvlSay2:'Niveau 2 : les voyelles et le madd.',v2done:'Tu as terminé le niveau 2. Macha Allah !',finL2:'Niveau 2 : les voyelles',
  rewardS:l=>`Tu as appris la lettre ${l.t} 🎉`,reviewS:l=>`Tu as révisé la lettre ${l.t} 👏`,
  newCountry:c=>`Nouveau pays : ${c} !`,locked:'Termine d’abord la lettre précédente.',done:'Tu as terminé tout le voyage. Macha Allah !',
  letters:'lettres',settings:'Paramètres',lang:'Langue',chooseChar:'Choisis ton personnage',charSub:'Il t’accompagnera pendant tout le voyage.',character:'Ton personnage',charNames:['Garçon','Garçon d’Afrique de l’Ouest','Fille','Fille d’Afrique de l’Ouest'],voice:'Voix du professeur',male:'Oustaz',female:'Oustaza',sound:'Sons de la nature',on:'Activés',off:'Coupés',alphabet:'Revoir l’alphabet',reset:'Recommencer à zéro',resetQ:'Sûr ? Touche encore pour tout effacer',resetOk:'Progression effacée',backMap:'Retour à la carte',close:'Fermer'},
@@ -595,6 +648,7 @@ en:{
  quizPill:'Which letter did you hear?',replay:'Listen again',wrong:'Listen again…',
  finA:'Bravo! MashaAllah!',finP1:'You have done something wonderful: you learned the whole Arabic alphabet, the language of the Quran!',finP2:'You can come back to the letters anytime to review one.',finGo:'Continue the adventure with us!',finRev:'Review a letter',finMap:'See the map',finAgain:'Watch the party again',
  rewardT:'MashaAllah!',shelfH:'Find the hamza',findLH:'Find the hamza',notThisLH:'Not that one. Look for the hamza',walkToH:'Tap the footsteps to walk to the hamza’s shop',learnedLH:'You learned the hamza',reviewedLH:'You reviewed the hamza',learnThisH:'Learn the hamza',learnPillH:'Discover the hamza',isLetterH:'This is the hamza',writePillH:'Write the hamza like the model.',writeWatchH:'Watch how the hamza is written.',writeEmptyH:'Trace the hamza with your finger first.',quizPillH:'What did you hear?',rewardSH:()=>'You learned the hamza 🎉',reviewSH:()=>'You reviewed the hamza 👏',frontH:()=>'Let’s go into the shop and discover the hamza.',hamzaIntro:'Bonus! The hamza is not one of the 28 letters of the alphabet: it is a sign, a little stop of the breath in the throat. You will see it often in the Quran!',bonus:'Bonus',
+ vShortLab:'Short vowels: short sound',vLongLab:'With madd: long sound',vTip:'Tap a card to hear it, then repeat.',vListen:'Listen and repeat after me.',vLong:'Now we stretch the sound: this is madd.',vMadd:'And when we add an Alif, a Ya or a Waw, the sound becomes long: this is madd!',v2intro:'Level 2! Now the letters sing with the vowels. The little line above the letter, the fatha, says “a”. The little line below, the kasra, says “i”. The little loop, the damma, says “u”.',vLearnPill:'Listen and repeat',vQuizPill:'Find the sound',vqWhich:'Which sound did you hear?',vqLen:'Short or long?',vqGood:'Well done!',learnedV:'You can read the letter',rewardV:l=>`You can read ${l.t} with the vowels 🎉`,frontV:'Let’s go into the shop: this letter is going to sing with the vowels.',lvl1:'Level 1',lvl2:'Level 2',lvl1n:'The letters',lvl2n:'The vowels',lvlSay1:'Level 1: the letters.',lvlSay2:'Level 2: the vowels and madd.',v2done:'You finished level 2. MashaAllah!',finL2:'Level 2: the vowels',
  rewardS:l=>`You learned the letter ${l.t} 🎉`,reviewS:l=>`You reviewed the letter ${l.t} 👏`,
  newCountry:c=>`New country: ${c}!`,locked:'Finish the previous letter first.',done:'You finished the whole journey. MashaAllah!',
  letters:'letters',settings:'Settings',lang:'Language',chooseChar:'Choose your character',charSub:'They will travel with you all the way.',character:'Your character',charNames:['Boy','West African boy','Girl','West African girl'],voice:'Teacher’s voice',male:'Oustaz',female:'Oustaza',sound:'Nature sounds',on:'On',off:'Off',alphabet:'Review the alphabet',reset:'Start over',resetQ:'Sure? Tap again to erase everything',resetOk:'Progress erased',backMap:'Back to the map',close:'Close'},
@@ -613,6 +667,7 @@ ar:{
  quizPill:'أيّ حرف سمعت؟',replay:'أعد الاستماع',wrong:'استمع مرة أخرى…',
  finA:'أحسنت! ما شاء الله!',finP1:'لقد أنجزت شيئًا عظيمًا: تعلّمت حروف الهجاء العربية كلها، لغة القرآن!',finP2:'يمكنك الرجوع إلى الحروف متى شئت لتراجع حرفًا.',finGo:'تابع المغامرة معنا!',finRev:'راجع حرفًا',finMap:'الخريطة',finAgain:'أعد الاحتفال',
  rewardT:'ما شاء الله!',shelfH:'ابحث عن الهمزة',findLH:'ابحث عن الهمزة',notThisLH:'ليست هذه. ابحث عن الهمزة',walkToH:'المس الخطوات لتمشي إلى دكّان الهمزة',learnedLH:'تعلّمت الهمزة',reviewedLH:'راجعت الهمزة',learnThisH:'تعلّم الهمزة',learnPillH:'اكتشف الهمزة',isLetterH:'هذه هي الهمزة',writePillH:'اكتب الهمزة مثل النموذج.',writeWatchH:'شاهد جيدًا كيف تُكتب الهمزة.',writeEmptyH:'ارسم الهمزة بإصبعك أولًا.',quizPillH:'ماذا سمعت؟',rewardSH:()=>'تعلّمت الهمزة 🎉',reviewSH:()=>'راجعت الهمزة 👏',frontH:()=>'لندخل الدكّان ونكتشف الهمزة.',hamzaIntro:'مكافأة! الهمزة ليست من الحروف الثمانية والعشرين، بل هي علامة: وقفة صغيرة للنَّفَس في الحلق. ستراها كثيرًا في القرآن!',bonus:'مكافأة',
+ vShortLab:'الحركات: صوت قصير',vLongLab:'مع المدّ: صوت طويل',vTip:'المس بطاقة لتسمعها، ثم كرّر.',vListen:'استمع وكرّر بعدي.',vLong:'والآن نمدّ الصوت: هذا هو المدّ.',vMadd:'وإذا أضفنا ألفًا أو ياءً أو واوًا يصبح الصوت طويلًا: هذا هو المدّ!',v2intro:'المستوى الثاني! الآن تُغنّي الحروف مع الحركات: الفتحة فوق الحرف، والكسرة تحته، والضمّة فوقه.',vLearnPill:'استمع وكرّر',vQuizPill:'اعثر على الصوت',vqWhich:'أيّ صوت سمعت؟',vqLen:'قصير أم طويل؟',vqGood:'أحسنت!',learnedV:'أصبحت تقرأ حرف',rewardV:l=>`أصبحت تقرأ ${arName(l)} مع الحركات 🎉`,frontV:'لندخل الدكّان: هذا الحرف سيُغنّي مع الحركات.',lvl1:'المستوى ١',lvl2:'المستوى ٢',lvl1n:'الحروف',lvl2n:'الحركات',lvlSay1:'المستوى الأول: الحروف.',lvlSay2:'المستوى الثاني: الحركات والمدّ.',v2done:'أنهيت المستوى الثاني. ما شاء الله!',finL2:'المستوى ٢: الحركات',
  rewardS:l=>`تعلّمت حرف ${arName(l)} 🎉`,reviewS:l=>`راجعت حرف ${arName(l)} 👏`,
  newCountry:c=>`بلد جديد: ${c}!`,locked:'أكمل الحرف السابق أولًا.',done:'أكملت الرحلة كلها. ما شاء الله!',
  letters:'حروف',settings:'الإعدادات',lang:'اللغة',chooseChar:'اختر شخصيتك',charSub:'سترافقك طوال الرحلة.',character:'شخصيتك',charNames:['ولد','ولد من غرب أفريقيا','بنت','بنت من غرب أفريقيا'],voice:'صوت المعلّم',male:'أستاذ',female:'أستاذة',sound:'أصوات الطبيعة',on:'مفعّلة',off:'متوقفة',alphabet:'مراجعة الحروف',reset:'البدء من جديد',resetQ:'متأكد؟ المس مرة أخرى لمسح كل شيء',resetOk:'تم مسح التقدّم',backMap:'العودة إلى الخريطة',close:'إغلاق'}
@@ -634,20 +689,25 @@ let S={lang:'fr',mastered:[],xp:0,mentor:'m',char:'',sound:true,intro:false,tut:
 try{Object.assign(S,JSON.parse(localStorage.getItem('rihla')||'{}'))}catch(e){}
 if(!Array.isArray(S.mastered))S.mastered=[];
 S.mastered=S.mastered.filter(i=>Number.isInteger(i)&&i>=0&&i<NS);
+if(!Array.isArray(S.m2))S.m2=[];S.m2=S.m2.filter(i=>Number.isInteger(i)&&i>=0&&i<NL);if(S.lvl!==2)S.lvl=1;
 if(typeof S.sound!=='boolean')S.sound=true;
 if(!S.tut||typeof S.tut!=='object')S.tut={};
 if(!T[S.lang])S.lang='fr';
 function save(){try{localStorage.setItem('rihla',JSON.stringify(S))}catch(e){}}
+// niveau 1 : les 28 lettres (+ la hamza en bonus) ; niveau 2 : les voyelles et le madd sur les 28 lettres, progression à part
+function L2(){return S.lvl===2}
+function MAST(){return L2()?S.m2:S.mastered}
+function NSL(){return L2()?NL:NS}
 let HZON=false; // vrai pendant l'étape de la hamza : les textes « …H » remplacent « la lettre »
 function t(k,...a){const d=T[S.lang]||T.fr;if(HZON&&(k+'H') in T.fr)k+='H';const v=k in d?d[k]:T.fr[k];return typeof v==='function'?v(...a):v}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function cOf(i){const k=Math.min(Math.max(i,0),NS-1);return COUNTRIES.findIndex(c=>k>=c.from&&k<c.to)}
-function curIdx(){for(let i=0;i<NS;i++)if(!S.mastered.includes(i))return i;return NS}
+function curIdx(){const m=MAST(),n=NSL();for(let i=0;i<n;i++)if(!m.includes(i))return i;return n}
 function cname(c){return c[S.lang]||c.fr}
 function lname(l){return S.lang==='ar'?arName(l):l.t}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 const G={screen:'map',idx:0,mapC:0,page:0,tries:0,unlock:-1,busy:false,qlock:false};
-const LESSON=['shelf','learn','say','write','quiz'];
+const LESSON=['shelf','learn','say','write','quiz','vlearn','vquiz'];
 
 // ===== Layout =====
 function layout(){
@@ -674,21 +734,23 @@ function renderHud(){
   const s=G.screen,l=LETTERS[Math.min(G.idx,27)],h=$('#hud');
   if(s==='intro'||s==='story'||s==='finale'){h.innerHTML='';return}
   if(LESSON.includes(s)){
-    const steps=['learn','say','write','quiz'],k=steps.indexOf(s);
-    const ins={shelf:t('shelf'),learn:t('learnPill'),say:t('sayPill'),write:t('writePill'),quiz:t('quizPill')}[s];
+    const steps=L2()?['vlearn','vquiz']:['learn','say','write','quiz'],k=steps.indexOf(s);
+    const ins={shelf:t('shelf'),learn:t('learnPill'),say:t('sayPill'),write:t('writePill'),quiz:t('quizPill'),vlearn:t('vLearnPill'),vquiz:t('vQuizPill')}[s];
     h.innerHTML=`<button class="rbtn" onclick="openMap()" aria-label="${esc(t('backMap'))}">✕</button><div class="mid"><div class="chip ins"><span>${esc(ins)}</span>${k>=0?`<span class="sdots">${steps.map((x,i)=>`<i class="${i<k?'d':i===k?'c':''}"></i>`).join('')}</span>`:''}</div></div><button class="rbtn" onclick="hudSpeak()" aria-label="${esc(t('listen'))}">${ICON.spk}</button>`;
   }else{
     let loc;const cur=curIdx();
     // deux lignes : le lieu (ou la ville), puis le pays et l'étape
-    if(s==='map'){const c=COUNTRIES[G.mapC];loc=[cname(c),[c.land?ctry(c):'',(cur<NS&&cOf(cur)===G.mapC)?(c.land?t('chez',LETTERS[cur]):`${t('chez',LETTERS[cur])} · ${cur+1}/28`):`${c.to-c.from} ${t('letters')}`].filter(Boolean).join(' · ')]}
+    if(s==='map'){const c=COUNTRIES[G.mapC];loc=[cname(c),[c.land?ctry(c):'',(cur<NSL()&&cOf(cur)===G.mapC)?(c.land?t('chez',LETTERS[cur]):`${t('chez',LETTERS[cur])} · ${cur+1}/28`):`${c.to-c.from} ${t('letters')}`].filter(Boolean).join(' · ')]}
     else{const c=cOfIdx(G.idx);loc=[pname(G.idx),c.land?cname(c)+(S.lang==='ar'?'، ':', ')+ctry(c):(G.idx===HZ?`${ctry(c)} · ${t('bonus')}`:`${ctry(c)} · ${G.idx+1}/28`)]}
-    h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${S.mastered.filter(i=>i<NL).length}</b>/28</span></div><div class="mid"><div class="chip"><span class="tx tx2"><b>${esc(loc[0])}</b><small>${esc(loc[1])}</small></span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
+    h.innerHTML=`<div class="chip star" id="starchip">${ICON.star}<span><b>${MAST().filter(i=>i<NL).length}</b>/28</span>${L2()?'<i class="lvb">2</i>':''}</div><div class="mid"><div class="chip"><span class="tx tx2"><b>${esc(loc[0])}</b><small>${esc(loc[1])}</small></span></div></div><button class="rbtn" onclick="openSettings()" aria-label="${esc(t('settings'))}"${s==='reward'?' style="visibility:hidden"':''}>${ICON.gear}</button>`;
   }
 }
 function hudSpeak(){
   const l=LETTERS[G.idx],s=G.screen;
   if(s==='shelf')sayLet('findL',l);
   else if(s==='write')sayQ([[t('writePill'),S.lang],[nm(l),'ar']]);
+  else if(s==='vlearn')vPlayAll();
+  else if(s==='vquiz')vqReplay();
   else sayLetter();
 }
 
@@ -704,23 +766,23 @@ function smooth(P,upto){
   return d;
 }
 function renderMap(){
-  const ci=G.mapC,c=COUNTRIES[ci],cur=curIdx(),pts=NODE_T[c.to-c.from];
+  const ci=G.mapC,c=COUNTRIES[ci],cur=curIdx(),M=MAST(),cto=Math.min(c.to,NSL()),pts=NODE_T[cto-c.from];
   bgSrc($('#map-bg'),c.k+'_map.webp');
   const P=[[.5,.95],...pts,[.55,.2]].map(p=>[p[0]*1000,p[1]*1500]);
-  let reached=0;pts.forEach((p,k)=>{const i=c.from+k;if(S.mastered.includes(i)||i===cur)reached=k+1});
-  if(reached===pts.length&&S.mastered.includes(c.to-1))reached=P.length-1;
+  let reached=0;pts.forEach((p,k)=>{const i=c.from+k;if(M.includes(i)||i===cur)reached=k+1});
+  if(reached===pts.length&&M.includes(cto-1))reached=P.length-1;
   $('#map-path').innerHTML=`<path class="p-sh" d="${smooth(P,P.length-1)}"/><path class="p-all" d="${smooth(P,P.length-1)}"/>${reached?`<path class="p-done" d="${smooth(P,reached)}"/>`:''}`;
   $('#map-nodes').innerHTML=pts.map((p,k)=>{
-    const i=c.from+k,l=LETTERS[i],st=S.mastered.includes(i)?'done':i===cur?'cur':'todo';
+    const i=c.from+k,l=LETTERS[i],st=M.includes(i)?'done':i===cur?'cur':'todo';
     return `<div class="nw" style="left:${p[0]*100}%;top:${p[1]*100}%"><button class="node ${st}${i===G.unlock?' pop':''}" onclick="tapNode(${i})" aria-label="${esc(l.t)}"><span class="ar">${l.f.isolated}</span>${st==='done'?'<i class="chk">✓</i>':''}</button>${st==='cur'?`<span class="nlabel">${esc(t('chez',l))}</span>`:''}</div>`;
   }).join('');
-  $('#map-go').textContent=cur>=NS?t('alphabet'):(S.mastered.length?t('cont'):t('start'));
+  $('#map-go').textContent=cur>=NSL()?t('alphabet'):(M.length?t('cont'):t('start'));renderLvls();
   $('#map-prev').hidden=ci===0;
   $('#map-next').hidden=ci>=COUNTRIES.length-1;
 }
 function openMap(){closeOv();stopRec();stopVoice();G.busy=false;G.mapC=cOf(curIdx());renderMap();go('map')}
 function mapNav(d){const n=G.mapC+d;if(n<0||n>=COUNTRIES.length)return;G.mapC=n;renderMap();go('map')}
-function mapGo(){coachOff();const cur=curIdx();if(cur>=NS){openAlphabet();return}startJourney(cur)}
+function mapGo(){coachOff();const cur=curIdx();if(cur>=NSL()){openAlphabet();return}startJourney(cur)}
 function tapNode(i){startJourney(i)}
 function banner(m){const b=$('#banner');b.textContent=m;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 
@@ -773,7 +835,7 @@ function setupFront(){
   $$('.sg-a').forEach(a=>{a.textContent=ar?'عند '+arName(l):t('chez',l);a.className='sg-a'+(ar?' arb':'')});
   $$('.sg-b').forEach(b=>{b.textContent=ar?l.t:'عند '+arName(l);b.className='sg-b'+(ar?' lat':'')});
   $$('.chalk').forEach(c=>c.textContent=l.f.isolated);
-  $('#front-text').textContent=t('front',l,G.idx===0);
+  $('#front-text').textContent=L2()?t('frontV'):t('front',l,G.idx===0);
   const bb=$('#bubble');bb.style.animation='none';void bb.offsetWidth;bb.style.animation='';
 }
 function enterShop(){
@@ -803,7 +865,7 @@ function shelfPage(p){p=Math.max(0,Math.min(3,p));if(p===G.page)return;const b=$
 })();
 function pickBasket(i,el){
   if(G.busy)return;coachOff();
-  if(i===G.idx){G.busy=true;el.classList.add('chosen');setTimeout(()=>{G.busy=false;startLearn()},700)}
+  if(i===G.idx){G.busy=true;el.classList.add('chosen');setTimeout(()=>{G.busy=false;if(L2())startVLearn();else startLearn()},700)}
   else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');G.miss=(G.miss||0)+1;if(G.miss>=2){const tb=$$('#baskets .bk').find(b=>+b.dataset.i===G.idx);if(tb)tb.classList.add('glowtip')}sayLet('notThisL',LETTERS[G.idx],[[nm(LETTERS[i]),'ar']])}
 }
 
@@ -1032,6 +1094,62 @@ function answer(i,el){
   else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');toast(t('wrong'));setTimeout(sayLetter,500)}
 }
 
+// ===== NIVEAU 2 : les voyelles (fatha « a », kasra « i », damma « ou ») et le madd (son long) =====
+const HARAKA={a:'َ',i:'ِ',u:'ُ'},MADD={a:'ا',i:'ي',u:'و'};
+const TRL={'ا':'','ب':'b','ت':'t','ث':'th','ج':'dj','ح':'ḥ','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'ch','ص':'ṣ','ض':'ḍ','ط':'ṭ','ظ':'ẓ','ع':'‘','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y'};
+// بَ / بَا ; l’alif porte la hamza : أَ إِ أُ / آ إِي أُو
+function sylAr(ch,v,lg){if(ch==='ا'){if(lg&&v==='a')return 'آ';return (v==='i'?'إ':'أ')+HARAKA[v]+(lg?MADD[v]:'')}return ch+HARAKA[v]+(lg?MADD[v]:'')}
+function sylLat(ch,v,lg){const en=S.lang==='en',c=en&&ch==='ش'?'sh':en&&ch==='ج'?'j':(TRL[ch]??''),V=en?{a:['a','ā'],i:['i','ī'],u:['u','ū']}:{a:['a','â'],i:['i','î'],u:['ou','oû']};return c+V[v][lg?1:0]}
+function syls(l){const ch=l.f.isolated,o=[];for(const lg of [0,1])for(const v of 'aiu')o.push({ar:sylAr(ch,v,lg),lat:sylLat(ch,v,lg),v,lg});return o}
+// quiz : sans l’écriture latine (sinon « a / i / ou » donne la réponse)
+function vCard(s,k,fn,noLat){return `<button class="vcard${s.lg?' long':''}" data-k="${k}" onclick="${fn}(${k},this)"><span class="ar">${s.ar}</span>${S.lang==='ar'||noLat?'':`<small>${esc(s.lat)}</small>`}</button>`}
+function startVLearn(){
+  const l=LETTERS[G.idx],ss=syls(l);G.syl=ss;
+  $('#v-short').innerHTML=ss.slice(0,3).map((s,k)=>vCard(s,k,'vTap')).join('');
+  $('#v-long').innerHTML=ss.slice(3).map((s,k)=>vCard(s,k+3,'vTap')).join('');
+  $('#v-slab').textContent=t('vShortLab');$('#v-llab').textContent=t('vLongLab');
+  $('#v-tip').textContent=t('vTip');$('#v-again').innerHTML=`${ICON.spk} ${esc(t('replay'))}`;
+  go('vlearn');setTimeout(()=>{if(G.screen==='vlearn')vPlayAll(true)},450);
+}
+// la carte de la syllabe dite s'allume (repère placé dans la file de voix)
+function vMark(k){$$('#sc-vlearn .vcard').forEach(c=>c.classList.toggle('sing',c.dataset.k===String(k)))}
+function vPlayAll(first){
+  const ss=G.syl||[],q=[],intro=first===true&&!S.tut.v2;
+  if(intro){S.tut.v2=1;save();q.push([t('v2intro'),S.lang],['400','pause'])}
+  q.push([t('vListen'),S.lang],['300','pause']);
+  ss.forEach((s,k)=>{if(k===3)q.push(['-1','mark'],['300','pause'],[t(intro?'vMadd':'vLong'),S.lang],['300','pause']);q.push([String(k),'mark'],[s.ar,'ar'],['1400','pause'])});
+  q.push(['-1','mark']);sayQ(q);
+}
+function vTap(k){const s=(G.syl||[])[k];if(s)sayQ([[String(k),'mark'],[s.ar,'ar'],['-1','mark']])}
+// quiz : 3 tours « quel son ? » (a, i, ou) puis 3 tours « court ou long ? »
+function startVQuiz(){
+  if(!G.syl)G.syl=syls(LETTERS[G.idx]);
+  const r=shuffle(['a','i','u']).map(v=>({k:'which',v,lg:0})),lgs=shuffle([0,1,Math.random()<.5?0:1]);
+  shuffle(['a','i','u']).forEach((v,j)=>r.push({k:'len',v,lg:lgs[j]}));
+  G.vq={r,n:0};go('vquiz');vqRound();
+}
+function vqRound(){
+  const q=G.vq,R=q.r[q.n],ss=G.syl,tgt=ss.findIndex(s=>s.v===R.v&&s.lg===R.lg);
+  const opts=R.k==='which'?shuffle([0,1,2]):shuffle(ss.map((s,k)=>k).filter(k=>ss[k].v===R.v));
+  q.tgt=tgt;q.lock=false;
+  $('#vq-q').textContent=t(R.k==='which'?'vqWhich':'vqLen');
+  const o=$('#vq-opts');o.className='vqopts'+(opts.length===2?' two':'');o.innerHTML=opts.map(k=>vCard(ss[k],k,'vqAnswer',true)).join('');
+  $('#vq-dots').innerHTML=q.r.map((x,i)=>`<i class="${i<q.n?'d':i===q.n?'c':''}"></i>`).join('');
+  $('#vq-replay').innerHTML=`${ICON.spk} ${esc(t('replay'))}`;
+  setTimeout(()=>{if(G.screen==='vquiz'&&G.vq===q)sayQ([[t(R.k==='which'?'vqWhich':'vqLen'),S.lang],[ss[tgt].ar,'ar']])},q.n?300:550);
+}
+function vqReplay(){const q=G.vq;if(q&&G.syl&&G.syl[q.tgt])say(G.syl[q.tgt].ar,'ar')}
+function vqAnswer(k,el){
+  const q=G.vq;if(!q||q.lock)return;
+  if(k===q.tgt){q.lock=true;el.classList.add('chosen');sayQ([[t('vqGood'),S.lang]]);q.n++;
+    setTimeout(()=>{if(G.screen!=='vquiz'||G.vq!==q)return;if(q.n>=q.r.length)reward();else vqRound()},1150)}
+  else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');toast(t('wrong'));setTimeout(vqReplay,450)}
+}
+function vRewardVoice(l){const q=[[t('rewardT'),S.lang],[t('learnedV'),S.lang],[nm(l),'ar'],['500','pause']];(G.syl||syls(l)).forEach(s=>q.push([s.ar,'ar'],['250','pause']));sayQ(q)}
+// choix du niveau sur la carte
+function renderLvls(){const b=$('#lvls');if(b)b.innerHTML=[1,2].map(n=>`<button class="${S.lvl===n?'on':''}" onclick="setLvl(${n})">${esc(t('lvl'+n))}<small>${esc(t('lvl'+n+'n'))}</small></button>`).join('')}
+function setLvl(n){if(S.lvl===n)return;S.lvl=n;save();G.mapC=cOf(Math.min(curIdx(),NSL()-1));renderMap();renderHud();speak(t('lvlSay'+n))}
+
 // ===== REWARD =====
 function bigStar(){
   const cx=50,cy=52,R=46,r=19,P=[];
@@ -1045,17 +1163,18 @@ function confetti(){
   $('#confetti').innerHTML=Array.from({length:36},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${C[Math.random()*6|0]};animation-delay:${(Math.random()*1.4).toFixed(2)}s;animation-duration:${(2.4+Math.random()*1.8).toFixed(2)}s;--r:${(Math.random()*720-360)|0}deg;width:${(.35+Math.random()*.35).toFixed(2)}em;height:${(.5+Math.random()*.5).toFixed(2)}em"></i>`).join('');
 }
 function reward(){
-  const l=LETTERS[G.idx],w=FLAG[G.idx],isNew=!S.mastered.includes(G.idx);
-  if(isNew){S.mastered.push(G.idx);S.xp=(S.xp||0)+50;save()}
+  const l=LETTERS[G.idx],w=FLAG[G.idx],M=MAST(),isNew=!M.includes(G.idx);
+  if(isNew){M.push(G.idx);S.xp=(S.xp||0)+50;save()}
   G.unlock=isNew?curIdx():-1;
   $('#r-t').textContent=t('rewardT');
   $('#r-s').textContent=isNew?t('rewardS',l):t('reviewS',l);
   $('#r-w').innerHTML=`<span class="ar">${hlWord(w.a,l.f.isolated)}</span><span>${esc(w.t)}${S.lang==='ar'?'':' · '+esc(S.lang==='en'?w.en:w.fr)}</span>`;
+  if(L2()){$('#r-s').textContent=t('rewardV',l);$('#r-w').innerHTML=`<span class="rsyl">${(G.syl||syls(l)).map(x=>`<b class="ar">${x.ar}</b>`).join('')}</span>`}
   setupFront();const bs=$('#bigstar');bs.innerHTML=bigStar();
   confetti();go('reward');
   if(isNew){const sc=$('#starchip');if(sc)sc.classList.add('bump')}
   // « Tu viens d'apprendre la lettre râ'un. Râ'un mithlu rajulun. »
-  sayQ([[t('rewardT'),S.lang],[t(isNew?'learnedL':'reviewedL'),S.lang],[nm(l),'ar'],['650','pause'],[nm(l),'ar'],[MITHL,'ar'],[wv(w),'ar']]);
+  if(L2())vRewardVoice(l);else sayQ([[t('rewardT'),S.lang],[t(isNew?'learnedL':'reviewedL'),S.lang],[nm(l),'ar'],['650','pause'],[nm(l),'ar'],[MITHL,'ar'],[wv(w),'ar']]);
 }
 // ===== Fin du voyage : feu d'artifice et félicitations =====
 function showFinale(){
@@ -1066,7 +1185,7 @@ function showFinale(){
   const nb=x=>x.replace(/ ([!?:;»])/g,'\u00a0$1');
   $('#fin-p1').textContent=nb(t('finP1'));$('#fin-p2').textContent=nb(t('finP2')+' '+t('finGo'));
   $('#fin-dua').textContent=DUA;
-  $('#fin-rev').textContent=t('finRev');$('#fin-map').textContent=t('finMap');
+  $('#fin-rev').textContent=t('finRev');$('#fin-map').textContent=t('finMap');$('#fin-l2').textContent=t('finL2');
   $('#fin-l').innerHTML=LETTERS.map((l,i)=>`<b class="ar" style="animation-delay:${(1.2+i*.09).toFixed(2)}s">${l.f.isolated}</b>`).join('');
   go('finale');fwStart();
   const lg=$('#fin-logo'),im=lg.querySelector('img:not([src^="rihla"])');if(im){im.onerror=finLogoFallback;if(im.complete&&!im.naturalWidth)finLogoFallback()}
@@ -1076,6 +1195,7 @@ function showFinale(){
   sayQ([[t('finA'),S.lang],[DUA,'ar'],['500','pause'],[t('finP1'),S.lang],['500','pause'],[t('finP2'),S.lang],[t('finGo'),S.lang]]);
 }
 function finaleReview(){fwStop();stopVoice();G.mapC=cOf(27);renderMap();go('map');openAlphabet()}
+function finaleL2(){fwStop();stopVoice();S.lvl=2;save();G.mapC=cOf(curIdx());renderMap();go('map');speak(t('lvlSay2'))}
 function finaleMap(){fwStop();stopVoice();G.mapC=cOf(27);renderMap();go('map')}
 const FW={on:false,raf:0,p:[],r:[],t:0,next:0,end:0};
 function fwStart(){
@@ -1126,8 +1246,8 @@ function fwBoom(){   // petit « poum » doux, puis crépitement (bruit filtré,
 function afterReward(){
   const prevC=cOf(G.idx),cur=curIdx();G.mapC=cOf(cur);
   renderMap();go('map');
-  if(cur>=NS&&G.unlock>=0){G.unlock=-1;showFinale();return}
-  if(cur>=NS){banner(t('done'));speak(t('done'))}
+  if(cur>=NSL()&&G.unlock>=0){G.unlock=-1;if(L2()){banner(t('v2done'));speak(t('v2done'))}else showFinale();return}
+  if(cur>=NSL()){const d=L2()?'v2done':'done';banner(t(d));speak(t(d))}
   else if(G.unlock>=0&&G.mapC!==prevC){const m=t('newCountry',cname(COUNTRIES[G.mapC]));banner(m);speak(m)}
   G.unlock=-1;
 }
@@ -1319,11 +1439,12 @@ function vUrl(f){return /^rihla-voice\//.test(f)?f:'rihla-voice/'+f}
 function vPre(f){const u=vUrl(f);if(VREADY.has(u)||VPRE.has(u)||!window.fetch||!(window.URL&&URL.createObjectURL))return;
   VPRE.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{VREADY.set(u,URL.createObjectURL(b))}).catch(()=>{}).then(()=>VPRE.delete(u)))}
 function sayQ(list){stopVoice();const tok=vTok;VQ=list.map(([x,l])=>[clean(x),l]).filter(i=>i[0]);
-  VQ.forEach(([x,l],i)=>{if(i&&l!=='pause'){const f=clipFor(x,l);if(f)vPre(f)}});nextVoice(tok)}
+  VQ.forEach(([x,l],i)=>{if(i&&l!=='pause'&&l!=='mark'){const f=clipFor(x,l);if(f)vPre(f)}});nextVoice(tok)}
 function nextVoice(tok){
   if(tok!==vTok)return;const it=VQ.shift();if(!it){talk(false);return}
   const [x,l]=it,go=()=>nextVoice(tok);
-  if(l==='pause'){setTimeout(go,+x||500);return}   // petit silence entre deux phrases
+  if(l==='pause'){setTimeout(go,+x||500);return}
+  if(l==='mark'){try{vMark(+x)}catch(e){}go();return}   // repère : allume la carte de la syllabe dite   // petit silence entre deux phrases
   const f=clipFor(x,l);talk(true);
   if(f){let done=false;const fb=()=>{if(done||tok!==vTok)return;done=true;tts(x,l,go)};
     vAudio.onended=()=>{if(!done){done=true;setTimeout(go,120)}};vAudio.onerror=fb;
