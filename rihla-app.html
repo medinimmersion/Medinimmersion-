@@ -367,7 +367,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* ===== Niveau 2 : voyelles et madd ===== */
 /* bas de la carte : les deux niveaux, puis (niveau 2) les cours à revoir */
-.lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 3.15em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.32em;width:max-content;max-width:calc(100% - .6em);z-index:5}
+.lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 3.7em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.32em;width:max-content;max-width:calc(100% - .6em);z-index:5}
 .lvls .lv,.lvls .crs{display:flex;gap:.25em;padding:.25em;border-radius:999px;background:rgba(26,17,8,.8);border:1px solid rgba(255,226,170,.3);box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .lvls button{color:#f6e7c8;font-weight:900;font-size:.88em;padding:.38em 1.05em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
 .lvls button small{display:block;font-weight:700;font-size:.8em;opacity:.88}
@@ -375,8 +375,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .lvls .crs button{display:flex;flex-direction:column;align-items:center;gap:.02em;font-size:.8em;padding:.22em .8em .3em;background:rgba(255,226,170,.12);box-shadow:inset 0 0 0 1px rgba(255,226,170,.28)}
 .lvls .crs .ic{display:flex;justify-content:center;gap:.36em;font-size:1.2em;line-height:1.3;direction:rtl}
 .lvls .crs .hk-stack>span:first-child{filter:brightness(1.75) saturate(1.2)}
-/* « Commencer » : même taille de texte et même hauteur que les boutons Niveau 1 / Niveau 2 */
-#map-go.btn.big{font-size:.88em;padding:.8em 2.4em}
+/* « Commencer » : aussi large et aussi haut que la barre Niveau 1 / Niveau 2 (largeur posée par renderLvls) */
+#map-go.btn.big{font-size:1em;line-height:1.2;padding:.9em 1.4em}
 /* ===== Niveau 2 : les harakat seules, sur un support ===== */
 #hk-col{gap:.55em}
 .hk-strip{display:flex;gap:.25em;justify-content:center;flex-wrap:nowrap}
@@ -1260,7 +1260,8 @@ function vRewardVoice(l){const q=[[t('rewardT'),S.lang],[t('learnedV'),S.lang],[
 // bas de la carte : 1re ligne les deux niveaux ; 2e ligne (niveau 2) les cours déjà commencés, à revoir
 function renderLvls(){const b=$('#lvls');if(!b)return;
   const cr=L2()?(S.hk?`<button onclick="startHk()"><span class="ic">${[...HK,TW[1]].map(h=>hkSyl(h)).join('')}</span>${esc(t('hkAgain'))}</button>`:'')+(S.md?`<button onclick="startMd()"><span class="ic">${MD.map(h=>`<span class="ar">${h.ch}</span>`).join('')}</span>${esc(t('mdAgain'))}</button>`:''):'';
-  b.innerHTML=`<div class="lv">${[1,2].map(n=>`<button class="${S.lvl===n?'on':''}" onclick="setLvl(${n})">${esc(t('lvl'+n))}<small>${esc(t('lvl'+n+'n'))}</small></button>`).join('')}</div>`+(cr?`<div class="crs">${cr}</div>`:'')}
+  b.innerHTML=`<div class="lv">${[1,2].map(n=>`<button class="${S.lvl===n?'on':''}" onclick="setLvl(${n})">${esc(t('lvl'+n))}<small>${esc(t('lvl'+n+'n'))}</small></button>`).join('')}</div>`+(cr?`<div class="crs">${cr}</div>`:'');
+  const go=$('#map-go'),lv=b.querySelector('.lv');if(go&&lv&&lv.offsetWidth)go.style.minWidth=lv.offsetWidth+'px'}
 function setLvl(n){if(S.lvl===n)return;S.lvl=n;save();G.mapC=cOf(Math.min(curIdx(),NSL()-1));renderMap();renderHud();speak(t('lvlSay'+n))}
 
 // ===== NIVEAU 2, d'abord deux petits cours =====
