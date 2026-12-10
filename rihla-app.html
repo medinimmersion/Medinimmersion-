@@ -53,8 +53,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .star{font-size:.95em}
 /* bandeau des lieux (carte, rue…) : plus grand, pour bien lire */
 .hud.loc .star{font-size:1.04em;padding-left:.8em;padding-right:.8em}
-.hud.loc .mid .chip{font-size:1.22em;padding:.24em .62em}
-.hud.loc .mid .chip span.tx2 small{font-size:.86em}
+.hud.loc .mid .chip{font-size:1.06em;padding-left:.6em;padding-right:.6em}
+.hud.loc .mid .chip span.tx2 small{font-size:.84em}
 .hud.loc .rbtn{width:2.85em;height:2.85em;font-size:1.08em}
 .star.bump{animation:bump .6s cubic-bezier(.2,1.8,.4,1) .5s}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -367,14 +367,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* ===== Niveau 2 : voyelles et madd ===== */
 /* bas de la carte : les deux niveaux, puis (niveau 2) les cours à revoir */
-.lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 4.4em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.32em;width:max-content;max-width:calc(100% - .6em);z-index:5}
+.lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 3.15em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.32em;width:max-content;max-width:calc(100% - .6em);z-index:5}
 .lvls .lv,.lvls .crs{display:flex;gap:.25em;padding:.25em;border-radius:999px;background:rgba(26,17,8,.8);border:1px solid rgba(255,226,170,.3);box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.lvls button{color:#f6e7c8;font-weight:900;font-size:1.02em;padding:.3em .95em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
-.lvls button small{display:block;font-weight:700;font-size:.84em;opacity:.9}
+.lvls button{color:#f6e7c8;font-weight:900;font-size:.88em;padding:.38em 1.05em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
+.lvls button small{display:block;font-weight:700;font-size:.8em;opacity:.88}
 .lvls button.on{background:linear-gradient(180deg,#ffe08a,#e9b526 60%,#c98f14);color:#3a2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-.lvls .crs button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:.9em;padding:.18em .9em .26em;background:rgba(255,226,170,.12);box-shadow:inset 0 0 0 1px rgba(255,226,170,.28)}
-.lvls .crs .ic{display:flex;justify-content:center;gap:.36em;font-size:1.25em;line-height:1.3;direction:rtl}
+.lvls .crs button{display:flex;flex-direction:column;align-items:center;gap:.02em;font-size:.8em;padding:.22em .8em .3em;background:rgba(255,226,170,.12);box-shadow:inset 0 0 0 1px rgba(255,226,170,.28)}
+.lvls .crs .ic{display:flex;justify-content:center;gap:.36em;font-size:1.2em;line-height:1.3;direction:rtl}
 .lvls .crs .hk-stack>span:first-child{filter:brightness(1.75) saturate(1.2)}
+/* « Commencer » : même taille de texte et même hauteur que les boutons Niveau 1 / Niveau 2 */
+#map-go.btn.big{font-size:.88em;padding:.8em 2.4em}
 /* ===== Niveau 2 : les harakat seules, sur un support ===== */
 #hk-col{gap:.55em}
 .hk-strip{display:flex;gap:.25em;justify-content:center;flex-wrap:nowrap}
@@ -806,7 +808,8 @@ function layout(){
   let fw,fh;if(W/H>r){fw=W;fh=W/r}else{fh=H;fw=H*r}
   st.style.setProperty('--fw',fw+'px');st.style.setProperty('--fh',fh+'px');
   st.style.setProperty('--sw',W+'px');st.style.setProperty('--sh',H+'px');
-  const u=Math.min(W,H*.6);st.style.fontSize=Math.max(12,Math.min(23,u*.046))+'px';
+  // écran haut (téléphone, même vu comme un écran large : on suit sa largeur) ; tablette et ordinateur : plafond d'avant
+  const u=Math.min(W,H*.6),cap=H/W>=1.6?52:23;st.style.fontSize=Math.max(12,Math.min(cap,u*.046))+'px';
   if(G.screen==='write'){const was=demo.on;stopDemo();sizePaper();initTrace(LETTERS[G.idx].f.isolated);if(was)playDemo();else startBadges()}
 }
 function go(s){
