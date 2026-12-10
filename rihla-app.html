@@ -1524,6 +1524,8 @@ function fwBoom(){   // petit « poum » doux, puis crépitement (bruit filtré,
     s2.connect(f2);f2.connect(g2);g2.connect(c.destination);s2.start(tk);s2.stop(tk+.06)}
 }
 function afterReward(){
+  // on coupe la voix de la récompense (« ta, ti, tou »…) avant d'arriver sur la carte
+  stopVoice();
   const prevC=cOf(G.idx),cur=curIdx();G.mapC=cOf(cur);
   renderMap();go('map');
   if(cur>=NSL()&&G.unlock>=0){G.unlock=-1;if(L2()){banner(t('v2done'));speak(t('v2done'))}else showFinale();return}
