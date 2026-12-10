@@ -53,8 +53,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .star{font-size:.95em}
 /* bandeau des lieux (carte, rue…) : plus grand, pour bien lire */
 .hud.loc .star{font-size:1.04em;padding-left:.8em;padding-right:.8em}
-.hud.loc .mid .chip{font-size:1.06em;padding-left:.6em;padding-right:.6em}
-.hud.loc .mid .chip span.tx2 small{font-size:.84em}
+.hud.loc .mid .chip{font-size:1.22em;padding:.24em .62em}
+.hud.loc .mid .chip span.tx2 small{font-size:.86em}
 .hud.loc .rbtn{width:2.85em;height:2.85em;font-size:1.08em}
 .star.bump{animation:bump .6s cubic-bezier(.2,1.8,.4,1) .5s}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -369,11 +369,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* bas de la carte : les deux niveaux, puis (niveau 2) les cours à revoir */
 .lvls{position:absolute;left:50%;bottom:calc(max(1.5em,env(safe-area-inset-bottom)) + 4.4em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.32em;width:max-content;max-width:calc(100% - .6em);z-index:5}
 .lvls .lv,.lvls .crs{display:flex;gap:.25em;padding:.25em;border-radius:999px;background:rgba(26,17,8,.8);border:1px solid rgba(255,226,170,.3);box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.lvls button{color:#f6e7c8;font-weight:900;font-size:.88em;padding:.38em 1.05em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
-.lvls button small{display:block;font-weight:700;font-size:.8em;opacity:.88}
+.lvls button{color:#f6e7c8;font-weight:900;font-size:1.02em;padding:.3em .95em;border-radius:999px;line-height:1.15;text-align:center;white-space:nowrap}
+.lvls button small{display:block;font-weight:700;font-size:.84em;opacity:.9}
 .lvls button.on{background:linear-gradient(180deg,#ffe08a,#e9b526 60%,#c98f14);color:#3a2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-.lvls .crs button{display:flex;flex-direction:column;align-items:center;gap:.02em;font-size:.72em;padding:.22em .75em .3em;background:rgba(255,226,170,.12);box-shadow:inset 0 0 0 1px rgba(255,226,170,.28)}
-.lvls .crs .ic{display:flex;justify-content:center;gap:.36em;font-size:1.18em;line-height:1.25;direction:rtl}
+.lvls .crs button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:.9em;padding:.18em .9em .26em;background:rgba(255,226,170,.12);box-shadow:inset 0 0 0 1px rgba(255,226,170,.28)}
+.lvls .crs .ic{display:flex;justify-content:center;gap:.36em;font-size:1.25em;line-height:1.3;direction:rtl}
 .lvls .crs .hk-stack>span:first-child{filter:brightness(1.75) saturate(1.2)}
 /* ===== Niveau 2 : les harakat seules, sur un support ===== */
 #hk-col{gap:.55em}
