@@ -23,15 +23,20 @@ function bookLabel(n) { return n === 11 ? 'Niveau 11 — Expression (سيرة ط
 // Ces objectifs nécessitent l'achat du livre correspondant
 const OBJECTIFS_AVEC_LIVRE = ['alphabet', 'lecture', 'ecriture'];
 
+// Essai gratuit offert à chaque nouvel inscrit : 1 min 30, UNE SEULE FOIS (jamais remis à zéro).
+// À la fin de l'essai, la page Kalam propose le forfait (voir POST /api/kalam/subscribe).
+const KALAM_TRIAL_SECONDS = 90;
+
 module.exports = function (pool, opts) {
   const router = require('express').Router();
   const crypto = require('crypto');
 
   // Prépare la colonne objectif + synchronise les forfaits officiels (idempotent).
   // Les tarifs officiels de l'école priment : les anciens forfaits hors liste sont désactivés.
-  (async () => {
+  const initDone = (async () => {
     try {
       await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_objectif VARCHAR");
+      await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_trial BOOLEAN DEFAULT false");
       for (const p of DEFAULT_PACKAGES) {
         const ex = await pool.query('SELECT id FROM kalam_packages WHERE name = $1 LIMIT 1', [p.name]);
         if (ex.rows.length) {
@@ -62,6 +67,7 @@ module.exports = function (pool, opts) {
   // POST /api/kalam/signup — crée le compte + la demande de forfait (paiement en attente)
   router.post('/api/kalam/signup', async (req, res) => {
     try {
+      await initDone;
       const { prenom, nom, email, whatsapp, gender, password, package_id, objectif, book_niveau } = req.body || {};
       if (!prenom || !nom) return res.status(400).json({ error: 'Prénom et nom requis.' });
       if (!email && !whatsapp) return res.status(400).json({ error: 'Email ou WhatsApp requis (pour te connecter).' });
@@ -97,15 +103,15 @@ module.exports = function (pool, opts) {
       }
 
       // Compte validé et actif : l'élève peut se connecter tout de suite
-      // (3 min/jour offertes par défaut ; le forfait s'active à la validation du paiement)
+      // (essai gratuit ; le forfait s'active à la validation du paiement)
       const objectifStocke = obj + (book ? ` · livre ${book.label}` : '');
       const st = await pool.query(
-        `INSERT INTO students (nom, prenom, whatsapp, email, gender, password_hash, validation_status, status, kalam_objectif)
-         VALUES ($1, $2, $3, $4, $5, $6, 'validated', 'active', $7)
+        `INSERT INTO students (nom, prenom, whatsapp, email, gender, password_hash, validation_status, status, kalam_objectif, kalam_seconds_total, kalam_seconds_used, kalam_trial)
+         VALUES ($1, $2, $3, $4, $5, $6, 'validated', 'active', $7, $8, 0, true)
          RETURNING id, nom, prenom, email, whatsapp`,
         [nom.trim(), prenom.trim(), (whatsapp || '').trim(),
          email ? email.trim().toLowerCase() : null, gender || null,
-         opts.hashPassword(password), objectifStocke]);
+         opts.hashPassword(password), objectifStocke, KALAM_TRIAL_SECONDS]);
       const student = st.rows[0];
 
       // Total = forfait + livre éventuel (le gérant voit le montant complet à valider)
@@ -141,10 +147,58 @@ module.exports = function (pool, opts) {
         total: total.toFixed(2),
         objectif: obj,
         paypal: `${PAYPAL_LINK}/${total.toFixed(2)}EUR`,
-        message: 'Compte créé ! Règle ton forfait via PayPal ; il sera activé dès réception. En attendant, tu profites de 3 minutes par jour offertes.',
+        message: 'Compte créé ! Règle ton forfait via PayPal ; il sera activé dès réception. En attendant, tu as 1 min 30 offerte (une seule fois) pour essayer Kalam.',
       });
     } catch (err) {
       console.error('[kalam/signup]', err.message);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  // POST /api/kalam/subscribe — un élève DÉJÀ inscrit choisit un forfait (proposé quand son essai gratuit est fini).
+  // Crée une demande de paiement « en attente » ; le gérant la valide dans Paiements → Kalam, ce qui active le temps.
+  router.post('/api/kalam/subscribe', opts.requireStudentAuth, async (req, res) => {
+    try {
+      await initDone;
+      const pkgId = parseInt((req.body || {}).package_id, 10);
+      if (!pkgId) return res.status(400).json({ error: 'Choisis un forfait.' });
+      const pk = await pool.query('SELECT * FROM kalam_packages WHERE id = $1 AND active = true', [pkgId]);
+      if (!pk.rows.length) return res.status(404).json({ error: 'Forfait introuvable.' });
+      const p = pk.rows[0];
+      const st = await pool.query('SELECT id, nom, prenom, email, whatsapp FROM students WHERE id = $1', [req.studentId]);
+      if (!st.rows.length) return res.status(404).json({ error: 'Élève introuvable.' });
+      const student = st.rows[0];
+      const total = Number(p.price_euros);
+
+      // Une demande en attente pour le même forfait est réutilisée (pas de doublon dans Paiements → Kalam)
+      const ex = await pool.query(
+        "SELECT id FROM kalam_payments WHERE student_id = $1 AND package_id = $2 AND payment_status = 'unpaid' LIMIT 1",
+        [student.id, p.id]);
+      if (!ex.rows.length) {
+        await pool.query(
+          `INSERT INTO kalam_payments (student_id, package_id, minutes_per_day, price_euros, payment_status)
+           VALUES ($1, $2, $3, $4, 'unpaid')`,
+          [student.id, p.id, p.minutes_per_day, total]);
+        if (opts.sendEmail) {
+          const h = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+          opts.sendEmail(
+            opts.OWNER_EMAIL || 'contact.medinimmersion@gmail.com',
+            'Kalam AI : un élève choisit un forfait',
+            `<h2>Demande de forfait Kalam AI</h2>
+             <p><b>${h(student.prenom)} ${h(student.nom)}</b> — ${h(student.email)} ${h(student.whatsapp)}</p>
+             <p>Forfait : <b>${h(p.name)}</b> (${p.minutes_per_day === -1 ? 'illimité' : p.minutes_per_day + ' min/jour'}) — ${total.toFixed(2)}€/mois</p>
+             <p>Valide le paiement dans Espace Gérant → Paiements → Kalam une fois le PayPal reçu.</p>`
+          ).catch(() => {});
+        }
+      }
+      res.json({
+        success: true,
+        package: { name: p.name, price_euros: total.toFixed(2), minutes_per_day: p.minutes_per_day },
+        total: total.toFixed(2),
+        paypal: `${PAYPAL_LINK}/${total.toFixed(2)}EUR`,
+      });
+    } catch (err) {
+      console.error('[kalam/subscribe]', err.message);
       res.status(500).json({ error: 'Erreur serveur' });
     }
   });

@@ -8,6 +8,19 @@ module.exports = function (pool, opts) {
   const router = require('express').Router();
   const OpenAI = require('openai');
 
+  // ── Essai gratuit des nouveaux inscrits : 1 min 30 offerte UNE SEULE FOIS ──
+  // Un nouvel inscrit a kalam_trial = true : son temps consommé n'est jamais remis à zéro.
+  // Dès qu'un forfait est validé ou que le gérant fixe son temps, il passe en mode quotidien
+  // classique (kalam_trial = false) ; à la fin de l'essai, la page Kalam lui propose un forfait.
+  const KALAM_TRIAL_SECONDS = 90; // 1 min 30
+  // Fragment SQL : sortir du mode essai (et repartir de zéro si on y était)
+  const LEAVE_TRIAL_SQL = 'kalam_seconds_used = CASE WHEN COALESCE(kalam_trial,false) THEN 0 ELSE kalam_seconds_used END, kalam_trial = false';
+  const schemaReady = (async () => {
+    try {
+      await pool.query('ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_trial BOOLEAN DEFAULT false');
+    } catch (e) { console.error('[chatbot] schéma essai Kalam:', e.message); }
+  })();
+
   // Support both GEMINI_API_KEY and GOOGLE_GEMINI_API_KEY
   function getGeminiKey() {
     return process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY;
@@ -416,41 +429,48 @@ TON STYLE :
     }
   });
 
-  // ── Temps Kalam : l'élève lit son quota (reset quotidien automatique) ──
+  // ── Temps Kalam : l'élève lit son quota (reset quotidien automatique, sauf essai unique) ──
   router.get('/api/oustaz/quota', opts.requireStudentAuth, async (req, res) => {
     try {
+      await schemaReady;
       const r = await pool.query(
         `SELECT COALESCE(kalam_seconds_total,180) AS total,
-                COALESCE(kalam_seconds_used,0) AS used, kalam_quota_date
+                COALESCE(kalam_seconds_used,0) AS used, kalam_quota_date,
+                COALESCE(kalam_trial,false) AS trial
          FROM students WHERE id = $1`, [req.studentId]);
       if (!r.rows.length) return res.status(404).json({ error: 'Élève introuvable' });
-      let { total, used, kalam_quota_date } = r.rows[0];
+      let { total, used, kalam_quota_date, trial } = r.rows[0];
       const today = new Date().toISOString().slice(0, 10);
-      // reset quotidien
-      if (!kalam_quota_date || kalam_quota_date.toISOString().slice(0,10) !== today) {
+      // Élève en essai : 1 min 30 offerte une seule fois (jamais remise à zéro)
+      if (trial) total = KALAM_TRIAL_SECONDS;
+      // reset quotidien — PAS pour l'essai : le temps consommé reste consommé
+      if (!trial && (!kalam_quota_date || kalam_quota_date.toISOString().slice(0,10) !== today)) {
         used = 0;
         await pool.query('UPDATE students SET kalam_seconds_used = 0, kalam_quota_date = $2 WHERE id = $1', [req.studentId, today]);
       }
       const unlimited = total === -1;
-      res.json({ unlimited, total, used, remaining: unlimited ? 999999 : Math.max(0, total - used) });
+      res.json({ unlimited, total, used, trial, remaining: unlimited ? 999999 : Math.max(0, total - used) });
     } catch (err) { console.error('[oustaz/quota]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
 
   // ── Temps Kalam : l'élève consomme des secondes (appelé pendant la conversation) ──
   router.post('/api/oustaz/quota/consume', opts.requireStudentAuth, async (req, res) => {
     try {
+      await schemaReady;
       const seconds = Math.max(0, Math.min(120, parseInt(req.body.seconds, 10) || 0));
       const today = new Date().toISOString().slice(0, 10);
+      // Essai : on cumule sans jamais remettre à zéro. Sinon : cumul sur la journée.
       const r = await pool.query(
         `UPDATE students
-         SET kalam_seconds_used = CASE WHEN kalam_quota_date = $3 THEN COALESCE(kalam_seconds_used,0) + $2 ELSE $2 END,
+         SET kalam_seconds_used = CASE WHEN COALESCE(kalam_trial,false) OR kalam_quota_date = $3 THEN COALESCE(kalam_seconds_used,0) + $2 ELSE $2 END,
              kalam_quota_date = $3
          WHERE id = $1
-         RETURNING COALESCE(kalam_seconds_total,180) AS total, COALESCE(kalam_seconds_used,0) AS used`,
-        [req.studentId, seconds, today]);
-      const { total, used } = r.rows[0];
+         RETURNING CASE WHEN COALESCE(kalam_trial,false) THEN $4::int ELSE COALESCE(kalam_seconds_total,180) END AS total,
+                   COALESCE(kalam_seconds_used,0) AS used, COALESCE(kalam_trial,false) AS trial`,
+        [req.studentId, seconds, today, KALAM_TRIAL_SECONDS]);
+      const { total, used, trial } = r.rows[0];
       const unlimited = total === -1;
-      res.json({ unlimited, remaining: unlimited ? 999999 : Math.max(0, total - used) });
+      res.json({ unlimited, trial, remaining: unlimited ? 999999 : Math.max(0, total - used) });
     } catch (err) { console.error('[oustaz/quota/consume]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
 
@@ -458,11 +478,12 @@ TON STYLE :
   // body: { seconds: nombre } ou { minutes: nombre } ou { unlimited: true }
   router.put('/api/admin/students/:id/kalam-time', opts.requireAdmin, async (req, res) => {
     try {
+      await schemaReady;
       let total;
       if (req.body.unlimited) total = -1;
       else if (req.body.minutes !== undefined) total = Math.max(0, parseInt(req.body.minutes, 10) || 0) * 60;
       else total = Math.max(0, parseInt(req.body.seconds, 10) || 0);
-      await pool.query('UPDATE students SET kalam_seconds_total = $2 WHERE id = $1', [req.params.id, total]);
+      await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = $1`, [req.params.id, total]);
       res.json({ success: true, kalam_seconds_total: total });
     } catch (err) { console.error('[admin/kalam-time]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -478,13 +499,15 @@ TON STYLE :
   // ── Temps Kalam : vue d'ensemble pour le gérant (tous les élèves + leur temps) ──
   router.get('/api/admin/kalam/times', opts.requireAdmin, async (req, res) => {
     try {
+      await schemaReady;
       const r = await pool.query(`
         SELECT id, nom, prenom, kounia, email,
-               COALESCE(kalam_seconds_total, 180) AS total,
-               CASE WHEN kalam_quota_date = CURRENT_DATE THEN COALESCE(kalam_seconds_used, 0) ELSE 0 END AS used_today
+               CASE WHEN COALESCE(kalam_trial, false) THEN $1::int ELSE COALESCE(kalam_seconds_total, 180) END AS total,
+               COALESCE(kalam_trial, false) AS trial,
+               CASE WHEN COALESCE(kalam_trial, false) OR kalam_quota_date = CURRENT_DATE THEN COALESCE(kalam_seconds_used, 0) ELSE 0 END AS used_today
         FROM students
         WHERE COALESCE(validation_status, '') NOT IN ('rejected', 'refuse')
-        ORDER BY nom NULLS LAST, prenom NULLS LAST`);
+        ORDER BY nom NULLS LAST, prenom NULLS LAST`, [KALAM_TRIAL_SECONDS]);
       res.json(r.rows);
     } catch (err) { console.error('[admin/kalam/times]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -493,6 +516,7 @@ TON STYLE :
   // body: { student_ids: [..], minutes: n } ou { student_ids, unlimited: true } ou { student_ids, disable: true }
   router.post('/api/admin/kalam/times/bulk', opts.requireAdmin, async (req, res) => {
     try {
+      await schemaReady;
       const ids = (Array.isArray(req.body.student_ids) ? req.body.student_ids : [])
         .map(x => parseInt(x, 10)).filter(n => Number.isInteger(n) && n > 0);
       if (!ids.length) return res.status(400).json({ error: 'Aucun élève sélectionné.' });
@@ -504,7 +528,7 @@ TON STYLE :
         if (isNaN(m) || m < 0) return res.status(400).json({ error: 'Nombre de minutes invalide.' });
         total = m * 60;
       }
-      const r = await pool.query('UPDATE students SET kalam_seconds_total = $2 WHERE id = ANY($1)', [ids, total]);
+      const r = await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = ANY($1)`, [ids, total]);
       res.json({ success: true, updated: r.rowCount, kalam_seconds_total: total });
     } catch (err) { console.error('[admin/kalam/bulk]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -556,6 +580,7 @@ TON STYLE :
   // Gérant : attribuer un forfait à un élève (création d'un paiement, payé ou non)
   router.post('/api/admin/kalam/assign', opts.requireAdmin, async (req, res) => {
     try {
+      await schemaReady;
       const { student_id, package_id, payment_status } = req.body;
       if (!student_id || !package_id) return res.status(400).json({ error: 'student_id et package_id requis' });
       const pk = await pool.query('SELECT * FROM kalam_packages WHERE id = $1', [package_id]);
@@ -569,7 +594,7 @@ TON STYLE :
         [student_id, package_id, p.minutes_per_day, p.price_euros, paid ? 'paid' : 'unpaid']);
       // Si payé, appliquer immédiatement le temps Kalam à l'élève
       if (paid) {
-        await pool.query('UPDATE students SET kalam_seconds_total = $2 WHERE id = $1',
+        await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = $1`,
           [student_id, p.minutes_per_day === -1 ? -1 : p.minutes_per_day * 60]);
       }
       res.json(r.rows[0]);
@@ -579,6 +604,7 @@ TON STYLE :
   // Gérant : valider/dévalider un paiement Kalam existant
   router.patch('/api/admin/kalam/payments/:id', opts.requireAdmin, async (req, res) => {
     try {
+      await schemaReady;
       const paid = req.body.payment_status === 'paid';
       const pay = await pool.query('SELECT * FROM kalam_payments WHERE id = $1', [req.params.id]);
       if (!pay.rows.length) return res.status(404).json({ error: 'Paiement introuvable' });
@@ -591,8 +617,14 @@ TON STYLE :
          WHERE id = $1`,
         [req.params.id, paid ? 'paid' : 'unpaid']);
       // Appliquer ou retirer le temps Kalam
-      await pool.query('UPDATE students SET kalam_seconds_total = $2 WHERE id = $1',
-        [p.student_id, paid ? (p.minutes_per_day === -1 ? -1 : p.minutes_per_day * 60) : 180]);
+      if (paid) {
+        await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = $1`,
+          [p.student_id, p.minutes_per_day === -1 ? -1 : p.minutes_per_day * 60]);
+      } else {
+        // Paiement retiré : retour à l'essai gratuit (1 min 30, une seule fois)
+        await pool.query('UPDATE students SET kalam_seconds_total = $2, kalam_seconds_used = 0, kalam_trial = true WHERE id = $1',
+          [p.student_id, KALAM_TRIAL_SECONDS]);
+      }
       res.json({ success: true });
     } catch (err) { console.error('[admin/kalam/pay-update]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
