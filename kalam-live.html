@@ -141,8 +141,8 @@ body.speaking .orb{box-shadow:0 0 0 8px rgba(46,139,87,0.6),0 8px 52px rgba(46,1
   </div>
   <div class="chip-divider"></div>
   <div class="chip-group" role="group" aria-label="Professeur">
-    <button class="chip prof on" data-gender="homme"><img class="chip-av" src="/images/kalam-oustaz-poster.jpg" alt=""> Oustaz</button>
-    <button class="chip prof" data-gender="femme"><img class="chip-av" src="/images/kalam-oustaza-poster.jpg" alt=""> Oustaza</button>
+    <button class="chip prof on" data-gender="homme"><img class="chip-av" src="/images/kalam-oustaz-poster.jpg?v=2" alt=""> Oustaz</button>
+    <button class="chip prof" data-gender="femme"><img class="chip-av" src="/images/kalam-oustaza-poster.jpg?v=2" alt=""> Oustaza</button>
   </div>
 </div>
 
@@ -158,7 +158,7 @@ body.speaking .orb{box-shadow:0 0 0 8px rgba(46,139,87,0.6),0 8px 52px rgba(46,1
       </svg>
       <button class="orb" id="orb" aria-label="Professeur">
         <span class="halo"></span>
-        <img class="face" id="orbFace" src="/images/kalam-oustaz-poster.jpg" alt="">
+        <img class="face" id="orbFace" src="/images/kalam-oustaz-poster.jpg?v=2" alt="">
         <video class="base" id="orbListen" muted loop playsinline preload="auto" aria-hidden="true"></video>
         <video class="over" id="orbThink" muted loop playsinline preload="auto" aria-hidden="true"></video>
         <video class="over" id="orbTalk" muted loop playsinline preload="auto" aria-hidden="true"></video>
@@ -209,10 +209,10 @@ body.speaking .orb{box-shadow:0 0 0 8px rgba(46,139,87,0.6),0 8px 52px rgba(46,1
 
 <script>
 const $ = id => document.getElementById(id);
-const IMG_OUSTAZ='/images/kalam-oustaz-poster.jpg';
-const IMG_OUSTAZA='/images/kalam-oustaza-poster.jpg';
+const IMG_OUSTAZ='/images/kalam-oustaz-poster.jpg?v=2';
+const IMG_OUSTAZA='/images/kalam-oustaza-poster.jpg?v=2';
 const VID_OUSTAZ={listen:'/images/kalam-oustaz-listen.mp4',think:'/images/kalam-oustaz-think.mp4',talk:'/images/kalam-oustaz-talk.mp4'};
-const VID_OUSTAZA={listen:'/images/kalam-oustaza-listen.mp4',think:'/images/kalam-oustaza-think.mp4',talk:'/images/kalam-oustaza-talk.mp4'};
+const VID_OUSTAZA={listen:'/images/kalam-oustaza-listen.mp4?v=2',think:'/images/kalam-oustaza-think.mp4',talk:'/images/kalam-oustaza-talk.mp4'};
 
 let token=null, student=null;
 let lang='fr', level='debutant', teacherGender='homme';
