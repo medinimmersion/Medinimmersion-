@@ -66,13 +66,16 @@ main{flex:1;display:flex;flex-direction:column;min-height:0;}
 .ctrl:active{transform:scale(0.94);}
 .ctrl.muted{background:#C84637;border-color:#C84637;}
 .ctrl-label{font-size:0.7rem;color:var(--ink-faint);text-align:center;margin-top:0.25rem;}
-.orb-wrap{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;}
+.orb-wrap{position:relative;width:196px;height:196px;display:flex;align-items:center;justify-content:center;}
 .ring{position:absolute;inset:0;transform:rotate(-90deg);}
 .ring circle{fill:none;stroke-width:3;}
 .ring .track{stroke:rgba(255,255,255,0.12);}
 .ring .left{stroke:var(--gold-light);stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
-.orb{width:126px;height:126px;border-radius:50%;border:none;cursor:pointer;position:relative;overflow:hidden;padding:0;background:var(--cream);box-shadow:0 6px 30px rgba(212,168,67,0.4);display:flex;align-items:center;justify-content:center;transition:transform 0.2s,box-shadow 0.3s;}
+.orb{width:168px;height:168px;border-radius:50%;border:none;cursor:pointer;position:relative;overflow:hidden;padding:0;background:var(--cream);box-shadow:0 6px 30px rgba(212,168,67,0.4);display:flex;align-items:center;justify-content:center;transition:transform 0.2s,box-shadow 0.3s;}
 .orb .face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:var(--cream);}
+.orb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:transparent;pointer-events:none;}
+.orb video.over{opacity:0;transition:opacity 0.22s linear;}
+.orb video.over.on{opacity:1;}
 .orb:active{transform:scale(0.97);}
 .orb .halo{position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(212,168,67,0.5);opacity:0;z-index:3;}
 body.listening .orb .halo{animation:halo 1.6s ease-out infinite;}
@@ -96,6 +99,14 @@ body.speaking .orb{box-shadow:0 0 0 8px rgba(46,139,87,0.6),0 8px 52px rgba(46,1
 .panel .err{display:none;background:#FDECEC;color:#B3261E;border:1px solid #F5C6C2;border-radius:10px;padding:0.6rem 0.9rem;font-size:0.82rem;margin-bottom:0.7rem;}
 .panel button{width:100%;padding:0.9rem;border:none;border-radius:50px;background:var(--green);color:#fff;font-family:inherit;font-weight:700;font-size:0.95rem;cursor:pointer;}
 .panel a{color:var(--green);font-size:0.82rem;}
+/* Proposition de forfait (fin de l'essai gratuit) */
+.panel .plan{display:flex;justify-content:space-between;align-items:center;gap:0.6rem;width:100%;text-align:left;padding:0.8rem 1rem;margin-bottom:0.55rem;border-radius:14px;border:1.5px solid #E2D9BE;background:#fff;color:#1A1A1A;font-family:inherit;cursor:pointer;}
+.panel .plan b{color:var(--green-deep);font-size:0.95rem;display:block;}
+.panel .plan small{color:#5A5247;font-size:0.76rem;}
+.panel .plan .pr{font-weight:800;color:var(--green);white-space:nowrap;}
+.panel .plan:active{border-color:var(--gold);}
+.panel button.ghost{background:transparent;color:var(--green);font-weight:600;margin-top:0.3rem;}
+.panel a.paybtn{display:block;padding:0.9rem;border-radius:50px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--green-deep);font-weight:800;font-size:0.95rem;text-decoration:none;margin-bottom:0.6rem;}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 </style>
 </head>
@@ -130,8 +141,8 @@ body.speaking .orb{box-shadow:0 0 0 8px rgba(46,139,87,0.6),0 8px 52px rgba(46,1
   </div>
   <div class="chip-divider"></div>
   <div class="chip-group" role="group" aria-label="Professeur">
-    <button class="chip prof on" data-gender="homme"><img class="chip-av" src="/images/Screenshot_2026-04-27-16-48-14-857_com.openai.chatgpt-edit.jpg" alt=""> Oustaz</button>
-    <button class="chip prof" data-gender="femme"><img class="chip-av" src="/images/Screenshot_2026-04-27-17-17-11-656_com.openai.chatgpt-edit.jpg" alt=""> Oustaza</button>
+    <button class="chip prof on" data-gender="homme"><img class="chip-av" src="/images/kalam-oustaz-poster.jpg" alt=""> Oustaz</button>
+    <button class="chip prof" data-gender="femme"><img class="chip-av" src="/images/kalam-oustaza-poster.jpg" alt=""> Oustaza</button>
   </div>
 </div>
 
@@ -147,7 +158,10 @@ body.speaking .orb{box-shadow:0 0 0 8px rgba(46,139,87,0.6),0 8px 52px rgba(46,1
       </svg>
       <button class="orb" id="orb" aria-label="Professeur">
         <span class="halo"></span>
-        <img class="face" id="orbFace" src="/images/Screenshot_2026-04-27-16-48-14-857_com.openai.chatgpt-edit.jpg" alt="">
+        <img class="face" id="orbFace" src="/images/kalam-oustaz-poster.jpg" alt="">
+        <video class="base" id="orbListen" muted loop playsinline preload="auto" aria-hidden="true"></video>
+        <video class="over" id="orbThink" muted loop playsinline preload="auto" aria-hidden="true"></video>
+        <video class="over" id="orbTalk" muted loop playsinline preload="auto" aria-hidden="true"></video>
       </button>
     </div>
     <div class="controls" id="controls" style="display:none;">
@@ -180,10 +194,25 @@ body.speaking .orb{box-shadow:0 0 0 8px rgba(46,139,87,0.6),0 8px 52px rgba(46,1
   </div>
 </div>
 
+<!-- Fin de l'essai gratuit : proposition de forfait -->
+<div class="overlay" id="planOverlay" style="display:none;">
+  <div class="panel">
+    <div class="ar-line">بَارَكَ اللَّهُ فِيكَ</div>
+    <h1 id="planTitle">Ton essai est terminé</h1>
+    <p id="planText">Tu as utilisé ta minute et demie offerte. Pour continuer à pratiquer l'arabe à voix haute avec Kalam, choisis ton forfait (sans engagement, valable 30 jours).</p>
+    <div class="err" id="planErr"></div>
+    <div id="planList"></div>
+    <div id="planDone" style="display:none;"></div>
+    <button class="ghost" id="planClose">Plus tard</button>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
-const IMG_OUSTAZ='/images/Screenshot_2026-04-27-16-48-14-857_com.openai.chatgpt-edit.jpg';
-const IMG_OUSTAZA='/images/Screenshot_2026-04-27-17-17-11-656_com.openai.chatgpt-edit.jpg';
+const IMG_OUSTAZ='/images/kalam-oustaz-poster.jpg';
+const IMG_OUSTAZA='/images/kalam-oustaza-poster.jpg';
+const VID_OUSTAZ={listen:'/images/kalam-oustaz-listen.mp4',think:'/images/kalam-oustaz-think.mp4',talk:'/images/kalam-oustaz-talk.mp4'};
+const VID_OUSTAZA={listen:'/images/kalam-oustaza-listen.mp4',think:'/images/kalam-oustaza-think.mp4',talk:'/images/kalam-oustaza-talk.mp4'};
 
 let token=null, student=null;
 let lang='fr', level='debutant', teacherGender='homme';
@@ -191,14 +220,52 @@ let ws=null, running=false, readyWatch=null, micMuted=false;
 let micCtx=null, micStream=null, micProc=null, micSrc=null;
 let outCtx=null, playHead=0, scheduled=[];
 let secondsLeft=180, totalSeconds=180, unlimited=false, tickInt=null, consumeBuffer=0;
+let isTrial=false, plansCache=null;
 let lastUserInputTime=0, modelResponseStartTime=0;
 
 function PERSONA(){
   return teacherGender==='femme'
-    ? {name:'Oustaza Oum Adam', gender:'femme', img:IMG_OUSTAZA, ar:'الأستاذة'}
-    : {name:'Oustaz Abou Adam', gender:'homme', img:IMG_OUSTAZ, ar:'الأستاذ'};
+    ? {name:'Oustaza Oum Adam', gender:'femme', img:IMG_OUSTAZA, vid:VID_OUSTAZA, ar:'الأستاذة'}
+    : {name:'Oustaz Abou Adam', gender:'homme', img:IMG_OUSTAZ, vid:VID_OUSTAZ, ar:'الأستاذ'};
 }
-function applyPersona(){ const p=PERSONA(); $('orbFace').src=p.img; $('personaName').textContent=p.name; }
+function applyPersona(){
+  const p=PERSONA(); $('orbFace').src=p.img; $('personaName').textContent=p.name;
+  const vl=$('orbListen'), vk=$('orbThink'), vt=$('orbTalk');
+  if(vl.getAttribute('data-src')!==p.vid.listen){
+    vl.setAttribute('data-src',p.vid.listen);
+    vl.src=p.vid.listen; vk.src=p.vid.think; vt.src=p.vid.talk;
+    vk.className='over'; vt.className='over'; try{ vk.pause(); vt.pause(); }catch{}
+  }
+  avPlay(vl);
+}
+// ── Avatar vidéo : 3 attitudes (écoute / réfléchit / parle). La bouche ne bouge que quand la voix de l'IA parle ──
+function avPlay(v){ try{ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch{} }
+let outAn=null, outBuf=null, avHold=0, avLast=0, avOff={think:0,talk:0};
+function avSet(v,name,on,now){
+  if(on){ avOff[name]=0; if(v.className!=='over on') v.className='over on'; if(v.paused) avPlay(v); }
+  else { if(v.className!=='over') { v.className='over'; avOff[name]=now; }
+         else if(avOff[name] && now-avOff[name]>450 && !v.paused){ try{ v.pause(); }catch{} avOff[name]=0; } }
+}
+function avatarLoop(now){
+  const vl=$('orbListen'), vk=$('orbThink'), vt=$('orbTalk');
+  const dt=Math.min(0.1,Math.max(0.001,(now-avLast)/1000)); avLast=now;
+  const cls=document.body.classList, speaking=cls.contains('speaking'), thinking=cls.contains('thinking');
+  let lvl=0;
+  if(outAn && speaking){
+    outAn.getByteTimeDomainData(outBuf);
+    let sum=0; for(let i=0;i<outBuf.length;i++){ const x=(outBuf[i]-128)/128; sum+=x*x; }
+    lvl=Math.sqrt(sum/outBuf.length);
+  }
+  if(lvl>0.02) avHold=0.7; else avHold-=dt;
+  const talking=speaking && avHold>0;
+  if(talking) vt.playbackRate=Math.max(0.8,Math.min(1.4,0.8+lvl*3));
+  avSet(vk,'think',thinking && !talking,now);
+  avSet(vt,'talk',talking,now);
+  if(vl.paused && !document.hidden) avPlay(vl);
+  requestAnimationFrame(avatarLoop);
+}
+requestAnimationFrame(avatarLoop);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ $('orbListen').pause(); $('orbThink').pause(); $('orbTalk').pause(); }catch{} } else avPlay($('orbListen')); });
 function setStatus(t,cls){ const s=$('status'); s.textContent=t; s.className='status'+(cls?' '+cls:''); }
 function setBodyState(st){ document.body.className=(running?'live ':'')+(st||''); }
 function dbg(t){ $('dbg').textContent=t; }
@@ -243,7 +310,7 @@ async function loadQuota(){
   try{
     const r=await fetch('/api/oustaz/quota',{headers:{'Authorization':'Bearer '+token}});
     const d=await r.json();
-    unlimited=!!d.unlimited; totalSeconds=d.total>0?d.total:180; secondsLeft=unlimited?999999:d.remaining;
+    unlimited=!!d.unlimited; totalSeconds=d.total>0?d.total:180; secondsLeft=unlimited?999999:d.remaining; isTrial=!!d.trial;
   }catch{ unlimited=false; totalSeconds=180; secondsLeft=180; }
   drawTimer();
 }
@@ -265,7 +332,41 @@ function startTick(){
 }
 function stopTick(){ clearInterval(tickInt); tickInt=null; if(consumeBuffer>0){ pushConsume(consumeBuffer); consumeBuffer=0; } }
 async function pushConsume(sec){ if(!sec)return; try{ await fetch('/api/oustaz/quota/consume',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({seconds:sec})}); }catch{} }
-function endOfQuota(){ stop(); setStatus('Session terminée — à bientôt in shâ Allah !'); $('hintline').textContent='Tu as utilisé tout ton temps Kalam. Contacte ton école pour en obtenir davantage.'; }
+function endOfQuota(){
+  stop(); setStatus('Session terminée — à bientôt in shâ Allah !');
+  if(isTrial){ $('hintline').textContent='Ton essai gratuit est terminé. Choisis ton forfait pour continuer.'; showPlans(); return; }
+  $('hintline').textContent='Tu as utilisé tout ton temps Kalam. Contacte ton école pour en obtenir davantage.';
+}
+
+// ── Fin de l'essai gratuit : proposition de forfait ──
+const escH=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>Number(n).toFixed(2).replace('.',',')+' €';
+async function showPlans(){
+  $('planOverlay').style.display='flex';
+  $('planErr').style.display='none'; $('planDone').style.display='none'; $('planList').style.display='block';
+  $('planTitle').textContent='Ton essai est terminé'; $('planText').style.display='block';
+  try{
+    if(!plansCache){ const r=await fetch('/api/kalam/packages'); plansCache=await r.json(); }
+    if(!Array.isArray(plansCache)||!plansCache.length) throw new Error('vide');
+    $('planList').innerHTML=plansCache.map(p=>`<button class="plan" data-id="${p.id}"><span><b>${escH(p.name)}</b><small>${p.minutes_per_day===-1?'Illimité':p.minutes_per_day+' min par jour'} · 30 jours</small></span><span class="pr">${eur(p.price_euros)}</span></button>`).join('');
+    $('planList').querySelectorAll('.plan').forEach(b=>b.onclick=()=>choosePlan(parseInt(b.dataset.id,10)));
+  }catch{
+    $('planList').innerHTML='<p>Les forfaits ne se chargent pas pour le moment. Contacte ton école pour activer ton forfait.</p>';
+  }
+}
+async function choosePlan(id){
+  const err=$('planErr'); err.style.display='none';
+  try{
+    const r=await fetch('/api/kalam/subscribe',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({package_id:id})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||'Erreur — réessaie.');
+    $('planList').style.display='none'; $('planText').style.display='none';
+    $('planTitle').textContent='Presque terminé !';
+    $('planDone').innerHTML=`<p>Forfait <b>${escH(d.package.name)}</b> — <b>${eur(d.total)}</b>.<br>Règle-le via PayPal : ton forfait est activé dès que l'école confirme la réception (généralement sous 24 h).</p><a class="paybtn" href="${escH(d.paypal)}" target="_blank" rel="noopener">💳 Payer via PayPal</a>`;
+    $('planDone').style.display='block';
+  }catch(e){ err.textContent=e.message; err.style.display='block'; }
+}
+$('planClose').onclick=()=>{ $('planOverlay').style.display='none'; };
 
 // ── Chips ──
 document.querySelectorAll('.chip.lang').forEach(b=>b.onclick=()=>{ if(running)return; document.querySelectorAll('.chip.lang').forEach(x=>x.classList.remove('on')); b.classList.add('on'); lang=b.dataset.lang; });
@@ -283,14 +384,19 @@ function downsampleTo16k(f32, srcRate){
 function b64FromBuf(buf){ const bytes=new Uint8Array(buf); let bin=''; const CH=0x8000; for(let i=0;i<bytes.length;i+=CH){ bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH)); } return btoa(bin); }
 function int16FromB64(b64){ const bin=atob(b64); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new Int16Array(bytes.buffer); }
 
-function ensureOut(){ if(!outCtx){ outCtx=new (window.AudioContext||window.webkitAudioContext)(); playHead=outCtx.currentTime; } }
+function ensureOut(){
+  if(!outCtx){
+    outCtx=new (window.AudioContext||window.webkitAudioContext)(); playHead=outCtx.currentTime;
+    outAn=outCtx.createAnalyser(); outAn.fftSize=512; outBuf=new Uint8Array(outAn.fftSize); outAn.connect(outCtx.destination);
+  }
+}
 function playChunk(i16){
   ensureOut();
   const f32=new Float32Array(i16.length);
   for(let k=0;k<i16.length;k++) f32[k]=i16[k]/32768;
   const buf=outCtx.createBuffer(1,f32.length,24000);
   buf.getChannelData(0).set(f32);
-  const src=outCtx.createBufferSource(); src.buffer=buf; src.connect(outCtx.destination);
+  const src=outCtx.createBufferSource(); src.buffer=buf; src.connect(outAn||outCtx.destination);
   const now=outCtx.currentTime; if(playHead<now) playHead=now;
   src.start(playHead); playHead+=buf.duration;
   scheduled.push(src);

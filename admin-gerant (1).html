@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Espace Gérant — Médin'Immersion</title>
+<link rel="canonical" href="https://medinimmersion.com/admin-gerant">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png">
+<style>
+:root{--green-deep:#0F3D26;--green:#1B5E3A;--green-soft:#226C44;--gold:#B8953A;--gold-light:#D4A843;--gold-pale:#F0E0A8;--cream:#FDFAF3;--cream-2:#F5EFDD;--beige:#E7DCBE;--text:#1A1A1A;--muted:#5A5247;--white:#fff;--ok:#1E8E54;--okbg:#E6F4EC;--warn:#C08A18;--warnbg:#FBF1D8;--bad:#C0392B;--badbg:#FBE9E7;--info:#2563A8;--infobg:#E7F0FB;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);}
+.ar{font-family:'Amiri',serif;}
+a{color:inherit;}
+.top{background:var(--green-deep);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0.7rem 1rem;position:sticky;top:0;z-index:30;}
+.top .brand{display:flex;align-items:center;gap:0.55rem;}
+.top .brand img{height:30px;background:#fff;border-radius:7px;padding:3px 6px;}
+.top .brand b{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;}
+.top .brand b span{color:var(--gold-light);}
+.logout{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;font-family:inherit;font-size:0.8rem;font-weight:600;padding:0.45rem 0.9rem;border-radius:50px;cursor:pointer;}
+.logout:hover{background:rgba(255,255,255,0.18);}
+.wrap{max-width:1100px;margin:0 auto;padding:1rem;}
+.hero-card{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--green) 0%,var(--green-deep) 100%);border-radius:26px;padding:1.9rem 2rem;color:var(--white);margin-bottom:1.1rem;box-shadow:0 16px 44px rgba(15,61,38,0.25);}
+.hero-glow{position:absolute;top:-80px;right:-50px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,0.20),transparent 68%);pointer-events:none;}
+.hero-label{position:relative;color:var(--gold-light);font-size:0.72rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:0.7rem;}
+.hero-title{position:relative;font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,5vw,2.7rem);font-weight:700;line-height:1.05;margin-bottom:0.35rem;color:var(--white);}
+.hero-sub{position:relative;color:rgba(255,255,255,0.72);font-size:0.92rem;line-height:1.5;margin-bottom:1.3rem;}
+.hero-stats{position:relative;display:flex;gap:2rem;flex-wrap:wrap;}
+.hstat-val{font-family:'Cormorant Garamond',serif;font-size:2.1rem;font-weight:700;color:var(--gold-light);line-height:1;}
+.hstat-lbl{color:rgba(255,255,255,0.6);font-size:0.78rem;margin-top:0.25rem;}
+@media(max-width:768px){.hero-card{padding:1.5rem 1.4rem;}.hero-stats{gap:1.3rem;}}
+.tabs{display:flex;gap:0.4rem;overflow-x:auto;padding-bottom:0.4rem;margin-bottom:1rem;-webkit-overflow-scrolling:touch;}
+.tab{flex:0 0 auto;background:#fff;border:1px solid var(--beige);color:var(--muted);font-family:inherit;font-size:0.8rem;font-weight:600;padding:0.55rem 0.95rem;border-radius:50px;cursor:pointer;white-space:nowrap;transition:all 0.15s;}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff;}
+.tab.gold.on{background:var(--gold);border-color:var(--gold);color:var(--green-deep);}
+.panel{display:none;background:#fff;border:1px solid var(--beige);border-radius:16px;padding:1.1rem;}
+.panel.on{display:block;animation:fade 0.2s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.panel h2{font-family:'Cormorant Garamond',serif;color:var(--green-deep);font-size:1.5rem;margin-bottom:0.2rem;}
+.panel .sub{color:var(--muted);font-size:0.85rem;margin-bottom:1rem;}
+.search{width:100%;padding:0.7rem 0.95rem;border:1.5px solid var(--beige);border-radius:11px;font-family:inherit;font-size:0.9rem;margin-bottom:0.9rem;background:var(--cream);}
+.search:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+.row{border:1px solid var(--beige);border-radius:12px;padding:0.85rem;margin-bottom:0.7rem;background:var(--cream);}
+.row .r-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.6rem;}
+.row .name{font-weight:700;font-size:0.98rem;color:var(--green-deep);}
+.row .meta{font-size:0.78rem;color:var(--muted);margin-top:0.2rem;line-height:1.5;}
+.badge{font-size:0.68rem;font-weight:700;padding:0.22rem 0.6rem;border-radius:50px;white-space:nowrap;}
+.b-ok{background:var(--okbg);color:var(--ok);}
+.b-warn{background:var(--warnbg);color:var(--warn);}
+.b-bad{background:var(--badbg);color:var(--bad);}
+.b-info{background:var(--infobg);color:var(--info);}
+.acts{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.7rem;}
+.btn{font-family:inherit;font-size:0.76rem;font-weight:600;padding:0.45rem 0.8rem;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:0.3rem;}
+.btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:var(--green-deep);}
+.btn-gold{background:var(--gold);color:var(--green-deep);}.btn-gold:hover{background:var(--gold-light);}
+.btn-soft{background:#fff;border:1px solid var(--beige);color:var(--text);}
+.btn-info{background:var(--infobg);color:var(--info);}
+.btn-ok{background:var(--okbg);color:var(--ok);}
+.btn-bad{background:var(--badbg);color:var(--bad);}
+.empty{text-align:center;color:var(--muted);font-size:0.88rem;padding:2rem 1rem;}
+.loading{text-align:center;color:var(--muted);font-size:0.85rem;padding:1.5rem;}
+.perm{display:flex;align-items:center;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid var(--beige);}
+.perm:last-child{border-bottom:none;}
+.perm .pl{font-size:0.85rem;}
+.toggle{width:44px;height:25px;border-radius:50px;background:#ccc;position:relative;cursor:pointer;border:none;transition:background 0.2s;flex:0 0 auto;}
+.toggle.on{background:var(--green);}
+.toggle::after{content:'';position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left 0.2s;}
+.toggle.on::after{left:22px;}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--green-deep);color:#fff;padding:0.7rem 1.2rem;border-radius:50px;font-size:0.85rem;font-weight:600;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.toast.show{opacity:1;}
+.login{position:fixed;inset:0;background:var(--green-deep);display:flex;align-items:center;justify-content:center;padding:1.25rem;z-index:60;}
+.login .box{background:var(--cream);border-radius:22px;padding:2rem 1.6rem;width:100%;max-width:370px;text-align:center;}
+.login img{height:48px;margin-bottom:0.8rem;}
+.login .tag{display:inline-block;background:var(--gold-pale);color:var(--gold);font-size:0.7rem;font-weight:700;letter-spacing:0.08em;padding:0.3rem 0.9rem;border-radius:50px;margin-bottom:0.8rem;}
+.login h1{font-family:'Cormorant Garamond',serif;color:var(--green-deep);font-size:1.9rem;margin-bottom:0.3rem;}
+.login p{font-size:0.85rem;color:var(--muted);margin-bottom:1.1rem;}
+.login input{width:100%;padding:0.85rem 1rem;border:1.5px solid var(--beige);border-radius:12px;font-family:inherit;font-size:0.95rem;margin-bottom:0.7rem;background:#fff;}
+.login input:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+.login button{width:100%;padding:0.9rem;border:none;border-radius:50px;background:var(--green);color:#fff;font-family:inherit;font-weight:700;font-size:0.95rem;cursor:pointer;}
+.login button:hover{background:var(--green-deep);}
+.login .err{display:none;background:var(--badbg);color:var(--bad);border-radius:10px;padding:0.6rem;font-size:0.82rem;margin-bottom:0.7rem;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <img src="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png" alt="">
+    <b>Espace <span>Gérant</span></b>
+  </div>
+  <button class="logout" id="logoutBtn">Déconnexion</button>
+</div>
+
+<div class="wrap" id="app" style="display:none;">
+  <div class="hero-card">
+    <div class="hero-glow"></div>
+    <div class="hero-label">Médin'Immersion — Administration</div>
+    <div class="hero-title">Mon école</div>
+    <div class="hero-sub">Vue d'ensemble de l'activité de l'école.</div>
+    <div class="hero-stats" id="stats"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab gold on" data-p="eleves">👥 Élèves</button>
+    <button class="tab" data-p="validation">✅ Validation</button>
+    <button class="tab" data-p="gratuits">🎁 Cours gratuits<span id="gratuitsCount"></span></button>
+    <button class="tab" data-p="profs">👨‍🏫 Professeurs</button>
+    <button class="tab" data-p="planning">🗓️ Planning</button>
+    <button class="tab" data-p="groupes">👥 Groupes</button>
+    <button class="tab" data-p="livres">📚 Livres</button>
+    <button class="tab" data-p="boutique">🛍️ Boutique</button>
+    <button class="tab" data-p="paiements">💶 Paiements</button>
+    <button class="tab" data-p="kalam">⏱️ Kalam</button>
+    <button class="tab" data-p="remu">💰 Rémunération</button>
+    <button class="tab" data-p="maint">🛠️ Maintenance</button>
+    <button class="tab" data-p="notifs">🔔 Notifications</button>
+  </div>
+
+  <div class="panel on" id="p-eleves">
+    <h2>Élèves</h2>
+    <p class="sub">Consulte, accède à l'espace de chaque élève et suis ses cours.</p>
+    <button class="btn btn-green" onclick="document.getElementById('newStudentForm').style.display='block'" style="margin-bottom:1rem;">➕ Créer un élève</button>
+    <div id="newStudentForm" style="display:none;background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <div style="display:flex;gap:0.5rem;">
+        <input class="search" id="nsPrenom" placeholder="Prénom *" style="flex:1;">
+        <input class="search" id="nsNom" placeholder="Nom *" style="flex:1;">
+      </div>
+      <input class="search" id="nsKounia" placeholder="Kounia (optionnel)">
+      <input class="search" id="nsEmail" type="email" placeholder="Email (email ou WhatsApp requis)">
+      <input class="search" id="nsWhatsapp" placeholder="WhatsApp (ex: +33612345678)">
+      <label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Genre</label>
+      <select class="search" id="nsGender"><option value="">— Genre —</option><option value="homme">Homme</option><option value="femme">Femme</option></select>
+      <input class="search" id="nsPwd" placeholder="Mot de passe (vide = généré automatiquement)">
+      <div class="acts">
+        <button class="btn btn-green" onclick="createStudent()">Créer l'élève</button>
+        <button class="btn btn-soft" onclick="document.getElementById('newStudentForm').style.display='none'">Annuler</button>
+      </div>
+      <div id="nsMsg" style="font-size:0.82rem;margin-top:0.5rem;"></div>
+    </div>
+    <input class="search" id="searchEleve" placeholder="Rechercher un élève (nom, email…)">
+    <div id="listEleves" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-validation">
+    <h2>Validation des inscriptions</h2>
+    <p class="sub">Valide ou refuse les nouvelles inscriptions en attente.</p>
+    <div id="listValidation" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-gratuits">
+    <h2>Cours gratuits (20 min de Coran)</h2>
+    <p class="sub">Demandes faites à l'inscription. « Confirmer » ouvre WhatsApp avec le message déjà écrit et prévient aussi l'élève par email. Les heures sont affichées dans le fuseau de l'élève, puis à Alger.</p>
+    <div id="listGratuits" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-profs">
+    <h2>Professeurs</h2>
+    <p class="sub">Gère les professeurs, leurs permissions et accède à leur espace.</p>
+    <div id="listProfs" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-boutique">
+    <h2>Boutique</h2>
+    <p class="sub">Gère les couvertures de tes niveaux et modifie les détails des documents.</p>
+    <button class="btn btn-green" onclick="openAddBookModal()" style="margin-bottom:1rem;">➕ Ajouter un livre</button>
+    <div id="listBoutique" class="loading">Chargement…</div>
+  </div>
+
+  <!-- Modal Ajouter un livre -->
+  <div id="addBookModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:50;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:#fff;border-radius:16px;padding:1.5rem;width:100%;max-width:450px;max-height:90vh;overflow-y:auto;">
+      <h3 style="color:var(--green-deep);margin-bottom:1rem;font-family:'Cormorant Garamond',serif;font-size:1.4rem;">Ajouter un livre</h3>
+      <input class="search" id="abName" placeholder="Nom du livre (ex: Niveau 1 - Introduction)">
+      <input class="search" id="abPrice" type="number" step="0.01" placeholder="Prix (€)">
+      <label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Couverture (image)</label>
+      <input class="search" id="abCover" type="file" accept="image/*" style="padding:0.4rem;">
+      <img id="abCoverPreview" style="max-width:100%;max-height:120px;border-radius:8px;margin:0.5rem 0;display:none;">
+      <textarea class="search" id="abDesc" placeholder="Description du livre" style="min-height:80px;"></textarea>
+      <div class="acts">
+        <button class="btn btn-green" onclick="saveNewBook()">Ajouter</button>
+        <button class="btn btn-soft" onclick="closeAddBookModal()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Éditer un livre -->
+  <div id="editBookModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:50;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:#fff;border-radius:16px;padding:1.5rem;width:100%;max-width:450px;max-height:90vh;overflow-y:auto;">
+      <h3 style="color:var(--green-deep);margin-bottom:1rem;font-family:'Cormorant Garamond',serif;font-size:1.4rem;">Éditer le livre</h3>
+      <input class="search" id="ebName" placeholder="Nom du livre">
+      <input class="search" id="ebPrice" type="number" step="0.01" placeholder="Prix (€)">
+      <label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Couverture (image)</label>
+      <input class="search" id="ebCover" type="file" accept="image/*" style="padding:0.4rem;">
+      <img id="ebCoverPreview" style="max-width:100%;max-height:120px;border-radius:8px;margin:0.5rem 0;">
+      <textarea class="search" id="ebDesc" placeholder="Description" style="min-height:80px;"></textarea>
+      <div class="acts">
+        <button class="btn btn-green" onclick="saveEditBook()">Enregistrer</button>
+        <button class="btn btn-soft" onclick="closeEditBookModal()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-paiements">
+    <h2>Paiements</h2>
+    <p class="sub">Suis et valide séparément les paiements des cours et de Kalam.</p>
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+      <button class="btn btn-green" id="paySubCours" onclick="switchPaySub('cours')">🎓 Cours</button>
+      <button class="btn btn-soft" id="paySubKalam" onclick="switchPaySub('kalam')">🎙️ Kalam</button>
+    </div>
+    <div id="paySubCoursBox">
+      <div id="listPaiements" class="loading">Chargement…</div>
+    </div>
+    <div id="paySubKalamBox" style="display:none;">
+      <button class="btn btn-gold" onclick="openAssignKalam()" style="margin-bottom:1rem;">➕ Attribuer un forfait Kalam</button>
+      <div id="assignKalamForm" style="display:none;background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+        <select class="search" id="akStudent"></select>
+        <select class="search" id="akPackage"></select>
+        <label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Statut</label>
+        <select class="search" id="akStatus"><option value="unpaid">En attente de paiement</option><option value="paid">Déjà payé (donne accès direct)</option></select>
+        <div class="acts"><button class="btn btn-green" onclick="assignKalam()">Attribuer</button><button class="btn btn-soft" onclick="document.getElementById('assignKalamForm').style.display='none'">Annuler</button></div>
+      </div>
+      <div id="listKalamPay" class="loading">Chargement…</div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-kalam">
+    <h2>Temps Kalam</h2>
+    <p class="sub">Suivi et limitation du temps de parole.</p>
+    
+    <!-- SECTION 1 : SUIVI DU TEMPS -->
+    <div style="margin-bottom:2rem;padding-bottom:2rem;border-bottom:2px solid var(--gold-pale);">
+      <h3 style="font-family:'Cormorant Garamond',serif;color:var(--green-deep);font-size:1.1rem;margin-bottom:0.8rem;">📊 Suivi du temps</h3>
+      <div id="kalam-temps-eleves-container"></div>
+    </div>
+
+    <!-- SECTION 2 : GESTION DES LIMITES -->
+    <div>
+      <h3 style="font-family:'Cormorant Garamond',serif;color:var(--green-deep);font-size:1.1rem;margin-bottom:0.8rem;">⚙️ Gérer les limites</h3>
+      <div style="background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="ktAll" style="width:18px;height:18px;accent-color:var(--green);"> Tout sélectionner
+          </label>
+          <span id="ktCount" style="font-size:0.8rem;color:var(--muted);">0 sélectionné</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-top:0.7rem;">
+          <input class="search" id="ktMinutes" type="number" min="0" placeholder="Minutes / jour" style="max-width:150px;margin:0;">
+          <button class="btn btn-green" onclick="bulkKalam('minutes')">✓ Appliquer aux sélectionnés</button>
+          <button class="btn btn-gold" onclick="bulkKalam('unlimited')">∞ Illimité</button>
+          <button class="btn btn-bad" onclick="bulkKalam('disable')">🚫 Désactiver Kalam</button>
+        </div>
+      </div>
+      <input class="search" id="searchKalam" placeholder="Rechercher un élève (nom, email…)">
+      <div id="listKalamTimes" class="loading">Chargement…</div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-remu">
+    <h2>Rémunération des professeurs</h2>
+    <p class="sub">Heures effectuées et montants par professeur.</p>
+    <div id="listRemu" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-maint">
+    <h2>Maintenance</h2>
+    <p class="sub">Ferme temporairement le site ou Kalam. Ton espace gérant et l'espace professeur restent toujours accessibles.</p>
+
+    <div style="background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <strong>🌐 Site public</strong>
+          <div class="sub" style="margin:0.25rem 0 0;">Accueil, cours, tarifs, inscription, boutique, blog, espace élève.</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="mSiteState" style="font-weight:600;margin-bottom:0.4rem;">…</div>
+          <button class="btn" id="mSiteBtn" onclick="toggleMaint('site')" disabled>Chargement…</button>
+        </div>
+      </div>
+      <div style="margin-top:0.9rem;">
+        <label class="sub" style="display:block;margin-bottom:0.3rem;">Texte affiché aux visiteurs — laisser vide pour le texte par défaut. Une ligne vide sépare deux paragraphes.</label>
+        <textarea id="mSiteMsg" class="search" rows="6" maxlength="2000" style="width:100%;resize:vertical;" placeholder="Ex. : Nous revenons lundi matin, in cha Allah."></textarea>
+        <label class="sub" style="display:block;margin:0.6rem 0 0.3rem;">Retour prévu le — laisser vide pour n'afficher aucun compte à rebours</label>
+        <input type="datetime-local" id="mSiteUntil" class="search" style="width:100%;">
+        <button class="btn" onclick="saveMaintMsg('site')" style="margin-top:0.5rem;">💾 Enregistrer</button>
+      </div>
+    </div>
+
+    <div style="background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <strong>💬 Kalam</strong>
+          <div class="sub" style="margin:0.25rem 0 0;">Uniquement l'assistant Kalam. Le reste du site continue de fonctionner.</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="mKalamState" style="font-weight:600;margin-bottom:0.4rem;">…</div>
+          <button class="btn" id="mKalamBtn" onclick="toggleMaint('kalam')" disabled>Chargement…</button>
+        </div>
+      </div>
+      <div style="margin-top:0.9rem;">
+        <label class="sub" style="display:block;margin-bottom:0.3rem;">Texte affiché aux visiteurs — laisser vide pour le texte par défaut. Une ligne vide sépare deux paragraphes.</label>
+        <textarea id="mKalamMsg" class="search" rows="6" maxlength="2000" style="width:100%;resize:vertical;" placeholder="Ex. : Kalam est en cours d'amélioration, retour dans la journée."></textarea>
+        <label class="sub" style="display:block;margin:0.6rem 0 0.3rem;">Retour prévu le — laisser vide pour n'afficher aucun compte à rebours</label>
+        <input type="datetime-local" id="mKalamUntil" class="search" style="width:100%;">
+        <button class="btn" onclick="saveMaintMsg('kalam')" style="margin-top:0.5rem;">💾 Enregistrer</button>
+      </div>
+    </div>
+
+    <div id="mMsg" style="margin-top:0.5rem;"></div>
+    <p class="sub" style="margin-top:1rem;">Le changement s'applique en une dizaine de secondes pour les visiteurs.</p>
+  </div>
+
+  <div class="panel" id="p-notifs">
+    <h2>🔔 Notifications</h2>
+    <p class="sub">Configure où tu veux recevoir les notifications des nouvelles inscriptions.</p>
+
+    <div style="background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <h3 style="margin-top:0;color:var(--green-deep);">📧 Email</h3>
+      <p class="sub">Les adresses email où tu recevras les notifications d'inscription. Tu peux en mettre plusieurs (5 maximum), séparées par une virgule.</p>
+      <div style="display:flex;gap:0.5rem;">
+        <input class="search" id="notifEmail" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="adresse1@gmail.com, adresse2@gmail.com" style="flex:1;">
+        <button class="btn btn-green" onclick="saveNotifEmail()" style="white-space:nowrap;">💾 Enregistrer</button>
+      </div>
+      <div id="emailMsg" style="margin-top:0.5rem;font-size:0.85rem;"></div>
+    </div>
+
+    <div style="background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <h3 style="margin-top:0;color:var(--green-deep);">💬 WhatsApp</h3>
+      <p class="sub">Le numéro WhatsApp du gérant. Pas encore actif : les alertes d'inscription arrivent par ntfy et par email. Format: +213612345678</p>
+      <div style="display:flex;gap:0.5rem;">
+        <input class="search" id="notifWhatsapp" type="tel" placeholder="+213612345678" style="flex:1;">
+        <button class="btn btn-green" onclick="saveNotifWhatsapp()" style="white-space:nowrap;">💾 Enregistrer</button>
+      </div>
+      <div id="whatsappMsg" style="margin-top:0.5rem;font-size:0.85rem;"></div>
+    </div>
+
+    <div style="background:#f0f7f0;border:1px solid var(--green);border-radius:12px;padding:1rem;">
+      <p class="sub" style="margin:0;"><strong>ℹ️ Info:</strong> Chaque nouvel inscrit reçoit un email de confirmation. Toi, tu reçois une alerte sur ton téléphone (ntfy) et un email aux adresses ci-dessus pour chaque inscription.</p>
+    </div>
+  </div>
+
+  <div class="panel" id="p-planning">
+    <h2>Planning</h2>
+    <p class="sub">Crée et consulte les cours programmés.</p>
+    <button class="btn btn-green" onclick="openNewCourse()" style="margin-bottom:1rem;">➕ Nouveau cours</button>
+    <div id="newCourseForm" style="display:none;background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <input class="search" id="cTitle" placeholder="Titre du cours (optionnel)">
+      <select class="search" id="cTeacher"></select>
+      <label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Élève(s) concerné(s)</label>
+      <select class="search" id="cStudents" multiple size="5" style="height:auto;"></select>
+      <div class="sub" style="margin:-0.4rem 0 0.7rem;">Maintiens appuyé pour sélectionner plusieurs élèves (cours en groupe).</div>
+      <select class="search" id="cType"><option value="arabe">Arabe</option><option value="coran">Coran</option><option value="double_immersion">Double immersion</option></select>
+      <label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Date du cours</label>
+      <input class="search" id="cDate" type="date">
+      <div style="display:flex;gap:0.5rem;">
+        <div style="flex:1;"><label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Début</label><input class="search" id="cStart" type="time"></div>
+        <div style="flex:1;"><label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Fin</label><input class="search" id="cEnd" type="time"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text);margin:0.7rem 0 0.3rem;">
+        <input type="checkbox" id="cRepeat" onchange="document.getElementById('cRepeatUntilWrap').style.display=this.checked?'block':'none'" style="width:auto;">
+        🔁 Se répète chaque semaine, même jour, même heure
+      </label>
+      <div id="cRepeatUntilWrap" style="display:none;">
+        <label style="font-size:0.78rem;color:var(--muted);font-weight:700;">Jusqu'au (inclus)</label>
+        <input class="search" id="cRepeatUntil" type="date">
+      </div>
+      <div class="acts"><button class="btn btn-green" onclick="createCourse()">Créer</button><button class="btn btn-soft" onclick="document.getElementById('newCourseForm').style.display='none'">Annuler</button></div>
+    </div>
+    <div id="listPlanning" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-groupes">
+    <h2>Groupes</h2>
+    <p class="sub">Crée des groupes et gère leurs élèves.</p>
+    <button class="btn btn-green" onclick="openNewGroup()" style="margin-bottom:1rem;">➕ Nouveau groupe</button>
+    <div id="newGroupForm" style="display:none;background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <input class="search" id="gName" placeholder="Nom du groupe">
+      <input class="search" id="gDesc" placeholder="Description (optionnel)">
+      <div class="acts"><button class="btn btn-green" onclick="createGroup()">Créer</button><button class="btn btn-soft" onclick="document.getElementById('newGroupForm').style.display='none'">Annuler</button></div>
+    </div>
+    <div id="listGroupes" class="loading">Chargement…</div>
+  </div>
+
+  <div class="panel" id="p-livres">
+    <h2>📚 Gestion des Livres</h2>
+    <p class="sub">Crée et gère les livres du programme. Tu peux enregistrer sans PDF — ajoute-le plus tard si besoin.</p>
+    
+    <button class="btn btn-green" onclick="showAddBookForm()" style="margin-bottom:1rem;">➕ Ajouter un livre</button>
+    
+    <div id="addBookForm" style="display:none;background:var(--cream);border:1px solid var(--beige);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <h3 style="margin-top:0;color:var(--green-deep);">Nouveau livre</h3>
+      
+      <div style="margin-bottom:0.8rem;">
+        <label style="font-size:0.78rem;color:var(--muted);font-weight:700;display:block;margin-bottom:0.3rem;">Nom du livre</label>
+        <input class="search" id="bookName" type="text" placeholder="Ex: Le Coran - Sourate Al-Fatiha" style="width:100%;">
+      </div>
+      
+      <div style="margin-bottom:0.8rem;">
+        <label style="font-size:0.78rem;color:var(--muted);font-weight:700;display:block;margin-bottom:0.3rem;">Niveau minimum</label>
+        <select class="search" id="bookLevel" style="width:100%;">
+          <option value="Débutant">Débutant</option>
+          <option value="Niveau 1">Niveau 1</option>
+          <option value="Niveau 2">Niveau 2</option>
+          <option value="Niveau 3">Niveau 3</option>
+          <option value="Niveau 4">Niveau 4</option>
+          <option value="Niveau 5">Niveau 5</option>
+        </select>
+      </div>
+      
+      <div style="margin-bottom:1rem;padding:0.8rem;background:#fff;border:1.5px dashed var(--beige);border-radius:8px;text-align:center;cursor:pointer;" id="pdfUploadArea" onclick="document.getElementById('bookPDF').click()">
+        <p style="margin:0;font-size:0.85rem;color:var(--muted);">📄 Clique pour ajouter un PDF (optionnel)</p>
+        <input id="bookPDF" type="file" accept="application/pdf" style="display:none;">
+        <span id="pdfFileName" style="font-size:0.8rem;color:var(--green);margin-top:0.3rem;"></span>
+      </div>
+      
+      <div id="addBookMsg" style="font-size:0.85rem;margin-bottom:0.8rem;color:var(--muted);"></div>
+      
+      <div style="display:flex;gap:0.6rem;">
+        <button class="btn btn-green" onclick="saveBook()" style="flex:1;">✅ Enregistrer</button>
+        <button class="btn btn-soft" onclick="hideAddBookForm()" style="flex:1;">❌ Annuler</button>
+      </div>
+    </div>
+    
+    <div id="booksList" style="margin-top:1rem;">
+      <div class="loading">Chargement des livres…</div>
+    </div>
+  </div>
+</div>
+
+<div class="login" id="login">
+  <div class="box">
+    <img src="https://pub-629428d185ca4960a0a73c850d32294b.r2.dev/company_83078/images/933a6647-1e04-4982-bc9f-b6d67608ce89.png" alt="">
+    <div class="tag">ADMINISTRATION</div>
+    <h1>Espace Gérant</h1>
+    <p>Accès réservé à l'administration de Médin'Immersion.</p>
+    <div class="err" id="loginErr"></div>
+    <input type="password" id="giPwd" placeholder="Mot de passe gérant" autocomplete="current-password">
+    <button id="giBtn">Accéder →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let GT = localStorage.getItem('gerant_token') || '';
+const H = () => ({'Content-Type':'application/json','x-gerant-token':GT,'x-admin-token':GT,'Authorization':'Bearer '+GT});
+let cacheEleves=[], cacheProfs=[];
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+async function boot(){
+  if(!GT){ showLogin(); return; }
+  try{
+    const r=await fetch('/api/admin/stats',{headers:H()});
+    if(!r.ok) throw 0;
+    $('login').style.display='none'; $('app').style.display='block';
+    loadStats(); loadEleves(); loadValidation(); loadProfs(); loadPaiements(); loadRemu(); loadNotifications(); loadFreeTrials();
+  }catch{ showLogin(); }
+}
+function showLogin(){ $('login').style.display='flex'; $('app').style.display='none'; }
+$('giBtn').onclick=async()=>{
+  const pwd=$('giPwd').value; const err=$('loginErr'); err.style.display='none';
+  if(!pwd){err.textContent='Mot de passe requis.';err.style.display='block';return;}
+  try{
+    const r=await fetch('/api/admin/gerant/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pwd})});
+    const d=await r.json();
+    if(!r.ok||!d.token) throw new Error(d.error||'Mot de passe incorrect');
+    GT=d.token; localStorage.setItem('gerant_token',GT);
+    boot();
+  }catch(e){err.textContent=e.message;err.style.display='block';}
+};
+$('giPwd').addEventListener('keydown',e=>{if(e.key==='Enter')$('giBtn').click();});
+$('logoutBtn').onclick=()=>{localStorage.removeItem('gerant_token');GT='';showLogin();};
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); $('p-'+t.dataset.p).classList.add('on');
+  if(t.dataset.p==='planning') loadPlanning();
+  if(t.dataset.p==='groupes') loadGroupes();
+  if(t.dataset.p==='livres') loadLivres();
+  if(t.dataset.p==='boutique') loadBoutique();
+  if(t.dataset.p==='kalam') loadKalamTimes();
+  if(t.dataset.p==='maint') loadMaint();
+});
+
+// ── Cours gratuits (20 min de Coran) ──
+const TRIAL_STATUS = { pending:['⏳ À traiter','b-warn'], confirmed:['✅ Confirmé','b-ok'], declined:['↔️ Autre horaire demandé','b-info'] };
+async function loadFreeTrials(){
+  const box=$('listGratuits'); if(!box) return;
+  try{
+    const r=await fetch('/api/admin/free-trials',{headers:H()});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const list=await r.json();
+    const pending=list.filter(x=>x.status==='pending').length;
+    const c=$('gratuitsCount'); if(c) c.textContent=pending?' ('+pending+')':'';
+    if(!list.length){ box.className=''; box.innerHTML='<p class="sub">Aucune demande pour le moment.</p>'; return; }
+    box.className='';
+    box.innerHTML=list.map(x=>{
+      const st=TRIAL_STATUS[x.status]||TRIAL_STATUS.pending;
+      const course=x.course_type==='double_immersion'?'Double Immersion':'Coran';
+      return `<div class="row">
+        <div class="r-top"><div><div class="name">${esc(x.prenom)} ${esc(x.nom)}${x.kounia?' ('+esc(x.kounia)+')':''}</div>
+          <div class="meta">${esc(course)} · demande : <strong>${esc(x.student_label)}</strong> (${esc(x.tz)})<br>À Alger : <strong>${esc(x.owner_label)}</strong>${x.source?'<br>Source : '+esc(x.source):''}<br>WhatsApp : ${esc(x.whatsapp)}${x.trial_only?'<br>🎁 <strong>Essai seul</strong> : pas de cours choisi, le compte s\'active quand vous confirmez':''}</div></div>
+          <span class="badge ${st[1]}">${st[0]}</span></div>
+        <div class="acts">
+          <a class="btn btn-ok" href="${esc(x.wa_confirm)}" target="_blank" rel="noopener" onclick="setTrial(${x.id},'confirmed')">✅ Confirmer + WhatsApp</a>
+          <a class="btn btn-info" href="${esc(x.wa_decline)}" target="_blank" rel="noopener" onclick="setTrial(${x.id},'declined')">↔️ Autre horaire + WhatsApp</a>
+          ${x.status!=='pending'?`<button class="btn btn-soft" onclick="setTrial(${x.id},'pending',true)">Remettre à traiter</button>`:''}
+        </div></div>`;
+    }).join('');
+  }catch(e){ box.className=''; box.innerHTML='<p class="sub" style="color:#c0392b;">Impossible de charger : '+esc(e.message)+'</p>'; }
+}
+document.querySelector('.tab[data-p="gratuits"]').addEventListener('click',()=>loadFreeTrials());
+async function setTrial(id,status,reload){
+  try{
+    const r=await fetch('/api/admin/free-trials/'+id,{method:'PUT',headers:H(),keepalive:true,body:JSON.stringify({status})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    toast(status==='confirmed'?(d.emailed?'Confirmé · email envoyé à l\'élève':'Confirmé'):status==='declined'?(d.emailed?'Autre horaire · email envoyé':'Autre horaire demandé'):'Remis à traiter');
+    setTimeout(loadFreeTrials, reload?0:800);
+  }catch(e){ toast('Erreur : '+e.message); }
+}
+
+let _maint = { site:false, kalam:false };
+
+function paintMaint(){
+  const map = [
+    ['site',  'mSiteState',  'mSiteBtn',  'Site public'],
+    ['kalam', 'mKalamState', 'mKalamBtn', 'Kalam']
+  ];
+  map.forEach(([k, stateId, btnId]) => {
+    const on = !!_maint[k];
+    const s = $(stateId), b = $(btnId);
+    if(!s || !b) return;
+    s.textContent = on ? '🔴 Fermé' : '🟢 Ouvert';
+    s.style.color = on ? '#c0392b' : '#1B5E20';
+    b.textContent = on ? 'Rouvrir' : 'Fermer';
+    b.className = on ? 'btn btn-green' : 'btn';
+    b.disabled = false;
+  });
+}
+
+async function loadMaint(){
+  try{
+    const r = await fetch('/api/maintenance', { headers: H() });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    _maint = { site: !!d.site, kalam: !!d.kalam };
+    if($('mSiteMsg'))  $('mSiteMsg').value  = d.message_site  || '';
+    if($('mKalamMsg')) $('mKalamMsg').value = d.message_kalam || '';
+    if($('mSiteUntil'))  $('mSiteUntil').value  = isoToLocalInput(d.until_site);
+    if($('mKalamUntil')) $('mKalamUntil').value = isoToLocalInput(d.until_kalam);
+    paintMaint();
+    $('mMsg').innerHTML = '';
+  }catch(e){
+    $('mMsg').innerHTML = '<div style="color:#c0392b;">Impossible de lire l\'état : ' + e.message + '</div>';
+  }
+}
+
+// Le champ datetime-local rend « 2026-08-04T09:00 » (heure locale).
+// On stocke en ISO complet pour que le serveur calcule le bon horodatage.
+function isoToLocalInput(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return '';
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate())
+       + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function localInputToIso(v){
+  if(!v) return '';
+  const d = new Date(v);
+  return isNaN(d) ? '' : d.toISOString();
+}
+function maintUntilValue(scope){
+  const el = $(scope === 'kalam' ? 'mKalamUntil' : 'mSiteUntil');
+  return el ? localInputToIso(el.value) : '';
+}
+
+function maintMsgValue(scope){
+  const el = $(scope === 'kalam' ? 'mKalamMsg' : 'mSiteMsg');
+  return el ? el.value : '';
+}
+
+// Enregistre le message sans changer l'etat ouvert/ferme
+async function saveMaintMsg(scope){
+  const label = scope === 'kalam' ? 'Kalam' : 'le site public';
+  try{
+    const r = await fetch('/api/maintenance', {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, H()),
+      body: JSON.stringify({ scope: scope, enabled: !!_maint[scope], message: maintMsgValue(scope), until: maintUntilValue(scope) })
+    });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    _maint = { site: !!d.site, kalam: !!d.kalam };
+    paintMaint();
+    $('mMsg').innerHTML = '<div style="color:#1B5E20;">Enregistré pour ' + label + '.</div>';
+  }catch(e){
+    $('mMsg').innerHTML = '<div style="color:#c0392b;">Échec de l\'enregistrement : ' + e.message + '</div>';
+  }
+}
+
+async function toggleMaint(scope){
+  const label = scope === 'kalam' ? 'Kalam' : 'le site public';
+  const next = !_maint[scope];
+  if(next && !confirm('Fermer ' + label + ' ? Les visiteurs verront la page de maintenance.')) return;
+
+  const btn = $(scope === 'kalam' ? 'mKalamBtn' : 'mSiteBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Envoi…'; }
+
+  try{
+    const r = await fetch('/api/maintenance', {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, H()),
+      body: JSON.stringify({ scope: scope, enabled: next, message: maintMsgValue(scope), until: maintUntilValue(scope) })
+    });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    _maint = { site: !!d.site, kalam: !!d.kalam };
+    paintMaint();
+    $('mMsg').innerHTML = '<div style="color:#1B5E20;">' +
+      (next ? label.charAt(0).toUpperCase() + label.slice(1) + ' est fermé.' : label.charAt(0).toUpperCase() + label.slice(1) + ' est rouvert.') +
+      ' Effectif sous 10 secondes.</div>';
+  }catch(e){
+    $('mMsg').innerHTML = '<div style="color:#c0392b;">Échec : ' + e.message + '</div>';
+    paintMaint();
+  }
+}
+
+async function loadStats(){
+  try{
+    const r=await fetch('/api/admin/stats',{headers:H()}); const d=await r.json();
+    $('stats').innerHTML=`
+      <div><div class="hstat-val">${d.total_students||0}</div><div class="hstat-lbl">Élèves inscrits</div></div>
+      <div><div class="hstat-val">${d.total_bookings||0}</div><div class="hstat-lbl">Réservations</div></div>
+      <div><div class="hstat-val">${d.pending_bookings||0}</div><div class="hstat-lbl">En attente</div></div>
+      <div><div class="hstat-val">${d.paid_bookings||0}</div><div class="hstat-lbl">Payées</div></div>
+      <div><div class="hstat-val">${d.unpaid_bookings||0}</div><div class="hstat-lbl">Impayées</div></div>
+      <div><div class="hstat-val">${(d.paid_revenue||0)}€</div><div class="hstat-lbl">Revenus encaissés</div></div>`;
+  }catch{ $('stats').innerHTML=''; }
+}
+
+async function loadEleves(){
+  try{
+    const [r,tmR]=await Promise.all([
+      fetch('/api/admin/students',{headers:H()}),
+      fetch('/api/admin/kalam/times',{headers:H()}).catch(()=>null)
+    ]);
+    const d=await r.json();
+    cacheEleves=d.students||[];
+    // Essai gratuit : on récupère l'état de chaque élève (sans toucher à la liste des élèves)
+    try{
+      if(tmR&&tmR.ok){
+        const times=await tmR.json(); const byId={};
+        (Array.isArray(times)?times:[]).forEach(t=>{ byId[t.id]=t; });
+        cacheEleves.forEach(s=>{ const t=byId[s.id]; if(t&&t.trial){ s.kalam_trial=true; s.kalam_total=Number(t.total); s.kalam_used_today=Number(t.used_today)||0; } });
+      }
+    }catch{}
+    renderEleves(cacheEleves);
+  }catch{ $('listEleves').innerHTML='<div class="empty">Impossible de charger les élèves.</div>'; }
+}
+function renderEleves(list){
+  if(!list.length){ $('listEleves').innerHTML='<div class="empty">Aucun élève.</div>'; return; }
+  $('listEleves').innerHTML=list.map(s=>{
+    const vs=(s.validation_status||'').toLowerCase();
+    const vb = (vs==='valide'||vs==='validated')?'<span class="badge b-ok">Validé</span>'
+      : (vs==='rejected'||vs==='refuse')?'<span class="badge b-bad">Refusé</span>'
+      : '<span class="badge b-warn">En attente</span>';
+    const nom=esc([s.prenom,s.nom].filter(Boolean).join(' ')||s.kounia||'—');
+    const kb=kalamBadge({total:s.kalam_total!==undefined?s.kalam_total:180, used_today:s.kalam_used_today||0, trial:!!s.kalam_trial});
+    const ctLabel={coran:'📘 Coran',arabe:'📗 Arabe',double_immersion:'⭐ Double'}[s.course_type]||'⚠️ Non défini';
+    return `<div class="row">
+      <div class="r-top"><div><div class="name">${nom}</div>
+        <div class="meta">${esc(s.email||'—')}${s.whatsapp?' · '+esc(s.whatsapp):''}<br>Cours : ${ctLabel} · Prof : ${esc(s.teacher_names||'—')} · ${s.booking_count||0} résa.<br>Kalam : ${kb}</div></div>${vb}</div>
+      <div class="acts">
+        <button class="btn btn-info" onclick="viewStudent(${s.id})">👁 Voir espace</button>
+        <button class="btn btn-gold" onclick="resetStudentPwd(${s.id},'${esc(nom)}')">🔑 Mot de passe</button>
+        <button class="btn btn-soft" onclick="setKalamTime(${s.id},'${esc(nom)}')">⏱️ Temps Kalam</button>
+        <button class="btn btn-soft" onclick="openAssignTeacher(${s.id},'${esc(nom)}')">👨‍🏫 Professeur</button>
+        <button class="btn btn-soft" onclick="setCourseType(${s.id},'${esc(nom)}')">🕋 Type de cours</button>
+        ${(vs==='valide'||vs==='validated')?`<button class="btn btn-soft" onclick="valid(${s.id},'pending')">⏳ Remettre en attente</button>`:''}
+        <button class="btn btn-gold" onclick="quickAddCourse(${s.id})">📅 Ajouter un cours</button>
+        <button class="btn btn-bad" onclick="deleteStudent(${s.id},'${esc(nom)}')">🗑 Supprimer</button>
+      </div></div>`;
+  }).join('');
+}
+$('searchEleve').oninput=e=>{
+  const q=e.target.value.toLowerCase().trim();
+  renderEleves(!q?cacheEleves:cacheEleves.filter(s=>[s.nom,s.prenom,s.kounia,s.email,s.whatsapp].some(v=>(v||'').toLowerCase().includes(q))));
+};
+async function createStudent(){
+  const msg=$('nsMsg'); msg.textContent=''; msg.style.color='var(--muted)';
+  const body={
+    prenom:$('nsPrenom').value.trim(), nom:$('nsNom').value.trim(),
+    kounia:$('nsKounia').value.trim(), email:$('nsEmail').value.trim(),
+    whatsapp:$('nsWhatsapp').value.trim(), gender:$('nsGender').value,
+    password:$('nsPwd').value
+  };
+  if(!body.prenom||!body.nom){ msg.textContent='Prénom et nom requis.'; msg.style.color='#B3261E'; return; }
+  if(!body.email&&!body.whatsapp){ msg.textContent='Email ou WhatsApp requis (pour que l\'élève puisse se connecter).'; msg.style.color='#B3261E'; return; }
+  try{
+    const r=await fetch('/api/admin/students',{method:'POST',headers:H(),body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.success) throw new Error(d.error||'Erreur serveur');
+    toast('Élève créé ✓');
+    if(d.password_generated){
+      msg.style.color='var(--green)';
+      msg.innerHTML='✓ Élève créé. <b>Mot de passe généré : '+esc(d.password)+'</b> — note-le et transmets-le à l\'élève.';
+    }else{
+      msg.style.color='var(--green)'; msg.textContent='✓ Élève créé avec le mot de passe choisi.';
+      $('newStudentForm').style.display='none';
+    }
+    ['nsPrenom','nsNom','nsKounia','nsEmail','nsWhatsapp','nsPwd'].forEach(i=>$(i).value=''); $('nsGender').value='';
+    loadEleves();
+  }catch(e){ msg.textContent=e.message; msg.style.color='#B3261E'; }
+}
+async function viewStudent(id){
+  try{
+    const r=await fetch('/api/admin/impersonate/student/'+id,{method:'POST',headers:H()});
+    const d=await r.json(); if(!r.ok||!d.token) throw 0;
+    window.open('/espace-eleve.html?xs='+d.token,'_blank');
+  }catch{ toast('Impossible d\'ouvrir l\'espace.'); }
+}
+function quickAddCourse(studentId){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  document.querySelector('.tab[data-p="planning"]').classList.add('on');
+  $('p-planning').classList.add('on');
+  openNewCourse(studentId);
+}
+async function deleteStudent(id,nom){
+  if(!confirm('Supprimer définitivement l\'élève « '+nom+' » ?\n\nSes réservations, son historique et ses accès seront supprimés. Cette action est irréversible.')) return;
+  try{
+    const r=await fetch('/api/admin/students/'+id,{method:'DELETE',headers:H()});
+    if(!r.ok) throw 0;
+    toast('Élève supprimé ✓');
+    loadEleves(); loadStats();
+  }catch{ toast('Échec — réessaie.'); }
+}
+async function resetStudentPwd(id,nom){
+  const np=prompt('Nouveau mot de passe pour '+nom+' :');
+  if(!np||np.length<4){ if(np!==null)toast('Mot de passe trop court.'); return; }
+  try{
+    const r=await fetch('/api/admin/students/'+id+'/password',{method:'PUT',headers:H(),body:JSON.stringify({password:np})});
+    if(!r.ok) throw 0; toast('Mot de passe mis à jour ✓');
+  }catch{ toast('Échec — réessaie.'); }
+}
+async function setCourseType(id,nom){
+  const v=prompt('Type de cours pour '+nom+' :\n\nTape : coran, arabe ou double');
+  if(v===null) return;
+  const map={coran:'coran','coran immersion':'coran',arabe:'arabe','arabe immersion':'arabe',
+    double:'double_immersion','double immersion':'double_immersion','double_immersion':'double_immersion'};
+  const course_type=map[v.trim().toLowerCase()];
+  if(!course_type){ toast('Valeur invalide. Tape : coran, arabe ou double'); return; }
+  try{
+    const r=await fetch('/api/admin/students/'+id+'/course-type',{method:'PUT',headers:H(),body:JSON.stringify({course_type})});
+    if(!r.ok) throw 0;
+    toast('Type de cours mis à jour ✓');
+    loadEleves();
+  }catch{ toast('Échec — réessaie.'); }
+}
+async function setKalamTime(id,nom){
+  const v=prompt('Temps Kalam pour '+nom+' :\n\n• Tape un nombre de MINUTES par jour (ex: 10)\n• Tape 0 pour bloquer\n• Tape "illimité" pour un accès sans limite');
+  if(v===null) return;
+  const val=v.trim().toLowerCase();
+  let body;
+  if(val==='illimité'||val==='illimite'||val==='unlimited'||val==='∞'){ body={unlimited:true}; }
+  else { const m=parseInt(val,10); if(isNaN(m)||m<0){ toast('Valeur invalide.'); return; } body={minutes:m}; }
+  try{
+    const r=await fetch('/api/admin/students/'+id+'/kalam-time',{method:'PUT',headers:H(),body:JSON.stringify(body)});
+    if(!r.ok) throw 0;
+    toast(body.unlimited?'Temps Kalam : illimité ✓':'Temps Kalam : '+body.minutes+' min/jour ✓');
+    loadEleves();
+  }catch{ toast('Échec — réessaie.'); }
+}
+
+/* ─── TEMPS KALAM (charge le script) ─── */
+async function loadKalamTimes(){
+  const container = $('kalam-temps-eleves-container');
+  if(!container) return;
+  if(!window.kalamTimeScriptLoaded){
+    container.innerHTML = '<div class="loading">Chargement du suivi du temps…</div>';
+  }
+}
+
+async function loadValidation(){
+  try{
+    const r=await fetch('/api/admin/validation',{headers:H()}); const list=await r.json();
+    if(!Array.isArray(list)||!list.length){ $('listValidation').innerHTML='<div class="empty">Aucune inscription en attente. 🎉</div>'; return; }
+    $('listValidation').innerHTML=list.map(s=>{
+      const nom=esc([s.prenom,s.nom].filter(Boolean).join(' ')||'—');
+      return `<div class="row">
+        <div class="r-top"><div><div class="name">${nom}</div>
+          <div class="meta">${esc(s.email||'—')}${s.whatsapp?' · '+esc(s.whatsapp):''}<br>${esc(s.course_type||'Cours')} · ${s.hours||'?'}h</div></div>
+          <span class="badge b-warn">En attente</span></div>
+        <div class="acts">
+          <button class="btn btn-ok" onclick="valid(${s.id},'validated')">✅ Valider</button>
+          <button class="btn btn-bad" onclick="valid(${s.id},'rejected')">✖ Refuser</button>
+        </div></div>`;
+    }).join('');
+  }catch{ $('listValidation').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+async function valid(id,status){
+  try{
+    const r=await fetch('/api/admin/validation/'+id,{method:'PUT',headers:H(),body:JSON.stringify({status})});
+    if(!r.ok) throw 0;
+    toast(status==='validated'?'Inscription validée ✓':'Inscription refusée');
+    loadValidation(); loadEleves(); loadStats();
+  }catch{ toast('Échec — réessaie.'); }
+}
+
+async function loadProfs(){
+  try{
+    const r=await fetch('/api/admin/teachers',{headers:H()}); cacheProfs=await r.json();
+    if(!Array.isArray(cacheProfs)||!cacheProfs.length){ $('listProfs').innerHTML='<div class="empty">Aucun professeur.</div>'; return; }
+    $('listProfs').innerHTML=cacheProfs.map(t=>{
+      const nom=esc([t.prenom,t.nom].filter(Boolean).join(' ')||t.username||'—');
+      const perm=(k,label)=>`<div class="perm"><span class="pl">${label}</span>
+        <button class="toggle ${t[k]?'on':''}" onclick="togglePerm(${t.id},'${k}',this)"></button></div>`;
+      return `<div class="row">
+        <div class="r-top"><div><div class="name">${nom}</div>
+          <div class="meta">${esc(t.email||'')} · ${t.student_count||0} élève(s) · ${t.total_hours||0}h</div></div></div>
+        <div style="margin-top:0.7rem;background:#fff;border:1px solid var(--beige);border-radius:10px;padding:0.3rem 0.8rem;">
+          ${perm('can_edit_planning','📅 Planifier les cours')}
+          ${perm('can_send_books','📖 Envoyer des livres')}
+          ${perm('can_edit_zoom','🎥 Modifier le lien Zoom')}
+          ${perm('can_edit_student_info','✏️ Modifier infos élèves')}
+        </div>
+        <div class="acts">
+          <button class="btn btn-info" onclick="viewTeacher(${t.id})">👁 Voir espace</button>
+        </div></div>`;
+    }).join('');
+  }catch{ $('listProfs').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+async function togglePerm(id,key,el){
+  const val=!el.classList.contains('on');
+  try{
+    const r=await fetch('/api/admin/teacher-permissions/'+id,{method:'PUT',headers:H(),body:JSON.stringify({permission:key,value:val})});
+    if(!r.ok) throw 0; el.classList.toggle('on',val); toast('Permission mise à jour ✓');
+  }catch{ toast('Échec — réessaie.'); }
+}
+async function viewTeacher(id){
+  try{
+    const r=await fetch('/api/admin/impersonate/teacher/'+id,{method:'POST',headers:H()});
+    const d=await r.json(); if(!r.ok||!d.token) throw 0;
+    window.open('/espace-professeur.html?xt='+d.token,'_blank');
+  }catch{ toast('Impossible d\'ouvrir l\'espace.'); }
+}
+
+async function loadPaiements(){
+  try{
+    const r=await fetch('/api/admin/payments',{headers:H()}); const list=await r.json();
+    const arr=Array.isArray(list)?list:(list.payments||list.bookings||[]);
+    if(!arr.length){ $('listPaiements').innerHTML='<div class="empty">Aucune réservation.</div>'; return; }
+    $('listPaiements').innerHTML=arr.map(b=>{
+      const paid=(b.payment_status||'').toLowerCase()==='paid';
+      const nom=esc([b.student_prenom||b.prenom,b.student_nom||b.nom].filter(Boolean).join(' ')||b.student_name||'Élève');
+      return `<div class="row"><div class="r-top">
+        <div><div class="name">${nom}</div>
+        <div class="meta">${esc(b.course_type||'Cours')} · ${b.hours||'?'}h · ${b.price_euros||b.price||0}€</div></div>
+        ${paid?'<span class="badge b-ok">Payé</span>':'<span class="badge b-bad">Impayé</span>'}</div>
+        <div class="acts">${paid
+          ?`<button class="btn btn-soft" onclick="setPay(${b.id},'unpaid')">Marquer impayé</button>`
+          :`<button class="btn btn-ok" onclick="setPay(${b.id},'paid')">💶 Marquer payé</button>`}</div></div>`;
+    }).join('');
+  }catch{ $('listPaiements').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+async function setPay(id,status){
+  try{
+    let r=await fetch('/api/admin/bookings/'+id+'/payment',{method:'PATCH',headers:H(),body:JSON.stringify({payment_status:status})});
+    if(!r.ok){ r=await fetch('/api/admin/payments/'+id,{method:'PUT',headers:H(),body:JSON.stringify({payment_status:status})}); }
+    if(!r.ok) throw 0;
+    toast('Paiement mis à jour ✓'); loadPaiements(); loadStats();
+  }catch{ toast('Échec — réessaie.'); }
+}
+
+function switchPaySub(which){
+  $('paySubCoursBox').style.display=which==='cours'?'block':'none';
+  $('paySubKalamBox').style.display=which==='kalam'?'block':'none';
+  $('paySubCours').className='btn '+(which==='cours'?'btn-green':'btn-soft');
+  $('paySubKalam').className='btn '+(which==='kalam'?'btn-green':'btn-soft');
+  if(which==='kalam') loadKalamPay();
+}
+async function loadBoutique(){
+  $('listBoutique').innerHTML='<div class="loading">Chargement…</div>';
+  let html='';
+
+  let prods=null;
+  try{
+    const r=await fetch('/api/admin/boutique/products',{headers:H()});
+    if(r.ok){ const d=await r.json(); if(Array.isArray(d)) prods=d; else if(d&&Array.isArray(d.products)) prods=d.products; }
+  }catch{}
+  if(!prods){
+    try{
+      const r=await fetch('/api/boutique/books');
+      if(r.ok){ const d=await r.json(); if(d&&Array.isArray(d.books)) prods=d.books; }
+    }catch{}
+  }
+
+  const norm=(p,i)=>({
+    id: p.id!=null?p.id:(p.niveau!=null?p.niveau:i+1),
+    name: p.name||p.fr||('Niveau '+(p.niveau||i+1)),
+    price: Number(p.price)||0,
+    description: p.description||'',
+    cover: p.cover_url||p.img||('/images/livres/niveau-'+(p.sort_order||p.niveau||1)+'.jpg'),
+  });
+
+  html+='<h3 style="color:var(--green-deep);font-family:\'Cormorant Garamond\',serif;font-size:1.2rem;margin:0.5rem 0 0.7rem;">📚 Mes livres ('+((prods&&prods.length)||0)+')</h3>';
+  if(prods&&prods.length){
+    html+=prods.map((raw,i)=>{
+      const p=norm(raw,i);
+      return `<div class="row" data-bid="${p.id}" data-name="${esc(p.name)}" data-price="${p.price}" data-desc="${esc(p.description)}">
+        <div class="r-top">
+          <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+            <img src="${p.cover}" alt="" style="width:52px;height:74px;object-fit:cover;border-radius:6px;border:1px solid var(--beige);" onerror="this.style.display='none'">
+            <div><div class="name">${esc(p.name)}</div>
+            <div class="meta"><b>${p.price.toFixed(2)}€</b>${p.description?'<br>'+esc(p.description):''}</div></div>
+          </div>
+        </div>
+        <div class="acts">
+          <button class="btn btn-gold" onclick="openEditBookModal(${p.id})">✏️ Modifier</button>
+          <button class="btn btn-soft" onclick="deleteBook(${p.id},'${esc(p.name).replace(/'/g,'')}')">🗑 Supprimer</button>
+        </div>
+      </div>`;
+    }).join('');
+  }else{
+    html+='<div class="empty">Aucun livre pour le moment. Clique sur « Ajouter un livre » ci-dessus.</div>';
+  }
+
+  try{
+    const r=await fetch('/api/admin/boutique/orders',{headers:H()});
+    const list=await r.json();
+    html+='<h3 style="color:var(--green-deep);font-family:\'Cormorant Garamond\',serif;font-size:1.2rem;margin:1.5rem 0 0.7rem;border-top:1px solid var(--beige);padding-top:1rem;">🧾 Commandes reçues</h3>';
+    if(Array.isArray(list)&&list.length){
+      html+=list.map(o=>{
+        const paid=(o.payment_status||'')==='paid';
+        const nom=esc([o.prenom,o.nom].filter(Boolean).join(' ')||'—');
+        return `<div class="row"><div class="r-top">
+          <div><div class="name">${nom}</div>
+          <div class="meta">${esc(o.email||'')}${o.whatsapp?' · '+esc(o.whatsapp):''}<br>${esc(o.items||'')}<br><b>${Number(o.total).toFixed(2)}€</b> · ${new Date(o.created_at).toLocaleDateString('fr-FR')}</div></div>
+          ${paid?'<span class="badge b-ok">Payé</span>':'<span class="badge b-warn">En attente</span>'}</div>
+          <div class="acts">${paid
+            ?`<button class="btn btn-soft" onclick="setBoutiquePay(${o.id},'unpaid')">Annuler le paiement</button>`
+            :`<button class="btn btn-ok" onclick="setBoutiquePay(${o.id},'paid')">✅ Paiement reçu (envoyer les PDF)</button>`}</div></div>`;
+      }).join('');
+    }else{
+      html+='<div class="empty">Aucune commande de PDF.</div>';
+    }
+  }catch{ html+='<div class="empty">Erreur de chargement des commandes.</div>'; }
+
+  $('listBoutique').innerHTML=html;
+}
+
+async function deleteBook(id,name){
+  if(!confirm('Supprimer le livre « '+name+' » ?\n\nIl disparaîtra de la boutique publique.')) return;
+  try{
+    const r=await fetch('/api/admin/boutique/products/'+id,{method:'DELETE',headers:H()});
+    if(!r.ok) throw 0;
+    toast('Livre supprimé ✓');
+    loadBoutique();
+  }catch{ toast('Échec de la suppression.'); }
+}
+async function setBoutiquePay(id,status){
+  try{
+    const r=await fetch('/api/admin/boutique/orders/'+id,{method:'PATCH',headers:H(),body:JSON.stringify({payment_status:status})});
+    if(!r.ok) throw 0;
+    toast(status==='paid'?'Paiement validé ✓ — pense à envoyer les PDF !':'Paiement annulé');
+    loadBoutique();
+  }catch{ toast('Échec — réessaie.'); }
+}
+
+function openAddBookModal(){
+  document.getElementById('abName').value='';
+  document.getElementById('abPrice').value='';
+  document.getElementById('abCover').value='';
+  document.getElementById('abDesc').value='';
+  document.getElementById('addBookModal').style.display='flex';
+}
+function closeAddBookModal(){
+  document.getElementById('addBookModal').style.display='none';
+}
+async function saveNewBook(){
+  const name=document.getElementById('abName').value.trim();
+  const price=parseFloat(document.getElementById('abPrice').value);
+  const fileInput=document.getElementById('abCover');
+  const desc=document.getElementById('abDesc').value.trim();
+  if(!name||!price){ toast('Nom et prix requis.'); return; }
+  
+  let coverData=null;
+  if(fileInput.files.length>0){
+    try{
+      toast('Compression de l\'image...');
+      const img=new Image();
+      const file=fileInput.files[0];
+      img.onload=async()=>{
+        const c=document.createElement('canvas');
+        const max=800;
+        let w=img.width,h=img.height;
+        if(w>max){h=Math.round(h*max/w);w=max;}
+        c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        coverData=c.toDataURL('image/jpeg',0.8).split(',')[1];
+        uploadBook();
+      };
+      img.src=URL.createObjectURL(file);
+    }catch(e){
+      toast('Erreur compression image');
+      return;
+    }
+    async function uploadBook(){
+      try{
+        const r=await fetch('/api/admin/boutique/products',{method:'POST',headers:H(),body:JSON.stringify({name,price,cover:coverData,description:desc})});
+        if(!r.ok) throw new Error('Erreur API');
+        toast('Livre ajouté ✓');
+        closeAddBookModal();
+        loadBoutique();
+      }catch(e){ toast(e.message||'Échec.'); }
+    }
+  }else{
+    toast('Sélectionne une image');
+  }
+}
+document.getElementById('abCover').addEventListener('change',()=>{
+  const f=document.getElementById('abCover').files[0];
+  if(!f){ document.getElementById('abCoverPreview').style.display='none'; return; }
+  const r=new FileReader();
+  r.onload=e=>{ document.getElementById('abCoverPreview').src=e.target.result; document.getElementById('abCoverPreview').style.display='block'; };
+  r.readAsDataURL(f);
+});
+function openEditBookModal(id){
+  const b=document.querySelector('[data-bid="'+id+'"]');
+  if(!b) return;
+  document.getElementById('ebName').value=b.dataset.name||'';
+  document.getElementById('ebPrice').value=b.dataset.price||'';
+  document.getElementById('ebCover').value=b.dataset.cover||'';
+  document.getElementById('ebDesc').value=b.dataset.desc||'';
+  document.getElementById('editBookModal').dataset.id=id;
+  document.getElementById('editBookModal').style.display='flex';
+}
+function closeEditBookModal(){
+  document.getElementById('editBookModal').style.display='none';
+}
+async function saveEditBook(){
+  const id=document.getElementById('editBookModal').dataset.id;
+  const name=document.getElementById('ebName').value.trim();
+  const price=parseFloat(document.getElementById('ebPrice').value);
+  const fileInput=document.getElementById('ebCover');
+  const desc=document.getElementById('ebDesc').value.trim();
+  if(!name||!price){ toast('Nom et prix requis.'); return; }
+  
+  let coverData=null;
+  if(fileInput.files.length>0){
+    try{
+      toast('Compression image...');
+      const img=new Image();
+      const file=fileInput.files[0];
+      img.onload=async()=>{
+        const c=document.createElement('canvas');
+        const max=800;
+        let w=img.width,h=img.height;
+        if(w>max){h=Math.round(h*max/w);w=max;}
+        c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        coverData=c.toDataURL('image/jpeg',0.8).split(',')[1];
+        updateBook();
+      };
+      img.src=URL.createObjectURL(file);
+    }catch(e){
+      toast('Erreur compression image');
+      return;
+    }
+    async function updateBook(){
+      try{
+        const r=await fetch('/api/admin/boutique/products/'+id,{method:'PUT',headers:H(),body:JSON.stringify({name,price,cover:coverData,description:desc})});
+        if(!r.ok) throw new Error('Erreur API');
+        toast('Livre modifié ✓');
+        closeEditBookModal();
+        loadBoutique();
+      }catch(e){ toast(e.message||'Échec.'); }
+    }
+  }else{
+    try{
+      const r=await fetch('/api/admin/boutique/products/'+id,{method:'PUT',headers:H(),body:JSON.stringify({name,price,description:desc})});
+      if(!r.ok) throw new Error('Erreur API');
+      toast('Livre modifié ✓');
+      closeEditBookModal();
+      loadBoutique();
+    }catch(e){ toast(e.message||'Échec.'); }
+  }
+}
+document.getElementById('ebCover').addEventListener('change',()=>{
+  const f=document.getElementById('ebCover').files[0];
+  if(!f){ return; }
+  const r=new FileReader();
+  r.onload=e=>{ document.getElementById('ebCoverPreview').src=e.target.result; };
+  r.readAsDataURL(f);
+});
+
+let cacheKalamPkgs=[];
+async function openAssignKalam(){
+  $('assignKalamForm').style.display='block';
+  const all=cacheEleves.length?cacheEleves:await fetch('/api/admin/students',{headers:H()}).then(r=>r.json()).then(d=>d.students||[]);
+  $('akStudent').innerHTML='<option value="">— Élève —</option>'+all.map(s=>`<option value="${s.id}">${esc([s.prenom,s.nom].filter(Boolean).join(' ')||s.kounia)}</option>`).join('');
+  if(!cacheKalamPkgs.length){ cacheKalamPkgs=await fetch('/api/kalam/packages',{headers:H()}).then(r=>r.json()).catch(()=>[]); }
+  $('akPackage').innerHTML='<option value="">— Forfait —</option>'+cacheKalamPkgs.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.minutes_per_day===-1?'illimité':p.minutes_per_day+' min/j'} · ${p.price_euros}€</option>`).join('');
+}
+async function assignKalam(){
+  const student_id=$('akStudent').value, package_id=$('akPackage').value, payment_status=$('akStatus').value;
+  if(!student_id||!package_id){ toast('Élève et forfait requis.'); return; }
+  try{
+    const r=await fetch('/api/admin/kalam/assign',{method:'POST',headers:H(),body:JSON.stringify({student_id,package_id,payment_status})});
+    if(!r.ok) throw 0;
+    toast(payment_status==='paid'?'Forfait attribué et activé ✓':'Forfait attribué (en attente de paiement)');
+    $('assignKalamForm').style.display='none'; loadKalamPay();
+  }catch{ toast('Échec — réessaie.'); }
+}
+async function loadKalamPay(){
+  try{
+    const r=await fetch('/api/admin/kalam/payments',{headers:H()}); const list=await r.json();
+    if(!Array.isArray(list)||!list.length){ $('listKalamPay').innerHTML='<div class="empty">Aucun paiement Kalam.</div>'; return; }
+    $('listKalamPay').innerHTML=list.map(p=>{
+      const paid=(p.payment_status||'')==='paid';
+      const nom=esc([p.prenom,p.nom].filter(Boolean).join(' ')||p.kounia||'Élève');
+      const mins=p.minutes_per_day===-1?'illimité':p.minutes_per_day+' min/jour';
+      return `<div class="row"><div class="r-top">
+        <div><div class="name">${nom}</div>
+        <div class="meta">${esc(p.package_name||'Forfait')} · ${mins} · ${p.price_euros}€</div></div>
+        ${paid?'<span class="badge b-ok">Payé</span>':'<span class="badge b-bad">Impayé</span>'}</div>
+        <div class="acts">${paid
+          ?`<button class="btn btn-soft" onclick="setKalamPay(${p.id},'unpaid')">Annuler le paiement</button>`
+          :`<button class="btn btn-ok" onclick="setKalamPay(${p.id},'paid')">✅ Valider le paiement (active Kalam)</button>`}</div></div>`;
+    }).join('');
+  }catch{ $('listKalamPay').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+async function setKalamPay(id,status){
+  try{
+    const r=await fetch('/api/admin/kalam/payments/'+id,{method:'PATCH',headers:H(),body:JSON.stringify({payment_status:status})});
+    if(!r.ok) throw 0;
+    toast(status==='paid'?'Paiement validé — Kalam activé ✓':'Paiement annulé');
+    loadKalamPay();
+  }catch{ toast('Échec — réessaie.'); }
+}
+
+async function loadRemu(){
+  try{
+    const r=await fetch('/api/admin/remuneration',{headers:H()}); const list=await r.json();
+    const arr=Array.isArray(list)?list:(list.teachers||[]);
+    if(!arr.length){ $('listRemu').innerHTML='<div class="empty">Aucune donnée de rémunération.</div>'; return; }
+    $('listRemu').innerHTML=arr.map(t=>{
+      const nom=esc([t.prenom,t.nom].filter(Boolean).join(' ')||t.username||'Professeur');
+      const h=t.total_hours||t.hours||0, amt=t.amount||t.paid_amount||t.remuneration||0, rate=t.hourly_rate||t.rate;
+      return `<div class="row"><div class="r-top">
+        <div><div class="name">${nom}</div>
+        <div class="meta">${h}h effectuées${rate?` · ${rate}€/h`:''}</div></div>
+        <span class="badge b-info">${amt}€</span></div></div>`;
+    }).join('');
+  }catch{ $('listRemu').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+
+let cacheTeachers=[];
+async function ensureTeachers(){
+  if(cacheTeachers.length) return cacheTeachers;
+  try{ const r=await fetch('/api/admin/teachers',{headers:H()}); cacheTeachers=await r.json(); }catch{ cacheTeachers=[]; }
+  return cacheTeachers;
+}
+async function openNewCourse(preselectStudentId){
+  document.getElementById('newCourseForm').style.display='block';
+  const t=await ensureTeachers();
+  $('cTeacher').innerHTML='<option value="">— Professeur —</option>'+t.map(x=>`<option value="${x.id}">${esc([x.prenom,x.nom].filter(Boolean).join(' ')||x.username)}</option>`).join('');
+  const all=cacheEleves.length?cacheEleves:await fetch('/api/admin/students',{headers:H()}).then(r=>r.json()).then(d=>d.students||[]);
+  $('cStudents').innerHTML=all.map(s=>`<option value="${s.id}">${esc([s.prenom,s.nom].filter(Boolean).join(' ')||s.kounia||('Élève #'+s.id))}</option>`).join('');
+  if(preselectStudentId){
+    Array.from($('cStudents').options).forEach(o=>{ if(o.value==String(preselectStudentId)) o.selected=true; });
+    document.getElementById('newCourseForm').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+async function createCourse(){
+  const studentIds=Array.from($('cStudents').selectedOptions).map(o=>parseInt(o.value,10));
+  const repeat=document.getElementById('cRepeat').checked;
+  const repeatUntil=document.getElementById('cRepeatUntil').value;
+  const startDate=$('cDate').value;
+  const body={ title:$('cTitle').value||null, teacher_id:$('cTeacher').value||null,
+    course_type:$('cType').value, start_date:startDate, end_date:repeat?(repeatUntil||startDate):startDate,
+    days_of_week: repeat&&startDate?[new Date(startDate+'T00:00:00').getDay()]:[],
+    time_start:$('cStart').value, time_end:$('cEnd').value };
+  if(!body.start_date||!body.time_start||!body.time_end){ toast('Date et heures requises.'); return; }
+  if(!studentIds.length){ toast('Sélectionne au moins un élève.'); return; }
+  if(repeat&&!repeatUntil){ toast('Choisis une date de fin pour la répétition.'); return; }
+  if(repeat&&repeatUntil<startDate){ toast('La date de fin doit être après la date de début.'); return; }
+
+  // Construit la liste des dates : une seule si pas de répétition,
+  // sinon toutes les dates au même jour de la semaine entre début et fin (inclus)
+  const dates=[startDate];
+  if(repeat){
+    let d=new Date(startDate+'T00:00:00');
+    const end=new Date(repeatUntil+'T00:00:00');
+    d.setDate(d.getDate()+7);
+    while(d<=end && dates.length<52){ dates.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+7); }
+  }
+
+  try{
+    const r=await fetch('/api/admin/schedules',{method:'POST',headers:H(),body:JSON.stringify(body)});
+    if(!r.ok) throw 0;
+    const sc=await r.json();
+    for(const date of dates){
+      await fetch('/api/admin/sessions',{method:'POST',headers:H(),body:JSON.stringify({schedule_id:sc.id,teacher_id:body.teacher_id,session_date:date,time_start:body.time_start,time_end:body.time_end,course_type:body.course_type,student_ids:studentIds})}).catch(()=>{});
+    }
+    toast(dates.length>1?`${dates.length} cours créés ✓`:'Cours créé ✓');
+    document.getElementById('newCourseForm').style.display='none';
+    document.getElementById('cRepeat').checked=false;
+    document.getElementById('cRepeatUntilWrap').style.display='none';
+    loadPlanning();
+  }catch{ toast('Échec — réessaie.'); }
+}
+async function loadPlanning(){
+  try{
+    const r=await fetch('/api/admin/sessions',{headers:H()}).catch(()=>null);
+    let list = r&&r.ok ? await r.json() : [];
+    if(!Array.isArray(list)) list = list.sessions||[];
+    if(!list.length){ $('listPlanning').innerHTML='<div class="empty">Aucun cours programmé. Crée le premier !</div>'; return; }
+    $('listPlanning').innerHTML=list.map(s=>{
+      const d=s.session_date?new Date(s.session_date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'—';
+      const tn=[s.teacher_prenom,s.teacher_nom].filter(Boolean).join(' ')||'';
+      const eleves=Array.isArray(s.students)&&s.students.length?s.students.map(e=>esc(((e.prenom||'')+' '+(e.nom||'')).trim()||e.kounia||'Élève')).join(', '):'<span style="color:var(--bad);">Aucun élève assigné</span>';
+      return `<div class="row"><div class="r-top"><div>
+        <div class="name">${esc(s.course_type||'Cours')}</div>
+        <div class="meta">${d} · ${(s.time_start||'').slice(0,5)}–${(s.time_end||'').slice(0,5)}${tn?' · '+esc(tn):''}<br>👤 ${eleves}</div>
+        </div><span class="badge b-info">${esc(s.course_type||'')}</span></div></div>`;
+    }).join('');
+  }catch{ $('listPlanning').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+
+function openNewGroup(){ document.getElementById('newGroupForm').style.display='block'; }
+async function createGroup(){
+  const name=$('gName').value.trim(); if(!name){ toast('Nom requis.'); return; }
+  try{
+    const r=await fetch('/api/admin/groups',{method:'POST',headers:H(),body:JSON.stringify({name,description:$('gDesc').value||null})});
+    if(!r.ok) throw 0; toast('Groupe créé ✓'); $('gName').value='';$('gDesc').value='';
+    document.getElementById('newGroupForm').style.display='none'; loadGroupes();
+  }catch{ toast('Échec — réessaie.'); }
+}
+async function loadGroupes(){
+  try{
+    const r=await fetch('/api/admin/groups',{headers:H()}); let list=await r.json();
+    if(!Array.isArray(list)) list=list.groups||[];
+    if(!list.length){ $('listGroupes').innerHTML='<div class="empty">Aucun groupe. Crée le premier !</div>'; return; }
+    $('listGroupes').innerHTML=list.map(g=>`<div class="row">
+      <div class="r-top"><div><div class="name">${esc(g.name)}</div>
+      <div class="meta">${g.member_count||g.student_count||0} élève(s)${g.description?' · '+esc(g.description):''}</div></div>
+      <button class="btn btn-bad" onclick="delGroup(${g.id})">🗑</button></div>
+      <div class="acts">
+        <button class="btn btn-gold" onclick="manageMembers(${g.id})">👥 Gérer les élèves</button>
+      </div>
+      <div id="gm-${g.id}" style="display:none;margin-top:0.6rem;"></div>
+    </div>`).join('');
+  }catch{ $('listGroupes').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+async function delGroup(id){
+  if(!confirm('Supprimer ce groupe ?'))return;
+  try{ const r=await fetch('/api/admin/groups/'+id,{method:'DELETE',headers:H()}); if(!r.ok)throw 0; toast('Groupe supprimé'); loadGroupes(); }catch{ toast('Échec.'); }
+}
+async function manageMembers(gid){
+  const box=$('gm-'+gid);
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  box.style.display='block'; box.innerHTML='Chargement…';
+  try{
+    const mr=await fetch('/api/admin/groups/'+gid+'/students',{headers:H()}).then(r=>r.json()).catch(()=>[]);
+    const all=cacheEleves.length?cacheEleves:await fetch('/api/admin/students',{headers:H()}).then(r=>r.json()).then(d=>d.students||[]);
+    const members=Array.isArray(mr)?mr:(mr.students||[]);
+    const memberIds=members.map(m=>m.id||m.student_id);
+    box.innerHTML=`<div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.4rem;">Membres : ${members.length}</div>`+
+      members.map(m=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:0.3rem 0;font-size:0.85rem;">
+        <span>${esc([m.prenom,m.nom].filter(Boolean).join(' ')||m.kounia||'Élève')}</span>
+        <button class="btn btn-bad" onclick="rmMember(${gid},${m.member_id||m.id})">retirer</button></div>`).join('')+
+      `<select class="search" id="addm-${gid}" style="margin-top:0.5rem;"><option value="">+ Ajouter un élève…</option>${
+        all.filter(s=>!memberIds.includes(s.id)).map(s=>`<option value="${s.id}">${esc([s.prenom,s.nom].filter(Boolean).join(' ')||s.kounia)}</option>`).join('')
+      }</select><button class="btn btn-green" onclick="addMember(${gid})" style="margin-top:0.4rem;">Ajouter</button>`;
+  }catch{ box.innerHTML='<div class="empty">Erreur.</div>'; }
+}
+async function addMember(gid){
+  const sid=$('addm-'+gid).value; if(!sid)return;
+  try{ const r=await fetch('/api/admin/groups/'+gid+'/members',{method:'POST',headers:H(),body:JSON.stringify({student_id:sid})}); if(!r.ok)throw 0; toast('Élève ajouté ✓'); $('gm-'+gid).style.display='none'; manageMembers(gid); loadGroupes(); }catch{ toast('Échec.'); }
+}
+async function rmMember(gid,mid){
+  try{ const r=await fetch('/api/admin/groups/'+gid+'/members/'+mid,{method:'DELETE',headers:H()}); if(!r.ok)throw 0; toast('Retiré'); $('gm-'+gid).style.display='none'; manageMembers(gid); loadGroupes(); }catch{ toast('Échec.'); }
+}
+
+async function uploadBook(){
+  const name=$('bName').value.trim(); const f=$('bFile').files[0];
+  if(!name||!f){ toast('Nom et fichier requis.'); return; }
+  const niveau=$('bNiveau').value;
+  if(!niveau){ toast('Sélectionne un niveau.'); return; }
+  $('bUploadMsg').textContent='Téléversement en cours…';
+  try{
+    const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
+    const r=await fetch('/api/admin/library/books',{method:'POST',headers:H(),body:JSON.stringify({name,data,niveau_min:niveau})});
+    if(!r.ok) throw 0;
+    $('bUploadMsg').textContent=''; $('bName').value='';$('bFile').value='';$('bNiveau').value='';
+    toast('Livre ajouté ✓'); document.getElementById('newBookForm').style.display='none'; loadLivres();
+  }catch{ $('bUploadMsg').textContent='Échec du téléversement. Réessaie.'; toast('Erreur.'); }
+}
+async function loadLivres(){
+  try{
+    const [r,er]=await Promise.all([
+      fetch('/api/admin/library/books-with-categories',{headers:H()}).catch(()=>null),
+      fetch('/api/admin/kalam/extractions',{headers:H()}).catch(()=>null)
+    ]);
+    let list = r&&r.ok ? await r.json() : [];
+    if(!Array.isArray(list)) list=list.books||[];
+    const exts = er&&er.ok ? await er.json() : [];
+    const extMap={}; (Array.isArray(exts)?exts:[]).forEach(e=>extMap[e.book_id]=e);
+    if(!list.length){ $('listLivres').innerHTML='<div class="empty">Aucun livre. Ajoute le premier !</div>'; return; }
+    $('listLivres').innerHTML=list.map(b=>{
+      const ex=extMap[b.id];
+      let kalamTxt='Kalam : contenu non extrait';
+      if(ex){
+        if(ex.status==='termine') kalamTxt='Kalam : ✅ '+(ex.pages_stockees||ex.pages_done)+' pages lues';
+        else if(ex.status==='erreur') kalamTxt='Kalam : ❌ erreur — '+esc(ex.error||'réessaie');
+        else kalamTxt='Kalam : ⏳ extraction en cours ('+(ex.pages_done||0)+'/'+(ex.total_pages||'?')+' pages)…';
+      }
+      return `<div class="row">
+      <div class="r-top"><div><div class="name">${esc(b.name)}</div>
+      <div class="meta">Niveau min : ${b.niveau_min||1}${b.category_name?' · '+esc(b.category_name):''}<br>${kalamTxt}</div></div>
+      ${b.file_url?`<a class="btn btn-info" href="${b.file_url}" target="_blank">Ouvrir</a>`:''}</div>
+      <div class="acts">
+        ${b.file_url?`<button class="btn btn-gold" onclick="extractBook(${b.id})">📖 Extraire pour Kalam</button>`:''}
+        <button class="btn btn-gold" onclick="assignBookLevel(${b.slot_number||b.id},${b.niveau_min||1})">📤 Assigner au niveau ${b.niveau_min||1}</button>
+        <button class="btn btn-green" onclick="assignBookStudent(${b.slot_number||b.id})">👤 Donner à un élève</button>
+        <button class="btn btn-soft" onclick="unassignBookStudent(${b.slot_number||b.id})">🚫 Retirer à un élève</button>
+        <button class="btn btn-bad" onclick="delBook(${b.id})">🗑</button>
+      </div></div>`;}).join('');
+  }catch{ $('listLivres').innerHTML='<div class="empty">Erreur de chargement.</div>'; }
+}
+async function extractBook(id){
+  if(!confirm('Lancer la lecture de ce livre par Kalam ?\n\nGemini va lire le PDF page par page (quelques minutes). Kalam pourra ensuite réviser exactement le contenu de la page où se trouve chaque élève.')) return;
+  try{
+    const r=await fetch('/api/admin/books/'+id+'/extract',{method:'POST',headers:H()});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||'Échec');
+    toast('Extraction lancée ⏳');
+    setTimeout(loadLivres,4000);
+    setTimeout(loadLivres,20000);
+  }catch(e){ toast(e.message); }
+}
+function pickStudent(promptTxt){
+  const opts=(cacheEleves||[]).map((s,i)=>(i+1)+'. '+(s.prenom||'')+' '+(s.nom||'')).join('\n');
+  const n=prompt(promptTxt+'\n\n'+opts+'\n\nTape le numéro :');
+  if(!n)return null;
+  const s=(cacheEleves||[])[parseInt(n)-1];
+  if(!s){ toast('Numéro invalide'); return null; }
+  return s;
+}
+async function assignBookStudent(bookId){
+  const s=pickStudent('Donner ce livre à quel élève ?');
+  if(!s)return;
+  try{
+    const r=await fetch('/api/admin/library/assign',{method:'POST',headers:H(),body:JSON.stringify({book_id:bookId,student_id:s.id})});
+    if(!r.ok)throw 0; toast('📚 Livre donné à '+(s.prenom||'l\'élève')+' ✓');
+  }catch{ toast('Échec.'); }
+}
+async function unassignBookStudent(bookId){
+  const s=pickStudent('Retirer ce livre à quel élève ?');
+  if(!s)return;
+  try{
+    const r=await fetch('/api/admin/library/assign',{method:'DELETE',headers:H(),body:JSON.stringify({book_id:bookId,student_id:s.id})});
+    const d=await r.json(); if(!r.ok)throw 0;
+    toast(d.removed?'🚫 Livre retiré à '+(s.prenom||'l\'élève'):'Cet élève n\'avait pas ce livre');
+  }catch{ toast('Échec.'); }
+}
+async function assignBookLevel(bookId,niveau){
+  if(!confirm('Assigner ce livre à tous les élèves de niveau '+niveau+' ?'))return;
+  try{
+    const r=await fetch('/api/admin/library/assign',{method:'POST',headers:H(),body:JSON.stringify({book_id:bookId,niveau_min:niveau})});
+    const d=await r.json(); if(!r.ok)throw 0; toast('Assigné à '+(d.assigned||0)+' élève(s) ✓');
+  }catch{ toast('Échec.'); }
+}
+async function delBook(id){
+  if(!confirm('Supprimer ce livre ?'))return;
+  try{ const r=await fetch('/api/admin/library/books/'+id,{method:'DELETE',headers:H()}); if(!r.ok)throw 0; toast('Supprimé'); loadLivres(); }catch{ toast('Échec.'); }
+}
+
+function fmtSec(sec){
+  sec=Math.max(0,Math.round(sec||0));
+  const m=Math.floor(sec/60), s=sec%60;
+  if(m>0&&s>0) return m+' min '+s;
+  if(m>0) return m+' min';
+  return s+' s';
+}
+function kalamBadge(s){
+  if(s.trial){
+    const left=Math.max(0,s.total-(s.used_today||0));
+    return '<span class="badge '+(left<=0?'b-warn':'b-ok')+'">🎁 Essai '+fmtSec(s.total)+' (une fois) · '+(left<=0?'épuisé':'reste '+fmtSec(left))+'</span>';
+  }
+  if(s.total===-1) return '<span class="badge b-ok">∞ Illimité</span>';
+  if(s.total===0) return '<span class="badge b-bad">🚫 Désactivé</span>';
+  const min=Math.round(s.total/60);
+  const left=Math.max(0,s.total-(s.used_today||0));
+  const leftTxt=left<=0?' · épuisé aujourd\'hui':' · reste '+Math.floor(left/60)+' min aujourd\'hui';
+  return '<span class="badge '+(left<=0?'b-warn':'b-ok')+'">⏱️ '+min+' min/jour'+leftTxt+'</span>';
+}
+
+/* ───────── GESTION DU TEMPS KALAM (limitation + sélection) ───────── */
+let cacheKalamTimes=[];
+async function loadKalamTimes(){
+  try{
+    const r=await fetch('/api/admin/kalam/times',{headers:H()});
+    if(!r.ok) throw 0;
+    cacheKalamTimes=await r.json();
+    renderKalamTimes(cacheKalamTimes);
+  }catch{ $('listKalamTimes').innerHTML='<div class="empty">Impossible de charger les temps Kalam.</div>'; }
+}
+function renderKalamTimes(list){
+  if(!list.length){ $('listKalamTimes').innerHTML='<div class="empty">Aucun élève.</div>'; return; }
+  $('listKalamTimes').innerHTML=list.map(s=>{
+    const nom=esc([s.prenom,s.nom].filter(Boolean).join(' ')||s.kounia||'—');
+    const disabled=s.total===0;
+    return `<div class="row">
+      <div class="r-top">
+        <div style="display:flex;align-items:center;gap:0.7rem;">
+          <input type="checkbox" class="kt-check" data-id="${s.id}" style="width:19px;height:19px;accent-color:var(--green);flex-shrink:0;" onchange="ktCount()">
+          <div><div class="name">${nom}</div><div class="meta">${esc(s.email||'—')}</div></div>
+        </div>
+        ${kalamBadge(s)}</div>
+      <div class="acts">
+        <button class="btn btn-soft" onclick="setKalamTime(${s.id},'${esc(nom)}')">⏱️ Modifier le temps</button>
+        ${disabled
+          ?`<button class="btn btn-ok" onclick="rowKalam(${s.id},'enable')">✅ Activer Kalam</button>`
+          :`<button class="btn btn-bad" onclick="rowKalam(${s.id},'disable')">🚫 Désactiver Kalam</button>`}
+      </div></div>`;
+  }).join('');
+  ktCount();
+}
+$('searchKalam').oninput=e=>{
+  const q=e.target.value.toLowerCase().trim();
+  renderKalamTimes(!q?cacheKalamTimes:cacheKalamTimes.filter(s=>[s.nom,s.prenom,s.kounia,s.email].some(v=>(v||'').toLowerCase().includes(q))));
+};
+$('ktAll').onchange=()=>{
+  document.querySelectorAll('.kt-check').forEach(c=>c.checked=$('ktAll').checked);
+  ktCount();
+};
+function ktCount(){
+  const n=document.querySelectorAll('.kt-check:checked').length;
+  $('ktCount').textContent=n+' sélectionné'+(n>1?'s':'');
+}
+function ktSelectedIds(){
+  return Array.from(document.querySelectorAll('.kt-check:checked')).map(c=>parseInt(c.dataset.id,10));
+}
+async function bulkKalam(mode){
+  const ids=ktSelectedIds();
+  if(!ids.length){ toast('Sélectionne au moins un élève.'); return; }
+  let body={student_ids:ids};
+  if(mode==='minutes'){
+    const m=parseInt($('ktMinutes').value,10);
+    if(isNaN(m)||m<0){ toast('Indique un nombre de minutes valide.'); return; }
+    body.minutes=m;
+  } else if(mode==='unlimited'){ body.unlimited=true; }
+  else if(mode==='disable'){
+    if(!confirm('Désactiver Kalam pour '+ids.length+' élève'+(ids.length>1?'s':'')+' ?')) return;
+    body.disable=true;
+  }
+  try{
+    const r=await fetch('/api/admin/kalam/times/bulk',{method:'POST',headers:H(),body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||'Échec');
+    toast(mode==='disable'?'Kalam désactivé pour '+d.updated+' élève(s) ✓'
+      :mode==='unlimited'?'Temps illimité pour '+d.updated+' élève(s) ✓'
+      :body.minutes+' min/jour pour '+d.updated+' élève(s) ✓');
+    $('ktAll').checked=false;
+    loadKalamTimes();
+  }catch(e){ toast(e.message||'Échec — réessaie.'); }
+}
+async function rowKalam(id,mode){
+  const body={student_ids:[id]};
+  if(mode==='disable') body.disable=true;
+  else body.minutes=3;
+  try{
+    const r=await fetch('/api/admin/kalam/times/bulk',{method:'POST',headers:H(),body:JSON.stringify(body)});
+    if(!r.ok) throw 0;
+    toast(mode==='disable'?'Kalam désactivé ✓':'Kalam réactivé (3 min/jour) ✓');
+    loadKalamTimes();
+  }catch{ toast('Échec — réessaie.'); }
+}
+
+// ═══ ATTRIBUTION ÉLÈVE -> PROFESSEUR ═══════════════════════
+let assignStudentId = null;
+
+async function openAssignTeacher(id, nom){
+  assignStudentId = id;
+  $('atNom').textContent = nom;
+  $('atMsg').textContent = '';
+  $('atCurrent').textContent = 'Chargement…';
+  $('atModal').style.display = 'flex';
+
+  // liste des professeurs (chargée une seule fois)
+  if(!cacheProfs.length){
+    try{ const r = await fetch('/api/admin/teachers',{headers:H()}); cacheProfs = await r.json(); }catch{ cacheProfs = []; }
+  }
+  const sel = $('atSelect');
+  sel.innerHTML = '<option value="">— Choisir un professeur —</option>' +
+    (Array.isArray(cacheProfs)?cacheProfs:[]).map(t=>{
+      const n = esc([t.prenom,t.nom].filter(Boolean).join(' ') || t.username || ('Prof #'+t.id));
+      return `<option value="${t.id}">${n}</option>`;
+    }).join('');
+
+  // professeur actuellement assigné
+  try{
+    const r = await fetch('/api/admin/students/'+id+'/teachers',{headers:H()});
+    const list = await r.json();
+    if(Array.isArray(list) && list.length){
+      $('atCurrent').innerHTML = list.map(t=>{
+        const n = esc([t.prenom,t.nom].filter(Boolean).join(' ')||('Prof #'+t.id));
+        return `<span class="badge b-ok">${n}</span> <button class="btn btn-soft" style="padding:0.2rem 0.6rem;font-size:0.75rem;" onclick="unassignTeacher(${t.id})">Retirer</button>`;
+      }).join(' ');
+      const first = list[0];
+      if(first) $('atSelect').value = String(first.id);
+    } else {
+      $('atCurrent').innerHTML = '<span class="badge b-warn">Aucun professeur attribué</span>';
+    }
+  }catch{ $('atCurrent').textContent = '—'; }
+}
+
+function closeAssignTeacher(){ $('atModal').style.display='none'; assignStudentId=null; }
+
+async function saveAssignTeacher(){
+  const tid = $('atSelect').value;
+  const msg = $('atMsg');
+  if(!tid){ msg.style.color='#B3261E'; msg.textContent='Choisis un professeur.'; return; }
+  msg.style.color='var(--muted)'; msg.textContent='Enregistrement…';
+  try{
+    const r = await fetch('/api/admin/students/'+assignStudentId+'/teacher',{
+      method:'POST', headers:H(), body:JSON.stringify({teacher_id:parseInt(tid,10)})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||'Erreur serveur');
+    toast('Professeur attribué ✓');
+    closeAssignTeacher();
+    loadEleves();
+  }catch(e){ msg.style.color='#B3261E'; msg.textContent=e.message; }
+}
+
+async function unassignTeacher(teacherId){
+  if(!confirm('Retirer ce professeur de l\'élève ?')) return;
+  try{
+    const r = await fetch('/api/admin/students/'+assignStudentId+'/teacher/'+teacherId,{method:'DELETE',headers:H()});
+    if(!r.ok) throw 0;
+    toast('Professeur retiré ✓');
+    openAssignTeacher(assignStudentId, $('atNom').textContent);
+    loadEleves();
+  }catch{ toast('Échec — réessaie.'); }
+}
+
+boot();
+</script>
+<script>
+/* ═══ SUIVI DU TEMPS ÉLÈVES — intégré (pas de fichier externe) ═══ */
+(function () {
+  'use strict';
+  var VERT = '#1B5E20', OR = '#D4AF37';
+  var mounted = null, loading = false, loaded = false;
+
+  function tok(){ return localStorage.getItem('gerant_token') || ''; }
+
+  function api(path) {
+    var t = tok();
+    if (!t) return Promise.reject(new Error('non-connecte'));
+    return fetch(path, { headers: { 'x-gerant-token': t, 'x-admin-token': t, 'Authorization': 'Bearer ' + t } })
+      .then(function (r) {
+        if (r.status === 401) throw new Error('non-connecte');
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.json();
+      });
+  }
+
+  function duree(sec) {
+    sec = parseInt(sec, 10) || 0;
+    if (sec === 0) return '—';
+    if (sec < 60) return sec + ' s';
+    var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return h === 0 ? m + ' min' : h + ' h ' + (m < 10 ? '0' + m : m);
+  }
+
+  function dateFr(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d)) return '—';
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) +
+      ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function nomC(e) {
+    var n = ((e.prenom || '') + ' ' + (e.nom || '')).trim();
+    return n || e.kounia || e.email || ('Élève #' + e.id);
+  }
+
+  function carte(t, v) {
+    return '<div style="flex:1;min-width:120px;background:#fff;border:1px solid #e0e0e0;border-left:4px solid ' + OR + ';border-radius:6px;padding:10px 12px">' +
+      '<div style="font-size:12px;color:#777">' + t + '</div>' +
+      '<div style="font-size:20px;font-weight:700;color:' + VERT + '">' + v + '</div></div>';
+  }
+
+  function rendu(eleves) {
+    if (!eleves.length) return '<p style="color:#666">Aucun élève enregistré.</p>';
+    var actifs = 0, tS = 0, tK = 0;
+    eleves.forEach(function (e) {
+      var s = Number(e.site_seconds) || 0, k = Number(e.kalam_seconds) || 0;
+      tS += s; tK += k; if (s + k > 0) actifs++;
+    });
+    var out = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
+      carte('Élèves actifs', actifs + ' / ' + eleves.length) +
+      carte('Temps site', duree(tS)) +
+      carte('Temps Kalam', duree(tK)) + '</div>' +
+      '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">' +
+      '<thead><tr style="background:' + VERT + ';color:#fff">' +
+      '<th style="padding:9px 6px;text-align:left">Élève</th>' +
+      '<th style="padding:9px 6px;text-align:right">Site</th>' +
+      '<th style="padding:9px 6px;text-align:right">Kalam</th>' +
+      '<th style="padding:9px 6px;text-align:right">Sess.</th>' +
+      '<th style="padding:9px 6px;text-align:left">Dernière activité</th>' +
+      '</tr></thead><tbody>';
+    eleves.forEach(function (e) {
+      var vide = (Number(e.site_seconds) + Number(e.kalam_seconds)) === 0;
+      out += '<tr data-eleve="' + e.id + '" style="border-bottom:1px solid #e5e5e5;cursor:pointer' + (vide ? ';opacity:.5' : '') + '">' +
+        '<td style="padding:9px 6px">' + esc(nomC(e)) + '</td>' +
+        '<td style="padding:9px 6px;text-align:right">' + duree(e.site_seconds) + '</td>' +
+        '<td style="padding:9px 6px;text-align:right;font-weight:600;color:' + VERT + '">' + duree(e.kalam_seconds) + '</td>' +
+        '<td style="padding:9px 6px;text-align:right">' + (e.kalam_sessions || 0) + '</td>' +
+        '<td style="padding:9px 6px;color:#666">' + dateFr(e.last_seen_at) + '</td></tr>' +
+        '<tr class="det-' + e.id + '" style="display:none"><td colspan="5" style="padding:0;background:#fafafa"></td></tr>';
+    });
+    return out + '</tbody></table></div><p style="margin-top:10px;color:#888;font-size:12px">Touche une ligne pour voir le détail des sessions.</p>';
+  }
+
+  function renduSessions(list) {
+    if (!list.length) return '<div style="padding:12px;color:#777">Aucune session enregistrée.</div>';
+    var out = '<div style="padding:8px 12px"><table style="width:100%;border-collapse:collapse;font-size:12px">';
+    list.forEach(function (s) {
+      var b = s.kind === 'kalam'
+        ? '<span style="background:' + VERT + ';color:#fff;padding:2px 7px;border-radius:10px;font-size:11px">Kalam</span>'
+        : '<span style="background:#ddd;color:#444;padding:2px 7px;border-radius:10px;font-size:11px">Site</span>';
+      out += '<tr style="border-bottom:1px solid #eee"><td style="padding:5px 3px;width:64px">' + b + '</td>' +
+        '<td style="padding:5px 3px">' + dateFr(s.started_at) + '</td>' +
+        '<td style="padding:5px 3px;text-align:right;font-weight:600">' + duree(s.duration_seconds) + '</td></tr>';
+    });
+    return out + '</table></div>';
+  }
+
+  function charger() {
+    if (!mounted || loading) return;
+    loading = true;
+    mounted.innerHTML = '<p style="color:#777">Chargement des temps de connexion…</p>';
+    api('/api/admin/tracking/students')
+      .then(function (d) { mounted.innerHTML = rendu(d); loaded = true; })
+      .catch(function (err) {
+        loaded = false;
+        mounted.innerHTML = err.message === 'non-connecte'
+          ? '<p style="color:#c00">Reconnecte-toi à l\'espace gérant pour voir ces données.</p>'
+          : '<p style="color:#c00">Données indisponibles (' + err.message + ').</p>';
+      })
+      .then(function () { loading = false; });
+  }
+
+  function demarrer() {
+    mounted = document.getElementById('kalam-temps-eleves-container');
+    if (!mounted) return;
+
+    mounted.addEventListener('click', function (ev) {
+      var tr = ev.target.closest && ev.target.closest('tr[data-eleve]');
+      if (!tr) return;
+      var id = tr.getAttribute('data-eleve');
+      var l = mounted.querySelector('.det-' + id);
+      if (!l) return;
+      if (l.style.display !== 'none') { l.style.display = 'none'; return; }
+      l.style.display = '';
+      var c = l.firstElementChild;
+      c.innerHTML = '<div style="padding:12px;color:#777">Chargement…</div>';
+      api('/api/admin/tracking/students/' + id)
+        .then(function (s) { c.innerHTML = renduSessions(s); })
+        .catch(function () { c.innerHTML = '<div style="padding:12px;color:#c00">Détail indisponible.</div>'; });
+    });
+
+    // Recharge dès que l'onglet Kalam devient visible
+    setInterval(function () {
+      var p = document.getElementById('p-kalam');
+      if (p && p.classList.contains('on') && !loaded && !loading) charger();
+    }, 800);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+  else demarrer();
+})();
+</script>
+
+<script>
+async function loadNotifications() {
+  if (!GT) return;
+  try {
+    const res = await fetch('/api/gerant/notifications-settings', { headers: { 'X-Gerant-Token': GT } });
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById('notifEmail').value = data.email || '';
+    document.getElementById('notifWhatsapp').value = data.whatsapp || '';
+  } catch(e) { console.error('Load notif:', e); }
+}
+
+async function saveNotifEmail() {
+  const email = document.getElementById('notifEmail').value;
+  const msgEl = document.getElementById('emailMsg');
+  if (!email) { msgEl.textContent = '❌ Email requis'; msgEl.style.color = 'red'; return; }
+  try {
+    const res = await fetch('/api/gerant/notifications-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Gerant-Token': GT },
+      body: JSON.stringify({ email })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok) {
+      if (d.email) document.getElementById('notifEmail').value = d.email;
+      msgEl.textContent = '✅ Enregistré';
+      msgEl.style.color = 'green';
+      setTimeout(() => msgEl.textContent = '', 2000);
+    } else {
+      msgEl.textContent = '❌ ' + (d.error || 'Erreur');
+      msgEl.style.color = 'red';
+    }
+  } catch(e) { msgEl.textContent = '❌ Erreur réseau'; msgEl.style.color = 'red'; }
+}
+
+// ===== GESTION DES LIVRES =====
+function showAddBookForm() { document.getElementById('addBookForm').style.display = 'block'; }
+function hideAddBookForm() { document.getElementById('addBookForm').style.display = 'none'; document.getElementById('bookName').value = ''; document.getElementById('bookLevel').value = 'Débutant'; document.getElementById('bookPDF').value = ''; }
+
+document.getElementById('bookPDF').addEventListener('change', (e) => {
+  const name = e.target.files[0]?.name || '';
+  document.getElementById('pdfFileName').textContent = name ? '✅ ' + name : '';
+});
+
+async function loadBooks() {
+  try {
+    const res = await fetch('/api/gerant/books', { headers: { 'X-Gerant-Token': GT } });
+    if (!res.ok) return;
+    const data = await res.json();
+    
+    let html = '';
+    if (data.books.length === 0) {
+      html = '<p class="sub" style="text-align:center;">Aucun livre pour le moment.</p>';
+    } else {
+      html = '<div style="display:flex;flex-direction:column;gap:0.8rem;">';
+      data.books.forEach(book => {
+        html += `
+          <div style="background:var(--cream);border:1px solid var(--beige);border-radius:10px;padding:0.8rem;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h4 style="margin:0;color:var(--green);">${book.name}</h4>
+              <p style="margin:0.2rem 0 0 0;font-size:0.8rem;color:var(--muted);">📚 ${book.niveau_min} ${book.file_name ? '| PDF ✅' : '| Sans PDF'}</p>
+            </div>
+            <button class="btn btn-soft" style="white-space:nowrap;font-size:0.8rem;" onclick="deleteSimpleBook(${book.id})">🗑️ Supprimer</button>
+          </div>
+        `;
+      });
+      html += '</div>';
+    }
+    document.getElementById('booksList').innerHTML = html;
+  } catch(e) { console.error('Load books:', e); }
+}
+
+async function saveBook() {
+  const name = document.getElementById('bookName').value;
+  const level = document.getElementById('bookLevel').value;
+  const msgEl = document.getElementById('addBookMsg');
+  
+  if (!name) { msgEl.textContent = '❌ Nom requis'; msgEl.style.color = 'red'; return; }
+  
+  try {
+    const res = await fetch('/api/gerant/books', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Gerant-Token': GT },
+      body: JSON.stringify({ name, niveau_min: level })
+    });
+    
+    if (res.ok) {
+      msgEl.textContent = '✅ Livre enregistré';
+      msgEl.style.color = 'green';
+      hideAddBookForm();
+      loadBooks();
+      setTimeout(() => msgEl.textContent = '', 2000);
+    } else {
+      msgEl.textContent = '❌ Erreur';
+      msgEl.style.color = 'red';
+    }
+  } catch(e) { msgEl.textContent = '❌ Erreur réseau'; msgEl.style.color = 'red'; }
+}
+
+async function deleteSimpleBook(bookId) {
+  if (!confirm('Supprimer ce livre ?')) return;
+  try {
+    const res = await fetch(`/api/gerant/books/${bookId}`, {
+      method: 'DELETE',
+      headers: { 'X-Gerant-Token': GT }
+    });
+    if (res.ok) loadBooks();
+  } catch(e) { console.error('Delete book:', e); }
+}
+
+// Charger les livres au démarrage
+setTimeout(() => loadBooks(), 500);
+
+async function saveNotifWhatsapp() {
+  const whatsapp = document.getElementById('notifWhatsapp').value;
+  const msgEl = document.getElementById('whatsappMsg');
+  if (!whatsapp) { msgEl.textContent = '❌ Numéro requis'; msgEl.style.color = 'red'; return; }
+  try {
+    const res = await fetch('/api/gerant/notifications-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Gerant-Token': GT },
+      body: JSON.stringify({ whatsapp })
+    });
+    if (res.ok) {
+      msgEl.textContent = '✅ Enregistré';
+      msgEl.style.color = 'green';
+      setTimeout(() => msgEl.textContent = '', 2000);
+    } else {
+      msgEl.textContent = '❌ Erreur';
+      msgEl.style.color = 'red';
+    }
+  } catch(e) { msgEl.textContent = '❌ Erreur réseau'; msgEl.style.color = 'red'; }
+}
+</script>
+
+<div id="atModal" style="display:none;position:fixed;inset:0;background:rgba(15,61,38,0.6);z-index:500;align-items:center;justify-content:center;padding:1.2rem;">
+  <div style="background:#fff;border-radius:20px;padding:1.75rem;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--green);margin:0 0 0.2rem;">Attribuer un professeur</h3>
+    <p style="color:var(--muted);font-size:0.85rem;margin:0 0 1.1rem;">Élève : <b id="atNom">—</b></p>
+
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;color:var(--muted);margin-bottom:0.35rem;">Actuellement</div>
+      <div id="atCurrent" style="font-size:0.88rem;">—</div>
+    </div>
+
+    <div style="margin-bottom:0.8rem;">
+      <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Nouveau professeur</label>
+      <select id="atSelect" style="width:100%;padding:0.7rem 0.9rem;border:1.5px solid var(--beige);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fff;"></select>
+    </div>
+
+    <div id="atMsg" style="font-size:0.82rem;min-height:1.1rem;margin-bottom:0.7rem;color:var(--muted);"></div>
+
+    <div style="display:flex;gap:0.6rem;">
+      <button class="btn btn-gold" style="flex:1;" onclick="saveAssignTeacher()">Attribuer</button>
+      <button class="btn btn-soft" style="flex:1;" onclick="closeAssignTeacher()">Annuler</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
