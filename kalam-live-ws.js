@@ -28,8 +28,8 @@ const FALLBACK_MODELS = process.env.GEMINI_LIVE_MODEL
 // Si Google la refuse pour un modèle, on la coupe automatiquement et on réessaie sans (rien ne casse).
 let compressionOffUntil = process.env.KALAM_NO_COMPRESSION === '1' ? Infinity : 0;
 const COMPRESSION = {
-  triggerTokens: parseInt(process.env.KALAM_COMPRESS_TRIGGER || '16000', 10),
-  slidingWindow: { targetTokens: parseInt(process.env.KALAM_COMPRESS_TARGET || '9000', 10) }
+  triggerTokens: parseInt(process.env.KALAM_COMPRESS_TRIGGER || '8000', 10),
+  slidingWindow: { targetTokens: parseInt(process.env.KALAM_COMPRESS_TARGET || '4000', 10) }
 };
 function isCompressionOff() { return Date.now() < compressionOffUntil; }
 function wsUrl(ver, key) {

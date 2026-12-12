@@ -611,22 +611,37 @@ function onReady(){
   micProc=micCtx.createScriptProcessor(2048,1,1);
   const zero=micCtx.createGain(); zero.gain.value=0;
   micSrc.connect(micProc); micProc.connect(zero); zero.connect(micCtx.destination);
+  gateUntil=performance.now()+1500; preRoll=[];
   micProc.onaudioprocess=(e)=>{
     if(!running||micMuted||!ws||ws.readyState!==1) return;
-    const f32=e.inputBuffer.getChannelData(0);
-    // L'élève parle ? (niveau du micro ; on ignore l'écho juste après la voix de l'IA)
-    { let sum=0,n=0; for(let k=0;k<f32.length;k+=4){ sum+=f32[k]*f32[k]; n++; }
-      const rms=Math.sqrt(sum/Math.max(1,n)), tn=performance.now();
-      if(rms>0.02 && tn>aiEndAt+600) micVoiceUntil=tn+900; }
-    const ds=downsampleTo16k(f32,srcRate);
-    const i16=floatTo16(ds);
-    const b64=b64FromBuf(i16.buffer);
-    // Format moderne (connexion directe v1alpha) vs format historique (proxy v1beta)
-    const payload=modernAudio
-      ? {realtimeInput:{audio:{data:b64,mimeType:'audio/pcm;rate=16000'}}}
-      : {realtimeInput:{mediaChunks:[{mimeType:'audio/pcm;rate=16000',data:b64}]}};
-    try{ ws.send(JSON.stringify(payload)); }catch{}
+    handleMicChunk(e.inputBuffer.getChannelData(0), srcRate);
   };
+}
+// Filtre anti-silence : on n'envoie à Gemini que la voix (et ~1,3 s après, pour qu'il détecte la fin de phrase).
+// Chaque seconde de silence envoyée est facturée, puis refacturée à chaque réponse de l'IA.
+// Pendant que l'IA parle, on envoie tout (l'élève peut l'interrompre). ~0,35 s de pré-enregistrement évite de couper le début des mots.
+let gateUntil=0, preRoll=[];
+const GATE_ON=!/[?&]nogate=1/.test(location.search);
+function handleMicChunk(f32,srcRate){
+  let rms=0, tn=performance.now();
+  { let sum=0,n=0; for(let k=0;k<f32.length;k+=4){ sum+=f32[k]*f32[k]; n++; }
+    rms=Math.sqrt(sum/Math.max(1,n));
+    // L'élève parle ? (pour le chrono ; on ignore l'écho juste après la voix de l'IA)
+    if(rms>0.02 && tn>aiEndAt+600) micVoiceUntil=tn+900; }
+  const ds=downsampleTo16k(f32,srcRate);
+  const i16=floatTo16(ds);
+  const b64=b64FromBuf(i16.buffer);
+  // Format moderne (connexion directe v1alpha) vs format historique (proxy v1beta)
+  const mk=(d)=>modernAudio
+    ? {realtimeInput:{audio:{data:d,mimeType:'audio/pcm;rate=16000'}}}
+    : {realtimeInput:{mediaChunks:[{mimeType:'audio/pcm;rate=16000',data:d}]}};
+  if(GATE_ON){
+    const aiSpeaking=tn<aiEndAt+600;
+    if(rms>0.012 || aiSpeaking) gateUntil=tn+1300;
+    if(tn>=gateUntil){ preRoll.push(b64); if(preRoll.length>8) preRoll.shift(); return; }   // silence : on garde juste un tampon local
+    try{ while(preRoll.length){ ws.send(JSON.stringify(mk(preRoll.shift()))); } }catch{}
+  }
+  try{ ws.send(JSON.stringify(mk(b64))); }catch{}
 }
 
 function stop(){
