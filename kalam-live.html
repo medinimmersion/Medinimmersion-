@@ -239,7 +239,10 @@ function applyPersona(){
   avPlay(vl);
 }
 // ── Avatar vidéo : 3 attitudes (écoute / réfléchit / parle). La bouche ne bouge que quand la voix de l'IA parle ──
-function avPlay(v){ try{ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch{} }
+function avPlay(v){ if(v.dataset.bad) return; try{ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch{} }
+['orbListen','orbThink','orbTalk'].forEach(id=>{ const v=$(id);
+  v.addEventListener('error',()=>{ v.dataset.bad='1'; v.style.visibility='hidden'; });
+  v.addEventListener('loadeddata',()=>{ delete v.dataset.bad; v.style.visibility=''; }); });
 let outAn=null, outBuf=null, avHold=0, avLast=0, avOff={think:0,talk:0};
 function avSet(v,name,on,now){
   if(on){ avOff[name]=0; if(v.className!=='over on') v.className='over on'; if(v.paused) avPlay(v); }
@@ -334,8 +337,9 @@ function stopTick(){ clearInterval(tickInt); tickInt=null; if(consumeBuffer>0){ 
 async function pushConsume(sec){ if(!sec)return; try{ await fetch('/api/oustaz/quota/consume',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({seconds:sec})}); }catch{} }
 function endOfQuota(){
   stop(); setStatus('Session terminée — à bientôt in shâ Allah !');
-  if(isTrial){ $('hintline').textContent='Ton essai gratuit est terminé. Choisis ton forfait pour continuer.'; showPlans(); return; }
-  $('hintline').textContent='Tu as utilisé tout ton temps Kalam. Contacte ton école pour en obtenir davantage.';
+  $('hintline').innerHTML=(isTrial?'Ton essai gratuit est terminé.':'Tu as utilisé tout ton temps Kalam.')+' <a href="#" id="seePlans" style="color:var(--gold-light);font-weight:700;">Voir les abonnements →</a>';
+  $('seePlans').onclick=e=>{ e.preventDefault(); showPlans(); };
+  showPlans();
 }
 
 // ── Fin de l'essai gratuit : proposition de forfait ──
@@ -344,14 +348,17 @@ const eur=n=>Number(n).toFixed(2).replace('.',',')+' €';
 async function showPlans(){
   $('planOverlay').style.display='flex';
   $('planErr').style.display='none'; $('planDone').style.display='none'; $('planList').style.display='block';
-  $('planTitle').textContent='Ton essai est terminé'; $('planText').style.display='block';
+  $('planTitle').textContent=isTrial?'Ton essai est terminé':'Ton temps Kalam est terminé';
+  $('planText').textContent=isTrial?"Tu as utilisé ta minute et demie offerte. Pour continuer à pratiquer l'arabe à voix haute avec Kalam, choisis ton abonnement (sans engagement, valable 30 jours)."
+    :"Tu as utilisé tout ton temps Kalam. Pour continuer à pratiquer l'arabe à voix haute, choisis un abonnement (sans engagement, valable 30 jours).";
+  $('planText').style.display='block';
   try{
     if(!plansCache){ const r=await fetch('/api/kalam/packages'); plansCache=await r.json(); }
     if(!Array.isArray(plansCache)||!plansCache.length) throw new Error('vide');
     $('planList').innerHTML=plansCache.map(p=>`<button class="plan" data-id="${p.id}"><span><b>${escH(p.name)}</b><small>${p.minutes_per_day===-1?'Illimité':p.minutes_per_day+' min par jour'} · 30 jours</small></span><span class="pr">${eur(p.price_euros)}</span></button>`).join('');
     $('planList').querySelectorAll('.plan').forEach(b=>b.onclick=()=>choosePlan(parseInt(b.dataset.id,10)));
   }catch{
-    $('planList').innerHTML='<p>Les forfaits ne se chargent pas pour le moment. Contacte ton école pour activer ton forfait.</p>';
+    $('planList').innerHTML='<p>Les abonnements ne se chargent pas pour le moment.</p><a class="paybtn" href="/tarifs">Voir les abonnements</a>';
   }
 }
 async function choosePlan(id){
@@ -582,7 +589,7 @@ function stop(){
   try{ micCtx&&micCtx.close(); }catch{} micCtx=null;
   try{ micStream&&micStream.getTracks().forEach(t=>t.stop()); }catch{} micStream=null;
   stopPlayback();
-  try{ ws&&ws.close(); }catch{} ws=null;
+  try{ if(ws){ ws.onclose=null; ws.onerror=null; ws.onmessage=null; ws.close(); } }catch{} ws=null;
   stopTick();
   micMuted=false;
   $('mainBtn').textContent='▶ Démarrer la conversation';
