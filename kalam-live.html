@@ -358,7 +358,7 @@ async function showPlans(){
     $('planList').innerHTML=plansCache.map(p=>`<button class="plan" data-id="${p.id}"><span><b>${escH(p.name)}</b><small>${p.minutes_per_day===-1?'Illimité':p.minutes_per_day+' min par jour'} · 30 jours</small></span><span class="pr">${eur(p.price_euros)}</span></button>`).join('');
     $('planList').querySelectorAll('.plan').forEach(b=>b.onclick=()=>choosePlan(parseInt(b.dataset.id,10)));
   }catch{
-    $('planList').innerHTML='<p>Les abonnements ne se chargent pas pour le moment.</p><a class="paybtn" href="/tarifs">Voir les abonnements</a>';
+    $('planList').innerHTML='<p>Les abonnements ne se chargent pas pour le moment.</p><a class="paybtn" href="/kalam-ai#forfaits">Voir les abonnements</a>';
   }
 }
 async function choosePlan(id){
