@@ -480,6 +480,7 @@ TON STYLE :
         await pool.query('UPDATE students SET kalam_seconds_used = 0, kalam_quota_date = $2 WHERE id = $1', [req.studentId, today]);
       }
       const unlimited = total === -1;
+      if (!unlimited && used < 0) { total = total - used; used = 0; }   // bonus du jour : le total affiché augmente
       res.json({ unlimited, total, used, trial, period: monthly ? 'month' : 'day', expired,
                  days_left: monthly ? Math.max(0, 30 - Number(period_age)) : null,
                  remaining: unlimited ? 999999 : Math.max(0, total - used) });
@@ -514,6 +515,23 @@ TON STYLE :
   router.put('/api/admin/students/:id/kalam-time', opts.requireAdmin, async (req, res) => {
     try {
       await schemaReady;
+      // Bonus du jour : +N min seulement pour aujourd'hui (quota quotidien inchangé) ; pour un forfait mensuel, +N min sur le mois en cours
+      if (req.body.bonus_minutes !== undefined) {
+        const bonus = Math.max(1, Math.min(600, parseInt(req.body.bonus_minutes, 10) || 0)) * 60;
+        const cur = await pool.query('SELECT COALESCE(kalam_trial,false) AS trial, COALESCE(kalam_seconds_total,180) AS total, COALESCE(kalam_period,\'day\') AS period FROM students WHERE id = $1', [req.params.id]);
+        if (!cur.rows.length) return res.status(404).json({ error: 'Élève introuvable' });
+        const c = cur.rows[0];
+        if (c.trial) return res.status(400).json({ error: 'Élève en essai : donne-lui d\'abord un temps (ex: 5).' });
+        if (c.total === -1) return res.json({ success: true, unlimited: true });
+        if (c.period === 'month') {
+          await pool.query('UPDATE students SET kalam_seconds_total = kalam_seconds_total + $2 WHERE id = $1', [req.params.id, bonus]);
+        } else {
+          // on retire du « consommé du jour » : demain, la remise à zéro quotidienne efface ce bonus
+          await pool.query(`UPDATE students SET kalam_seconds_used = (CASE WHEN kalam_quota_date = CURRENT_DATE THEN COALESCE(kalam_seconds_used,0) ELSE 0 END) - $2,
+                            kalam_quota_date = CURRENT_DATE WHERE id = $1`, [req.params.id, bonus]);
+        }
+        return res.json({ success: true, bonus_seconds: bonus });
+      }
       let total;
       if (req.body.unlimited) total = -1;
       else if (req.body.minutes !== undefined) total = Math.max(0, parseInt(req.body.minutes, 10) || 0) * 60;

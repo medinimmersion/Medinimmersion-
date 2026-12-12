@@ -753,11 +753,20 @@ async function setCourseType(id,nom){
   }catch{ toast('Échec — réessaie.'); }
 }
 async function setKalamTime(id,nom){
-  const v=prompt('Temps Kalam pour '+nom+' :\n\n• Tape un nombre de MINUTES (ex: 10). Par jour pour un ancien forfait quotidien ; pour un forfait mensuel, ce sont les minutes du mois (un nouveau mois de 30 jours commence)\n• Tape 0 pour bloquer\n• Tape "illimité" pour un accès sans limite');
+  const v=prompt('Temps Kalam pour '+nom+' :\n\n• Tape un nombre de MINUTES (ex: 10). Par jour pour un ancien forfait quotidien ; pour un forfait mensuel, ce sont les minutes du mois (un nouveau mois de 30 jours commence)\n• Tape 0 pour bloquer\n• Tape +5 (avec le +) pour AJOUTER 5 min seulement pour aujourd\'hui, sans changer son quota habituel\n• Tape "illimité" pour un accès sans limite');
   if(v===null) return;
   const val=v.trim().toLowerCase();
   let body;
   if(val==='illimité'||val==='illimite'||val==='unlimited'||val==='∞'){ body={unlimited:true}; }
+  else if(val.charAt(0)==='+'){
+    const b=parseInt(val.slice(1),10); if(isNaN(b)||b<1){ toast('Valeur invalide.'); return; }
+    try{
+      const r=await fetch('/api/admin/students/'+id+'/kalam-time',{method:'PUT',headers:H(),body:JSON.stringify({bonus_minutes:b})});
+      if(!r.ok){ const e=await r.json().catch(()=>({})); toast(e.error||'Échec — réessaie.'); return; }
+      toast('+'+b+' min ajoutées pour aujourd\'hui ✓'); loadEleves();
+    }catch{ toast('Échec — réessaie.'); }
+    return;
+  }
   else { const m=parseInt(val,10); if(isNaN(m)||m<0){ toast('Valeur invalide.'); return; } body={minutes:m}; }
   try{
     const r=await fetch('/api/admin/students/'+id+'/kalam-time',{method:'PUT',headers:H(),body:JSON.stringify(body)});
