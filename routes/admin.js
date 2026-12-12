@@ -17,7 +17,9 @@ module.exports = function (pool, opts) {
         SELECT s.id, s.nom, s.prenom, s.kounia, s.whatsapp, s.email, s.gender, s.status, s.validation_status, s.paiement_statut, s.created_at,
           COALESCE(s.course_type, (SELECT b.course_type FROM bookings b WHERE b.student_id = s.id ORDER BY b.created_at DESC LIMIT 1)) AS course_type,
           COALESCE(s.kalam_seconds_total, 180) AS kalam_total,
-          CASE WHEN s.kalam_quota_date = CURRENT_DATE THEN COALESCE(s.kalam_seconds_used, 0) ELSE 0 END AS kalam_used_today,
+          CASE WHEN COALESCE(s.kalam_period, 'day') = 'month' OR s.kalam_quota_date = CURRENT_DATE THEN COALESCE(s.kalam_seconds_used, 0) ELSE 0 END AS kalam_used_today,
+          COALESCE(s.kalam_period, 'day') AS kalam_period,
+          (COALESCE(s.kalam_period, 'day') = 'month' AND (s.kalam_period_start IS NULL OR CURRENT_DATE - s.kalam_period_start >= 30)) AS kalam_expired,
           (SELECT COUNT(*) FROM bookings b WHERE b.student_id = s.id) as booking_count,
           COALESCE(STRING_AGG(DISTINCT (t.prenom || ' ' || t.nom), ', '), '—') AS teacher_names
         FROM students s

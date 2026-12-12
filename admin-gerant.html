@@ -660,7 +660,7 @@ function renderEleves(list){
       : (vs==='rejected'||vs==='refuse')?'<span class="badge b-bad">Refusé</span>'
       : '<span class="badge b-warn">En attente</span>';
     const nom=esc([s.prenom,s.nom].filter(Boolean).join(' ')||s.kounia||'—');
-    const kb=kalamBadge({total:s.kalam_total!==undefined?s.kalam_total:180, used_today:s.kalam_used_today||0});
+    const kb=kalamBadge({total:s.kalam_total!==undefined?s.kalam_total:180, used_today:s.kalam_used_today||0, period:s.kalam_period, expired:s.kalam_expired});
     const ctLabel={coran:'📘 Coran',arabe:'📗 Arabe',double_immersion:'⭐ Double'}[s.course_type]||'⚠️ Non défini';
     return `<div class="row">
       <div class="r-top"><div><div class="name">${nom}</div>
@@ -753,7 +753,7 @@ async function setCourseType(id,nom){
   }catch{ toast('Échec — réessaie.'); }
 }
 async function setKalamTime(id,nom){
-  const v=prompt('Temps Kalam pour '+nom+' :\n\n• Tape un nombre de MINUTES par jour (ex: 10)\n• Tape 0 pour bloquer\n• Tape "illimité" pour un accès sans limite');
+  const v=prompt('Temps Kalam pour '+nom+' :\n\n• Tape un nombre de MINUTES (ex: 10). Par jour pour un ancien forfait quotidien ; pour un forfait mensuel, ce sont les minutes du mois (un nouveau mois de 30 jours commence)\n• Tape 0 pour bloquer\n• Tape "illimité" pour un accès sans limite');
   if(v===null) return;
   const val=v.trim().toLowerCase();
   let body;
@@ -762,7 +762,7 @@ async function setKalamTime(id,nom){
   try{
     const r=await fetch('/api/admin/students/'+id+'/kalam-time',{method:'PUT',headers:H(),body:JSON.stringify(body)});
     if(!r.ok) throw 0;
-    toast(body.unlimited?'Temps Kalam : illimité ✓':'Temps Kalam : '+body.minutes+' min/jour ✓');
+    toast(body.unlimited?'Temps Kalam : illimité ✓':'Temps Kalam : '+body.minutes+' min ✓');
     loadEleves();
   }catch{ toast('Échec — réessaie.'); }
 }
@@ -1095,7 +1095,7 @@ async function openAssignKalam(){
   const all=cacheEleves.length?cacheEleves:await fetch('/api/admin/students',{headers:H()}).then(r=>r.json()).then(d=>d.students||[]);
   $('akStudent').innerHTML='<option value="">— Élève —</option>'+all.map(s=>`<option value="${s.id}">${esc([s.prenom,s.nom].filter(Boolean).join(' ')||s.kounia)}</option>`).join('');
   if(!cacheKalamPkgs.length){ cacheKalamPkgs=await fetch('/api/kalam/packages',{headers:H()}).then(r=>r.json()).catch(()=>[]); }
-  $('akPackage').innerHTML='<option value="">— Forfait —</option>'+cacheKalamPkgs.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.minutes_per_day===-1?'illimité':p.minutes_per_day+' min/j'} · ${p.price_euros}€</option>`).join('');
+  $('akPackage').innerHTML='<option value="">— Forfait —</option>'+cacheKalamPkgs.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.minutes_per_day===-1?'illimité':p.minutes_per_day+(p.period==='month'?' min/mois':' min/j')} · ${p.price_euros}€</option>`).join('');
 }
 async function assignKalam(){
   const student_id=$('akStudent').value, package_id=$('akPackage').value, payment_status=$('akStatus').value;
@@ -1114,7 +1114,7 @@ async function loadKalamPay(){
     $('listKalamPay').innerHTML=list.map(p=>{
       const paid=(p.payment_status||'')==='paid';
       const nom=esc([p.prenom,p.nom].filter(Boolean).join(' ')||p.kounia||'Élève');
-      const mins=p.minutes_per_day===-1?'illimité':p.minutes_per_day+' min/jour';
+      const mins=p.minutes_per_day===-1?'illimité':p.minutes_per_day+(p.period==='month'?' min/mois':' min/jour');
       return `<div class="row"><div class="r-top">
         <div><div class="name">${nom}</div>
         <div class="meta">${esc(p.package_name||'Forfait')} · ${mins} · ${p.price_euros}€</div></div>
@@ -1377,6 +1377,11 @@ function kalamBadge(s){
   if(s.total===0) return '<span class="badge b-bad">🚫 Désactivé</span>';
   const min=Math.round(s.total/60);
   const left=Math.max(0,s.total-(s.used_today||0));
+  if(s.period==='month'){
+    if(s.expired) return '<span class="badge b-warn">⌛ Abonnement terminé (30 jours écoulés)</span>';
+    const lt=left<=0?' · épuisé':' · reste '+Math.floor(left/60)+' min';
+    return '<span class="badge '+(left<=0?'b-warn':'b-ok')+'">⏱️ '+min+' min/mois'+lt+'</span>';
+  }
   const leftTxt=left<=0?' · épuisé aujourd\'hui':' · reste '+Math.floor(left/60)+' min aujourd\'hui';
   return '<span class="badge '+(left<=0?'b-warn':'b-ok')+'">⏱️ '+min+' min/jour'+leftTxt+'</span>';
 }
@@ -1446,7 +1451,7 @@ async function bulkKalam(mode){
     if(!r.ok) throw new Error(d.error||'Échec');
     toast(mode==='disable'?'Kalam désactivé pour '+d.updated+' élève(s) ✓'
       :mode==='unlimited'?'Temps illimité pour '+d.updated+' élève(s) ✓'
-      :body.minutes+' min/jour pour '+d.updated+' élève(s) ✓');
+      :body.minutes+' min pour '+d.updated+' élève(s) ✓');
     $('ktAll').checked=false;
     loadKalamTimes();
   }catch(e){ toast(e.message||'Échec — réessaie.'); }
@@ -1458,7 +1463,7 @@ async function rowKalam(id,mode){
   try{
     const r=await fetch('/api/admin/kalam/times/bulk',{method:'POST',headers:H(),body:JSON.stringify(body)});
     if(!r.ok) throw 0;
-    toast(mode==='disable'?'Kalam désactivé ✓':'Kalam réactivé (3 min/jour) ✓');
+    toast(mode==='disable'?'Kalam désactivé ✓':'Kalam réactivé (3 min) ✓');
     loadKalamTimes();
   }catch{ toast('Échec — réessaie.'); }
 }

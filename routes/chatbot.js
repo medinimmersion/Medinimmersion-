@@ -15,11 +15,34 @@ module.exports = function (pool, opts) {
   const KALAM_TRIAL_SECONDS = 90; // 1 min 30
   // Fragment SQL : sortir du mode essai (et repartir de zéro si on y était)
   const LEAVE_TRIAL_SQL = 'kalam_seconds_used = CASE WHEN COALESCE(kalam_trial,false) THEN 0 ELSE kalam_seconds_used END, kalam_trial = false';
+  // ── Forfaits mensuels : les minutes sont valables 30 jours (kalam_period = 'month', début = kalam_period_start).
+  // Les anciens élèves restent en quota quotidien (kalam_period = 'day', par défaut) tant qu'un nouveau forfait n'est pas validé.
   const schemaReady = (async () => {
-    try {
-      await pool.query('ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_trial BOOLEAN DEFAULT false');
-    } catch (e) { console.error('[chatbot] schéma essai Kalam:', e.message); }
+    const alters = [
+      'ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_trial BOOLEAN DEFAULT false',
+      "ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_period TEXT DEFAULT 'day'",
+      'ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_period_start DATE',
+      "ALTER TABLE kalam_packages ADD COLUMN IF NOT EXISTS period TEXT DEFAULT 'day'",
+      "ALTER TABLE kalam_payments ADD COLUMN IF NOT EXISTS period TEXT DEFAULT 'day'",
+    ];
+    for (const q of alters) {
+      try { await pool.query(q); } catch (e) { console.error('[chatbot] schéma Kalam:', e.message); }
+    }
   })();
+
+  // Applique un forfait payé à l'élève. Mensuel : nouveau mois de 30 jours, compteur remis à zéro.
+  // Quotidien (anciens forfaits) : comportement d'avant.
+  async function applyPlan(studentId, minutes, period) {
+    const total = minutes === -1 ? -1 : minutes * 60;
+    if (period === 'month') {
+      await pool.query(
+        `UPDATE students SET kalam_seconds_total = $2, kalam_period = 'month', kalam_period_start = CURRENT_DATE,
+                kalam_seconds_used = 0, kalam_trial = false WHERE id = $1`, [studentId, total]);
+    } else {
+      await pool.query(
+        `UPDATE students SET kalam_seconds_total = $2, kalam_period = 'day', ${LEAVE_TRIAL_SQL} WHERE id = $1`, [studentId, total]);
+    }
+  }
 
   // Support both GEMINI_API_KEY and GOOGLE_GEMINI_API_KEY
   function getGeminiKey() {
@@ -436,20 +459,30 @@ TON STYLE :
       const r = await pool.query(
         `SELECT COALESCE(kalam_seconds_total,180) AS total,
                 COALESCE(kalam_seconds_used,0) AS used, kalam_quota_date,
-                COALESCE(kalam_trial,false) AS trial
+                COALESCE(kalam_trial,false) AS trial,
+                COALESCE(kalam_period,'day') AS period,
+                CASE WHEN kalam_period_start IS NULL THEN 999 ELSE (CURRENT_DATE - kalam_period_start) END AS period_age
          FROM students WHERE id = $1`, [req.studentId]);
       if (!r.rows.length) return res.status(404).json({ error: 'Élève introuvable' });
-      let { total, used, kalam_quota_date, trial } = r.rows[0];
+      let { total, used, kalam_quota_date, trial, period, period_age } = r.rows[0];
       const today = new Date().toISOString().slice(0, 10);
+      const monthly = !trial && period === 'month';
+      let expired = false;
       // Élève en essai : 1 min 30 offerte une seule fois (jamais remise à zéro)
       if (trial) total = KALAM_TRIAL_SECONDS;
-      // reset quotidien — PAS pour l'essai : le temps consommé reste consommé
-      if (!trial && (!kalam_quota_date || kalam_quota_date.toISOString().slice(0,10) !== today)) {
+      if (monthly) {
+        // Forfait mensuel : minutes valables 30 jours, pas de remise à zéro chaque jour. Après 30 jours : terminé.
+        expired = Number(period_age) >= 30;
+        if (expired) total = 0;
+      } else if (!trial && (!kalam_quota_date || kalam_quota_date.toISOString().slice(0,10) !== today)) {
+        // reset quotidien (anciens forfaits) — PAS pour l'essai : le temps consommé reste consommé
         used = 0;
         await pool.query('UPDATE students SET kalam_seconds_used = 0, kalam_quota_date = $2 WHERE id = $1', [req.studentId, today]);
       }
       const unlimited = total === -1;
-      res.json({ unlimited, total, used, trial, remaining: unlimited ? 999999 : Math.max(0, total - used) });
+      res.json({ unlimited, total, used, trial, period: monthly ? 'month' : 'day', expired,
+                 days_left: monthly ? Math.max(0, 30 - Number(period_age)) : null,
+                 remaining: unlimited ? 999999 : Math.max(0, total - used) });
     } catch (err) { console.error('[oustaz/quota]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
 
@@ -462,10 +495,12 @@ TON STYLE :
       // Essai : on cumule sans jamais remettre à zéro. Sinon : cumul sur la journée.
       const r = await pool.query(
         `UPDATE students
-         SET kalam_seconds_used = CASE WHEN COALESCE(kalam_trial,false) OR kalam_quota_date = $3 THEN COALESCE(kalam_seconds_used,0) + $2 ELSE $2 END,
+         SET kalam_seconds_used = CASE WHEN COALESCE(kalam_trial,false) OR COALESCE(kalam_period,'day') = 'month' OR kalam_quota_date = $3 THEN COALESCE(kalam_seconds_used,0) + $2 ELSE $2 END,
              kalam_quota_date = $3
          WHERE id = $1
-         RETURNING CASE WHEN COALESCE(kalam_trial,false) THEN $4::int ELSE COALESCE(kalam_seconds_total,180) END AS total,
+         RETURNING CASE WHEN COALESCE(kalam_trial,false) THEN $4::int
+                        WHEN COALESCE(kalam_period,'day') = 'month' AND (kalam_period_start IS NULL OR CURRENT_DATE - kalam_period_start >= 30) THEN 0
+                        ELSE COALESCE(kalam_seconds_total,180) END AS total,
                    COALESCE(kalam_seconds_used,0) AS used, COALESCE(kalam_trial,false) AS trial`,
         [req.studentId, seconds, today, KALAM_TRIAL_SECONDS]);
       const { total, used, trial } = r.rows[0];
@@ -484,6 +519,8 @@ TON STYLE :
       else if (req.body.minutes !== undefined) total = Math.max(0, parseInt(req.body.minutes, 10) || 0) * 60;
       else total = Math.max(0, parseInt(req.body.seconds, 10) || 0);
       await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = $1`, [req.params.id, total]);
+      // Élève en forfait mensuel : le gérant lui donne un nouveau mois (30 jours, compteur à zéro)
+      await pool.query(`UPDATE students SET kalam_period_start = CURRENT_DATE, kalam_seconds_used = 0 WHERE id = $1 AND kalam_period = 'month'`, [req.params.id]);
       res.json({ success: true, kalam_seconds_total: total });
     } catch (err) { console.error('[admin/kalam-time]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -504,7 +541,9 @@ TON STYLE :
         SELECT id, nom, prenom, kounia, email,
                CASE WHEN COALESCE(kalam_trial, false) THEN $1::int ELSE COALESCE(kalam_seconds_total, 180) END AS total,
                COALESCE(kalam_trial, false) AS trial,
-               CASE WHEN COALESCE(kalam_trial, false) OR kalam_quota_date = CURRENT_DATE THEN COALESCE(kalam_seconds_used, 0) ELSE 0 END AS used_today
+               COALESCE(kalam_period, 'day') AS period,
+               (COALESCE(kalam_period, 'day') = 'month' AND (kalam_period_start IS NULL OR CURRENT_DATE - kalam_period_start >= 30)) AS expired,
+               CASE WHEN COALESCE(kalam_trial, false) OR COALESCE(kalam_period, 'day') = 'month' OR kalam_quota_date = CURRENT_DATE THEN COALESCE(kalam_seconds_used, 0) ELSE 0 END AS used_today
         FROM students
         WHERE COALESCE(validation_status, '') NOT IN ('rejected', 'refuse')
         ORDER BY nom NULLS LAST, prenom NULLS LAST`, [KALAM_TRIAL_SECONDS]);
@@ -529,6 +568,7 @@ TON STYLE :
         total = m * 60;
       }
       const r = await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = ANY($1)`, [ids, total]);
+      await pool.query(`UPDATE students SET kalam_period_start = CURRENT_DATE, kalam_seconds_used = 0 WHERE id = ANY($1) AND kalam_period = 'month'`, [ids]);
       res.json({ success: true, updated: r.rowCount, kalam_seconds_total: total });
     } catch (err) { console.error('[admin/kalam/bulk]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -547,11 +587,12 @@ TON STYLE :
   router.post('/api/admin/kalam/packages', opts.requireAdmin, async (req, res) => {
     try {
       const { name, minutes_per_day, price_euros, duration_days } = req.body;
+      const period = req.body.period === 'month' ? 'month' : 'day';
       if (!name) return res.status(400).json({ error: 'Nom requis' });
       const r = await pool.query(
-        `INSERT INTO kalam_packages (name, minutes_per_day, price_euros, duration_days)
-         VALUES ($1, $2, $3, $4) RETURNING *`,
-        [name.trim(), parseInt(minutes_per_day,10), parseFloat(price_euros)||0, parseInt(duration_days,10)||30]);
+        `INSERT INTO kalam_packages (name, minutes_per_day, price_euros, duration_days, period)
+         VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+        [name.trim(), parseInt(minutes_per_day,10), parseFloat(price_euros)||0, parseInt(duration_days,10)||30, period]);
       res.json(r.rows[0]);
     } catch (err) { console.error('[admin/kalam/packages]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -589,14 +630,11 @@ TON STYLE :
       const paid = payment_status === 'paid';
       const expires = paid ? `NOW() + INTERVAL '${parseInt(p.duration_days,10)||30} days'` : 'NULL';
       const r = await pool.query(
-        `INSERT INTO kalam_payments (student_id, package_id, minutes_per_day, price_euros, payment_status, paid_at, expires_at)
-         VALUES ($1, $2, $3, $4, $5, ${paid?'NOW()':'NULL'}, ${expires}) RETURNING *`,
-        [student_id, package_id, p.minutes_per_day, p.price_euros, paid ? 'paid' : 'unpaid']);
+        `INSERT INTO kalam_payments (student_id, package_id, minutes_per_day, period, price_euros, payment_status, paid_at, expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6, ${paid?'NOW()':'NULL'}, ${expires}) RETURNING *`,
+        [student_id, package_id, p.minutes_per_day, p.period || 'day', p.price_euros, paid ? 'paid' : 'unpaid']);
       // Si payé, appliquer immédiatement le temps Kalam à l'élève
-      if (paid) {
-        await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = $1`,
-          [student_id, p.minutes_per_day === -1 ? -1 : p.minutes_per_day * 60]);
-      }
+      if (paid) await applyPlan(student_id, p.minutes_per_day, p.period || 'day');
       res.json(r.rows[0]);
     } catch (err) { console.error('[admin/kalam/assign]', err.message); res.status(500).json({ error: 'Erreur serveur' }); }
   });
@@ -618,11 +656,10 @@ TON STYLE :
         [req.params.id, paid ? 'paid' : 'unpaid']);
       // Appliquer ou retirer le temps Kalam
       if (paid) {
-        await pool.query(`UPDATE students SET kalam_seconds_total = $2, ${LEAVE_TRIAL_SQL} WHERE id = $1`,
-          [p.student_id, p.minutes_per_day === -1 ? -1 : p.minutes_per_day * 60]);
+        await applyPlan(p.student_id, p.minutes_per_day, p.period || 'day');
       } else {
         // Paiement retiré : retour à l'essai gratuit (1 min 30, une seule fois)
-        await pool.query('UPDATE students SET kalam_seconds_total = $2, kalam_seconds_used = 0, kalam_trial = true WHERE id = $1',
+        await pool.query("UPDATE students SET kalam_seconds_total = $2, kalam_seconds_used = 0, kalam_trial = true, kalam_period = 'day', kalam_period_start = NULL WHERE id = $1",
           [p.student_id, KALAM_TRIAL_SECONDS]);
       }
       res.json({ success: true });

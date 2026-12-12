@@ -23,6 +23,15 @@ const FALLBACK_MODELS = process.env.GEMINI_LIVE_MODEL
       'models/gemini-live-2.5-flash-preview',
       'models/gemini-2.5-flash-preview-native-audio-dialog',
     ];
+// ── Économie Gemini : l'historique de la conversation est facturé à chaque tour.
+// La compression « fenêtre glissante » plafonne sa taille (le prompt système reste toujours intact).
+// Si Google la refuse pour un modèle, on la coupe automatiquement et on réessaie sans (rien ne casse).
+let compressionOffUntil = process.env.KALAM_NO_COMPRESSION === '1' ? Infinity : 0;
+const COMPRESSION = {
+  triggerTokens: parseInt(process.env.KALAM_COMPRESS_TRIGGER || '16000', 10),
+  slidingWindow: { targetTokens: parseInt(process.env.KALAM_COMPRESS_TARGET || '9000', 10) }
+};
+function isCompressionOff() { return Date.now() < compressionOffUntil; }
 function wsUrl(ver, key) {
   return `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${ver}.GenerativeService.BidiGenerateContent?key=${key}`;
 }
@@ -149,6 +158,7 @@ CONTEXTE RÉEL DE L'ÉLÈVE (confidentiel, ne le récite pas) : Niveau ${niveau}
         // Transcriptions texte de la voix (élève + Kalam) pour afficher la conversation
         inputAudioTranscription: {},
         outputAudioTranscription: {},
+        contextWindowCompression: COMPRESSION,
         // Détection de fin de parole plus réactive : répond dès ~350ms de silence
         // (au lieu de ~1s+ par défaut) pour une conversation plus vive.
         realtimeInputConfig: {
@@ -176,6 +186,10 @@ CONTEXTE RÉEL DE L'ÉLÈVE (confidentiel, ne le récite pas) : Niveau ${niveau}
 
     function tryNext() {
       if (setupOk) return;
+      if (idx >= ATTEMPTS.length && !isCompressionOff()) {
+        compressionOffUntil = Date.now() + 30 * 60 * 1000; idx = 0; failReasons.length = 0;
+        console.log('[kalam-live] tous les essais ont échoué → nouvel essai complet SANS compression (30 min)');
+      }
       if (idx >= ATTEMPTS.length) {
         const disc = discovered.models.length ? 'Dispo: ' + discovered.models.join(', ') + '. ' : 'Aucun modèle temps réel trouvé pour cette clé. ';
         try { client.send(JSON.stringify({ error: disc + 'Refus: ' + failReasons.join(' | ') })); } catch {}
@@ -191,6 +205,7 @@ CONTEXTE RÉEL DE L'ÉLÈVE (confidentiel, ne le récite pas) : Niveau ${niveau}
       up.on('open', () => {
         // injecte le modèle dans le setup pour cette tentative
         const m = JSON.parse(setupMsg); m.setup.model = model;
+        if (isCompressionOff()) delete m.setup.contextWindowCompression;
         up.send(JSON.stringify(m));
       });
       up.on('message', (data) => {
@@ -208,6 +223,10 @@ CONTEXTE RÉEL DE L'ÉLÈVE (confidentiel, ne le récite pas) : Niveau ${niveau}
         if (!thisOk && !setupOk) {
           failReasons.push(`${model}(${code}${r ? ':' + r.slice(0, 80) : ''})`);
           console.log('[kalam-live] ✗', ver, model, 'code', code, r);
+          if (!isCompressionOff() && /compress|context_window|contextWindow|sliding/i.test(r)) {
+            compressionOffUntil = Infinity; idx--; failReasons.pop();
+            console.log('[kalam-live] compression refusée par Google → désactivée, on réessaie sans');
+          }
           setTimeout(tryNext, 120); // essai suivant
         } else if (thisOk) {
           stopChrono();
@@ -273,3 +292,5 @@ module.exports.discoverLiveModels = discoverLiveModels;
 module.exports.discoverLiveModelsForVersion = discoverLiveModelsForVersion;
 module.exports.createEphemeralToken = createEphemeralToken;
 module.exports.FALLBACK_MODELS = FALLBACK_MODELS;
+module.exports.COMPRESSION = COMPRESSION;
+module.exports.isCompressionOff = isCompressionOff;

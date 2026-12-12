@@ -220,6 +220,30 @@ let ws=null, running=false, readyWatch=null, micMuted=false;
 let micCtx=null, micStream=null, micProc=null, micSrc=null;
 let outCtx=null, playHead=0, scheduled=[];
 let secondsLeft=180, totalSeconds=180, unlimited=false, tickInt=null, consumeBuffer=0;
+let aiEndAt=0, micVoiceUntil=0, tickAcc=0;
+// Pause automatique : si personne ne parle depuis 90 s, on coupe la session (évite de payer une session oubliée).
+let IDLE_MS=90000, lastTalkAt=0, sessCounted=0;
+// Relevé de consommation Gemini (envoyé au serveur en fin de session, pour mesurer le vrai coût)
+let usage={msgs:0,maxP:0,prompt:{},resp:{},samples:[]};
+function resetUsage(){ usage={msgs:0,maxP:0,prompt:{},resp:{},samples:[]}; sessCounted=0; }
+function noteUsage(u){
+  try{
+    usage.msgs++;
+    if(usage.samples.length<4) usage.samples.push(u);
+    usage.maxP=Math.max(usage.maxP,Number(u.promptTokenCount)||0);
+    const add=(box,arr)=>{ (arr||[]).forEach(d=>{ const k=String(d.modality||'?'); box[k]=(box[k]||0)+(Number(d.tokenCount)||0); }); };
+    add(usage.prompt,u.promptTokensDetails); add(usage.resp,u.responseTokensDetails||u.candidatesTokensDetails);
+  }catch{}
+}
+function sendUsage(){
+  try{
+    if(!usage.msgs) return;
+    const body={model:(directSetup&&directSetup.model)||'proxy',connSec:(Date.now()-sessionStart)/1000,countedSec:sessCounted,msgs:usage.msgs,ctxMax:usage.maxP,prompt:usage.prompt,resp:usage.resp,samples:usage.samples};
+    usage={msgs:0,maxP:0,prompt:{},resp:{},samples:[]};
+    fetch('/api/kalam/live-usage',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token||'')},body:JSON.stringify(body)}).catch(()=>{});
+  }catch{}
+}
+window.addEventListener('pagehide',sendUsage);   // le chrono ne tourne que quand l'IA ou l'élève parle vraiment
 let isTrial=false, plansCache=null;
 let lastUserInputTime=0, modelResponseStartTime=0;
 
@@ -324,16 +348,33 @@ function drawTimer(){
   const C=345.6, pct=Math.max(0,secondsLeft)/Math.max(1,totalSeconds);
   $('ringLeft').style.strokeDashoffset=String(C*(1-pct));
 }
+// Le temps ne défile que pendant la parole : l'IA qui parle (son en cours de lecture) ou l'élève qui parle (micro).
+// Quand l'IA pose une question et attend la réponse, ou quand personne ne parle, le chrono s'arrête (il reprend dès qu'on parle).
+function isTalkingNow(){ const t=performance.now(); return t<aiEndAt || t<micVoiceUntil; }
 function startTick(){
   if(tickInt) return;
+  tickAcc=0; lastTalkAt=performance.now();
   tickInt=setInterval(()=>{
+    const act=isTalkingNow();
+    const tl=$('timeLeft'); if(tl) tl.style.opacity=act?'1':'0.55';   // chrono estompé = en pause
+    if(act) lastTalkAt=performance.now();
+    else if(running && performance.now()-lastTalkAt>IDLE_MS){ idleStop(); return; }
+    if(!act) return;
+    tickAcc+=0.25; if(tickAcc<1) return; tickAcc-=1;
     if(!unlimited) secondsLeft--;
-    consumeBuffer++; drawTimer();
+    consumeBuffer++; sessCounted++; drawTimer();
     if(consumeBuffer>=10){ pushConsume(consumeBuffer); consumeBuffer=0; }
     if(!unlimited && secondsLeft<=0){ pushConsume(consumeBuffer); consumeBuffer=0; endOfQuota(); }
-  },1000);
+  },250);
 }
-function stopTick(){ clearInterval(tickInt); tickInt=null; if(consumeBuffer>0){ pushConsume(consumeBuffer); consumeBuffer=0; } }
+function stopTick(){
+  clearInterval(tickInt); tickInt=null; tickAcc=0; aiEndAt=0; micVoiceUntil=0;
+  const tl=$('timeLeft'); if(tl) tl.style.opacity='1';
+  if(consumeBuffer>0){ pushConsume(consumeBuffer); consumeBuffer=0; }
+}
+function idleStop(){
+  stop(); setStatus('Pause automatique : personne ne parlait depuis 1 min 30. Touche « Démarrer » pour reprendre.');
+}
 async function pushConsume(sec){ if(!sec)return; try{ await fetch('/api/oustaz/quota/consume',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({seconds:sec})}); }catch{} }
 function endOfQuota(){
   stop(); setStatus('Session terminée — à bientôt in shâ Allah !');
@@ -355,7 +396,7 @@ async function showPlans(){
   try{
     if(!plansCache){ const r=await fetch('/api/kalam/packages'); plansCache=await r.json(); }
     if(!Array.isArray(plansCache)||!plansCache.length) throw new Error('vide');
-    $('planList').innerHTML=plansCache.map(p=>`<button class="plan" data-id="${p.id}"><span><b>${escH(p.name)}</b><small>${p.minutes_per_day===-1?'Illimité':p.minutes_per_day+' min par jour'} · 30 jours</small></span><span class="pr">${eur(p.price_euros)}</span></button>`).join('');
+    $('planList').innerHTML=plansCache.map(p=>`<button class="plan" data-id="${p.id}"><span><b>${escH(p.name)}</b><small>${p.minutes_per_day===-1?'Illimité · 30 jours':(p.period==='month'?p.minutes_per_day+' min pour 30 jours':p.minutes_per_day+' min par jour · 30 jours')}</small></span><span class="pr">${eur(p.price_euros)}</span></button>`).join('');
     $('planList').querySelectorAll('.plan').forEach(b=>b.onclick=()=>choosePlan(parseInt(b.dataset.id,10)));
   }catch{
     $('planList').innerHTML='<p>Les abonnements ne se chargent pas pour le moment.</p><a class="paybtn" href="/kalam-ai#forfaits">Voir les abonnements</a>';
@@ -406,11 +447,12 @@ function playChunk(i16){
   const src=outCtx.createBufferSource(); src.buffer=buf; src.connect(outAn||outCtx.destination);
   const now=outCtx.currentTime; if(playHead<now) playHead=now;
   src.start(playHead); playHead+=buf.duration;
+  aiEndAt=performance.now()+(playHead-outCtx.currentTime)*1000;   // l'IA parle jusqu'à cet instant
   scheduled.push(src);
   src.onended=()=>{ scheduled=scheduled.filter(s=>s!==src); if(!scheduled.length && running) userTurn(); };
   kalamSpeaking();
 }
-function stopPlayback(){ scheduled.forEach(s=>{try{s.stop();}catch{}}); scheduled=[]; if(outCtx) playHead=outCtx.currentTime; }
+function stopPlayback(){ scheduled.forEach(s=>{try{s.stop();}catch{}}); scheduled=[]; aiEndAt=0; if(outCtx) playHead=outCtx.currentTime; }
 
 // ── WebSocket / session ──
 let directSetup=null;    // setup à envoyer si connexion directe à Google
@@ -496,6 +538,7 @@ function openWS(url){
       setStatus('Erreur temps réel'); dbg('Gemini Live : '+msg.error); return;
     }
     if(msg.setupComplete){ onReady(); return; }
+    if(msg.usageMetadata) noteUsage(msg.usageMetadata);
     const sc=msg.serverContent;
     if(sc){
       if(sc.interrupted){ stopPlayback(); setBodyState('listening'); }
@@ -551,7 +594,7 @@ function sendText(){
 
 function onReady(){
   clearTimeout(readyWatch);
-  running=true; micMuted=false; sessionStart=Date.now(); closeBubbles();
+  running=true; micMuted=false; sessionStart=Date.now(); closeBubbles(); resetUsage();
   $('mainBtn').textContent='■ Arrêter';
   $('mainBtn').classList.add('stop');
   $('controls').style.display='flex';
@@ -559,7 +602,7 @@ function onReady(){
   userTurn();
   const connMsg=triedProxy?'via serveur':'⚡ directe';
   $('connBadge').textContent='↔ '+connMsg; $('connBadge').style.display='block';
-  dbg(triedProxy?'En ligne (via serveur). Parle librement.':'⚡ En ligne (connexion directe Google). Parle librement.');
+  dbg(triedProxy?'En ligne (via serveur). Parle librement. Le chrono ne tourne que quand quelqu\'un parle.':'⚡ En ligne (connexion directe Google). Parle librement. Le chrono ne tourne que quand quelqu\'un parle.');
   startTick();
   // démarre la capture micro
   micCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -571,6 +614,10 @@ function onReady(){
   micProc.onaudioprocess=(e)=>{
     if(!running||micMuted||!ws||ws.readyState!==1) return;
     const f32=e.inputBuffer.getChannelData(0);
+    // L'élève parle ? (niveau du micro ; on ignore l'écho juste après la voix de l'IA)
+    { let sum=0,n=0; for(let k=0;k<f32.length;k+=4){ sum+=f32[k]*f32[k]; n++; }
+      const rms=Math.sqrt(sum/Math.max(1,n)), tn=performance.now();
+      if(rms>0.02 && tn>aiEndAt+600) micVoiceUntil=tn+900; }
     const ds=downsampleTo16k(f32,srcRate);
     const i16=floatTo16(ds);
     const b64=b64FromBuf(i16.buffer);
@@ -583,6 +630,7 @@ function onReady(){
 }
 
 function stop(){
+  sendUsage();
   running=false;
   try{ micProc&&(micProc.onaudioprocess=null); micProc&&micProc.disconnect(); }catch{}
   try{ micSrc&&micSrc.disconnect(); }catch{}

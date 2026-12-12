@@ -7,13 +7,21 @@
 
 const PAYPAL_LINK = 'https://paypal.me/medinimmersion';
 
-// Forfaits par défaut (créés au premier démarrage si la table est vide)
+// Forfaits officiels (synchronisés au démarrage).
+// Forfaits MENSUELS : minutes_per_day contient ici les minutes valables sur toute la période (period = 'month').
+// Les minutes non utilisées au bout de 30 jours sont perdues.
 const DEFAULT_PACKAGES = [
-  { name: 'Découverte',    minutes_per_day: 10,  price_euros: 2.90,  duration_days: 30 },
-  { name: 'Apprentissage', minutes_per_day: 20,  price_euros: 4.90,  duration_days: 30 },
-  { name: 'Progression',   minutes_per_day: 60,  price_euros: 9.90,  duration_days: 30 },
-  { name: 'Immersion',     minutes_per_day: -1,  price_euros: 14.90, duration_days: 30 },
+  { name: 'Découverte',    minutes_per_day: 120, period: 'month', price_euros: 5.90,  duration_days: 30 },
+  { name: 'Apprentissage', minutes_per_day: 240, period: 'month', price_euros: 11.90, duration_days: 30 },
+  { name: 'Progression',   minutes_per_day: 480, period: 'month', price_euros: 19.90, duration_days: 30 },
+  { name: 'Immersion',     minutes_per_day: 720, period: 'month', price_euros: 27.90, duration_days: 30 },
 ];
+
+// Texte du quota d'un forfait : « 120 min/mois » (mensuel) ou « 10 min/jour » (ancien forfait quotidien)
+function quotaLabel(minutes, period) {
+  if (minutes === -1) return 'illimité';
+  return minutes + (period === 'month' ? ' min/mois' : ' min/jour');
+}
 
 const OBJECTIFS = ['alphabet', 'lecture', 'ecriture', 'conversation'];
 
@@ -37,17 +45,21 @@ module.exports = function (pool, opts) {
     try {
       await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_objectif VARCHAR");
       await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_trial BOOLEAN DEFAULT false");
+      await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_period TEXT DEFAULT 'day'");
+      await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS kalam_period_start DATE");
+      await pool.query("ALTER TABLE kalam_packages ADD COLUMN IF NOT EXISTS period TEXT DEFAULT 'day'");
+      await pool.query("ALTER TABLE kalam_payments ADD COLUMN IF NOT EXISTS period TEXT DEFAULT 'day'");
       for (const p of DEFAULT_PACKAGES) {
         const ex = await pool.query('SELECT id FROM kalam_packages WHERE name = $1 LIMIT 1', [p.name]);
         if (ex.rows.length) {
           await pool.query(
-            `UPDATE kalam_packages SET minutes_per_day = $2, price_euros = $3, duration_days = $4, active = true WHERE id = $1`,
-            [ex.rows[0].id, p.minutes_per_day, p.price_euros, p.duration_days]);
+            `UPDATE kalam_packages SET minutes_per_day = $2, price_euros = $3, duration_days = $4, period = $5, active = true WHERE id = $1`,
+            [ex.rows[0].id, p.minutes_per_day, p.price_euros, p.duration_days, p.period]);
         } else {
           await pool.query(
-            `INSERT INTO kalam_packages (name, minutes_per_day, price_euros, duration_days)
-             VALUES ($1, $2, $3, $4)`,
-            [p.name, p.minutes_per_day, p.price_euros, p.duration_days]);
+            `INSERT INTO kalam_packages (name, minutes_per_day, price_euros, duration_days, period)
+             VALUES ($1, $2, $3, $4, $5)`,
+            [p.name, p.minutes_per_day, p.price_euros, p.duration_days, p.period]);
         }
       }
       const off = await pool.query(
@@ -119,9 +131,9 @@ module.exports = function (pool, opts) {
 
       // Demande de forfait (paiement en attente — le gérant valide dans Paiements → Kalam)
       await pool.query(
-        `INSERT INTO kalam_payments (student_id, package_id, minutes_per_day, price_euros, payment_status)
-         VALUES ($1, $2, $3, $4, 'unpaid')`,
-        [student.id, p.id, p.minutes_per_day, total]);
+        `INSERT INTO kalam_payments (student_id, package_id, minutes_per_day, period, price_euros, payment_status)
+         VALUES ($1, $2, $3, $4, $5, 'unpaid')`,
+        [student.id, p.id, p.minutes_per_day, p.period || 'day', total]);
 
       // Notification au gérant (sans bloquer la réponse)
       const objLabels = { alphabet: 'Apprendre l\'alphabet', lecture: 'Apprendre à lire', ecriture: 'Apprendre à écrire', conversation: 'Conversation' };
@@ -131,7 +143,7 @@ module.exports = function (pool, opts) {
           'Nouvelle inscription Kalam AI',
           `<h2>Nouvelle inscription Kalam AI</h2>
            <p><b>${prenom} ${nom}</b> — ${email || ''} ${whatsapp || ''}</p>
-           <p>Forfait : <b>${p.name}</b> (${p.minutes_per_day === -1 ? 'illimité' : p.minutes_per_day + ' min/jour'}) — ${p.price_euros}€/mois</p>
+           <p>Forfait : <b>${p.name}</b> (${quotaLabel(p.minutes_per_day, p.period)}) — ${p.price_euros}€/mois</p>
            <p>Objectif : ${objLabels[obj]}</p>
            ${book ? `<p>Livre : <b>${book.label}</b> — ${book.price_euros}€ (à remettre à l'élève après paiement, ex. via Livres → « Donner à un élève »)</p>` : ''}
            <p>TOTAL À RECEVOIR : <b>${total.toFixed(2)}€</b></p>
@@ -142,7 +154,7 @@ module.exports = function (pool, opts) {
       res.json({
         success: true,
         student: { id: student.id, prenom: student.prenom },
-        package: { name: p.name, price_euros: Number(p.price_euros).toFixed(2), minutes_per_day: p.minutes_per_day },
+        package: { name: p.name, price_euros: Number(p.price_euros).toFixed(2), minutes_per_day: p.minutes_per_day, period: p.period || 'day' },
         book: book,
         total: total.toFixed(2),
         objectif: obj,
@@ -176,9 +188,9 @@ module.exports = function (pool, opts) {
         [student.id, p.id]);
       if (!ex.rows.length) {
         await pool.query(
-          `INSERT INTO kalam_payments (student_id, package_id, minutes_per_day, price_euros, payment_status)
-           VALUES ($1, $2, $3, $4, 'unpaid')`,
-          [student.id, p.id, p.minutes_per_day, total]);
+          `INSERT INTO kalam_payments (student_id, package_id, minutes_per_day, period, price_euros, payment_status)
+           VALUES ($1, $2, $3, $4, $5, 'unpaid')`,
+          [student.id, p.id, p.minutes_per_day, p.period || 'day', total]);
         if (opts.sendEmail) {
           const h = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
           opts.sendEmail(
@@ -186,14 +198,14 @@ module.exports = function (pool, opts) {
             'Kalam AI : un élève choisit un forfait',
             `<h2>Demande de forfait Kalam AI</h2>
              <p><b>${h(student.prenom)} ${h(student.nom)}</b> — ${h(student.email)} ${h(student.whatsapp)}</p>
-             <p>Forfait : <b>${h(p.name)}</b> (${p.minutes_per_day === -1 ? 'illimité' : p.minutes_per_day + ' min/jour'}) — ${total.toFixed(2)}€/mois</p>
+             <p>Forfait : <b>${h(p.name)}</b> (${quotaLabel(p.minutes_per_day, p.period)}) — ${total.toFixed(2)}€/mois</p>
              <p>Valide le paiement dans Espace Gérant → Paiements → Kalam une fois le PayPal reçu.</p>`
           ).catch(() => {});
         }
       }
       res.json({
         success: true,
-        package: { name: p.name, price_euros: total.toFixed(2), minutes_per_day: p.minutes_per_day },
+        package: { name: p.name, price_euros: total.toFixed(2), minutes_per_day: p.minutes_per_day, period: p.period || 'day' },
         total: total.toFixed(2),
         paypal: `${PAYPAL_LINK}/${total.toFixed(2)}EUR`,
       });

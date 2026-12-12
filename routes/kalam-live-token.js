@@ -65,6 +65,7 @@ CONTEXTE RÉEL DE L'ÉLÈVE (confidentiel, ne le récite pas) : Niveau ${niveau}
         systemInstruction: { parts: [{ text: systemText }] },
         inputAudioTranscription: {},
         outputAudioTranscription: {},
+        ...(live.isCompressionOff() ? {} : { contextWindowCompression: live.COMPRESSION }),
         realtimeInputConfig: {
           automaticActivityDetection: {
             disabled: false,
@@ -84,6 +85,28 @@ CONTEXTE RÉEL DE L'ÉLÈVE (confidentiel, ne le récite pas) : Niveau ${niveau}
       console.error('[live-token]', e.message);
       res.status(500).json({ error: e.message });
     }
+  });
+
+  // Relevé réel de consommation Gemini envoyé par le navigateur en fin de session (journal Render, sans base de données).
+  router.post('/api/kalam/live-usage', (req, res) => {
+    try {
+      const b = req.body || {};
+      const n = (v) => { v = Number(v); return Number.isFinite(v) ? Math.round(v) : 0; };
+      const mods = (o) => {
+        const out = {};
+        if (o && typeof o === 'object') Object.keys(o).slice(0, 6).forEach(k => { out[String(k).replace(/[^A-Za-z_]/g, '').slice(0, 12)] = n(o[k]); });
+        return out;
+      };
+      const sid = optionalStudentId(req);
+      const samples = Array.isArray(b.samples) ? b.samples.slice(0, 6) : [];
+      console.log('[kalam-usage] ' + JSON.stringify({
+        sid: sid || null,
+        model: String(b.model || '').replace(/[^\w./-]/g, '').slice(0, 60),
+        connSec: n(b.connSec), countedSec: n(b.countedSec), msgs: n(b.msgs), ctxMax: n(b.ctxMax),
+        prompt: mods(b.prompt), resp: mods(b.resp), samples
+      }).slice(0, 3000));
+    } catch (e) { /* journal seulement */ }
+    res.json({ ok: true });
   });
 
   return router;
