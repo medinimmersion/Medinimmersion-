@@ -1020,9 +1020,14 @@ function matchPron(tr,l){
   if(ws.some(w=>w.startsWith(ch)||(w.length>2&&w.startsWith('ال')&&w.slice(2).startsWith(ch))))return true;
   if(ch==='ه'&&ws.some(w=>w.startsWith('ة')))return true;
   if(ch==='ء'&&ws.some(w=>/^[اء]/.test(w)))return true;
+  // voix d'enfant : la reconnaissance confond souvent les lettres voisines (emphatiques, gutturales),
+  // et ajoute parfois une attaque vocalique (« ab », « إب »)
+  const K=c=>SNDK[c]||c,kc=K(ch);
+  if(ws.some(w=>K(w[0])===kc||(w.length<=4&&/^[اعء]/.test(w)&&w[1]&&K(w[1])===kc)))return true;
   const low=tr.toLowerCase().trim(),tl=l.t.toLowerCase();
-  return /^[a-z]/.test(low)&&low.split(/\s+/).includes(tl);
+  return /^[a-z]/.test(low)&&low.split(/\s+/).some(w=>w===tl||(w.length<=5&&w.startsWith(tl.slice(0,2))));
 }
+const SNDK={'ط':'ت','ض':'د','ص':'س','ث':'س','ظ':'ز','ذ':'ز','ح':'ه','ة':'ه','ق':'ك','ع':'ا','ء':'ا','ى':'ي','غ':'خ'};
 function startPron(){
   const l=LETTERS[G.idx],st=$('#say-status'),hd=$('#say-heard');
   coachOff();if(rec){stopRec();return}
@@ -1031,9 +1036,12 @@ function startPron(){
   $('#mic').classList.add('rec');st.textContent=t('listening');hd.textContent='';ambDuck(true);
   // Écoute patiente (voix d'enfant, souvent courte ou douce) : on accepte aussi les résultats partiels,
   // et si rien n'a été capté on réécoute une 2e fois automatiquement. Chaque échec est dit à voix haute.
-  const all=[],t0=Date.now();let last='',err='',done=false,pass=0;
+  const all=[],t0=Date.now();let last='',err='',done=false,pass=0,cap=0,cap2=0;
+  const good=()=>{done=true;clearTimeout(cap);clearTimeout(cap2);stopRec();st.textContent=t('sayGood');speak(st.textContent);setTimeout(()=>{if(G.screen==='say')startWrite()},1900)};
   const finish=()=>{
-    if(done)return;done=true;stopRec();
+    if(done)return;clearTimeout(cap);clearTimeout(cap2);
+    if(all.some(x=>matchPron(x,l))){good();return}
+    done=true;stopRec();
     if(err==='not-allowed'||err==='service-not-allowed'){st.textContent=t('micDenied');return}
     G.sayTries=(G.sayTries||0)+1;
     if(last){st.textContent=t('sayBad');sayQ([[t('sayBad'),S.lang],[nm(l),'ar']])}
@@ -1044,19 +1052,24 @@ function startPron(){
   const listen=()=>{
     const r=new SR();rec=r;r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=true;r.continuous=false;pass++;
     r.onresult=e=>{
-      if(done||rec!==r)return;let ok=false;
-      for(let i=0;i<e.results.length;i++){const R=e.results[i];
+      if(done||rec!==r)return;let ok=false,fin=false;
+      for(let i=0;i<e.results.length;i++){const R=e.results[i];if(R.isFinal)fin=true;
         for(let j=0;j<R.length;j++){const x=(R[j].transcript||'').trim();if(!x)continue;if(!all.includes(x))all.push(x);if(matchPron(x,l))ok=true}
         const x0=R[0]&&(R[0].transcript||'').trim();if(x0)last=x0}
       hd.textContent=last?t('heard')+' : '+last:'';
-      if(ok){done=true;stopRec();st.textContent=t('sayGood');speak(st.textContent);setTimeout(()=>{if(G.screen==='say')startWrite()},1900)}
+      if(ok){good();return}
+      // résultat définitif mais faux : on ferme le micro tout de suite au lieu d'attendre
+      if(fin)finish();
     };
     r.onerror=ev=>{if(rec===r)err=(ev&&ev.error)||'error'};
     r.onend=()=>{
       if(done||rec!==r)return;
-      if(!last&&pass<2&&(!err||err==='no-speech')&&Date.now()-t0<9000){err='';listen();return}
+      if(!last&&pass<2&&(!err||err==='no-speech')&&Date.now()-t0<4000){err='';listen();return}
       finish();
     };
+    // garde-fou : certains téléphones ne terminent jamais l'écoute → on coupe le micro au bout de 7 s
+    clearTimeout(cap);clearTimeout(cap2);
+    cap=setTimeout(()=>{if(done||rec!==r)return;try{r.stop()}catch(e){}cap2=setTimeout(()=>{if(!done&&rec===r)finish()},1200)},7000);
     try{r.start()}catch(e){err='error';finish()}
   };
   listen();
