@@ -206,6 +206,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .model{flex:0 0 auto;width:5.2em;height:6.4em;padding:.38em;border-radius:.35em;background:linear-gradient(135deg,#a06c3a,#5a3517);box-shadow:0 10px 18px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,220,160,.3)}
 .model>div{width:100%;height:100%;border-radius:.2em;display:grid;place-items:center;font-size:3.2em;color:#20140a;background:radial-gradient(120% 95% at 50% 35%,#fbf2d8,#e7d1a0)}
 .wtip{flex:1;padding:.7em .9em;font-weight:800;font-size:.95em;line-height:1.3}
+.wtip .cf-ico{width:3.2em;height:1.05em;vertical-align:-.15em;margin-right:.2em}
 .pwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .paper{padding:.6em;border-radius:.55em;background:linear-gradient(135deg,#a87442,#6a401b 60%,#4e2d12);box-shadow:0 16px 30px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,160,.25)}
 .psheet{position:relative;width:100%;height:100%;border-radius:.25em;overflow:hidden;background:radial-gradient(110% 90% at 50% 40%,#fdf8ea,#f1e4c4 70%,#e3cf9e);box-shadow:inset 0 0 18px rgba(120,80,20,.3)}
@@ -630,7 +631,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="wtop"><div class="model"><div class="ar" id="model-l"></div></div><div class="wtip parch" id="wtip"></div></div>
       <div class="pwrap" id="pwrap"><div class="paper" id="paper"><div class="psheet"><canvas id="ghost"></canvas><canvas id="demo"></canvas><canvas id="trace"></canvas></div></div></div>
       <div class="wst" id="w-status"></div>
-      <div class="wbtns"><button class="btn wood" id="w-watch" onclick="coachOff();playDemo()"></button><button class="btn wood" onclick="clearTrace()" data-t="clear"></button><button class="btn green" onclick="validateWrite()" data-t="check"></button><button class="btn wood" id="w-skip" onclick="startQuiz()" hidden><span data-t="skip"></span> ›</button></div>
+      <div class="wbtns"><button class="btn wood" id="w-watch" onclick="coachOff();playDemo()"></button><button class="btn wood" onclick="clearTrace()" data-t="clear"></button><button class="btn green" onclick="validateWrite()" data-t="check"></button><button class="btn wood" id="w-skip" onclick="wSkip()" hidden><span data-t="skip"></span> ›</button></div>
     </div>
   </section>
 
@@ -900,7 +901,7 @@ function layout(){
   st.style.setProperty('--sw',W+'px');st.style.setProperty('--sh',H+'px');
   // écran haut (téléphone, même vu comme un écran large : on suit sa largeur) ; tablette et ordinateur : plafond d'avant
   const u=Math.min(W,H*.6),cap=H/W>=1.6?52:23;st.style.fontSize=Math.max(12,Math.min(cap,u*.046))+'px';
-  if(G.screen==='write'){const was=demo.on;stopDemo();sizePaper();initTrace(LETTERS[G.idx].f.isolated);if(was)playDemo();else startBadges()}
+  if(G.screen==='write'){const was=demo.on;stopDemo();sizePaper();initTrace(wCh());if(was)playDemo();else startBadges()}
 }
 function go(s){
   if(G.screen==='write'&&s!=='write')stopDemo();
@@ -915,11 +916,11 @@ function go(s){
 
 // ===== HUD =====
 function renderHud(){
-  const s=G.screen,l=LETTERS[Math.min(G.idx,27)],h=$('#hud');
+  const s=G.screen==='write'&&G.wch?'cn':G.screen,l=LETTERS[Math.min(G.idx,27)],h=$('#hud');
   if(s==='intro'||s==='story'||s==='finale'){h.innerHTML='';return}
   h.classList.toggle('loc',!LESSON.includes(s));
   if(LESSON.includes(s)){
-    const steps=s==='hk'?Array(hkDots()[0]).fill(0):s==='cn'?Array(G.cn&&G.cn.p==='f'?3:4).fill(0):L2()?['vlearn','vquiz']:['learn','say','write','quiz'],k=s==='hk'?hkDots()[1]:s==='cn'?cnDot():steps.indexOf(s);
+    const steps=s==='hk'?Array(hkDots()[0]).fill(0):s==='cn'?[0,0,0,0]:L2()?['vlearn','vquiz']:['learn','say','write','quiz'],k=s==='hk'?hkDots()[1]:s==='cn'?cnDot():steps.indexOf(s);
     const ins=s==='hk'?hkPill():s==='cn'?cnPill():{shelf:t('shelf'),learn:t('learnPill'),say:t('sayPill'),write:t('writePill'),quiz:t('quizPill'),vlearn:t('vLearnPill'),vquiz:t('vQuizPill')}[s];
     h.innerHTML=`<button class="rbtn" onclick="openMap()" aria-label="${esc(t('backMap'))}">✕</button><div class="mid"><div class="chip ins"><span>${esc(ins)}</span>${k>=0?`<span class="sdots">${steps.map((x,i)=>`<i class="${i<k?'d':i===k?'c':''}"></i>`).join('')}</span>`:''}</div></div><button class="rbtn" onclick="hudSpeak()" aria-label="${esc(t('listen'))}">${ICON.spk}</button>`;
   }else{
@@ -937,7 +938,7 @@ function fitHud(){$$('#hud .tx2>*').forEach(e=>{e.style.fontSize='';const px=par
 function hudSpeak(){
   const l=LETTERS[G.idx],s=G.screen;
   if(s==='shelf')sayLet('findL',l);
-  else if(s==='write')sayQ([[t('writePill'),S.lang],[nm(l),'ar']]);
+  else if(s==='write')sayQ([[t('writePill'),S.lang],G.wch?[nmc(G.wname),'ar']:[nm(l),'ar']]);
   else if(s==='vlearn')vPlayAll();
   else if(s==='vquiz')vqReplay();
   else if(s==='hk')hkVoice();
@@ -1160,7 +1161,10 @@ function startPron(){
 
 // ===== Démonstration : comment s'écrit la lettre =====
 let STROKES={},demo={raf:0,on:false};
-function loadStrokes(){fetch(A+'strokes.json').then(r=>r.ok?r.json():{}).then(j=>{STROKES=j||{}}).catch(()=>{})}
+function loadStrokes(){fetch(A+'strokes.json').then(r=>r.ok?r.json():{}).then(j=>{STROKES=Object.assign(j||{},STROKES)}).catch(()=>{});
+  fetch(A+'strokes_forms.json').then(r=>r.ok?r.json():{}).then(j=>{Object.assign(STROKES,j||{})}).catch(()=>{})}
+// ce qu'on écrit : la lettre de l'étape, ou une forme attachée (Lettres attachées)
+const wCh=()=>G.wch||LETTERS[G.idx].f.isolated;
 function inkBox(cv){
   const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -1178,12 +1182,12 @@ function demoPlan(ch){
 }
 function badge(ctx,x,y,n,s){ctx.save();ctx.fillStyle='#3c8c2b';ctx.strokeStyle='#fff';ctx.lineWidth=s*.13;ctx.beginPath();ctx.arc(x,y,s*.5,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font=`900 ${s*.62}px Nunito,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+s*.04);ctx.restore()}
 function startBadges(){
-  const pl=demoPlan(LETTERS[G.idx].f.isolated);if(!pl)return;const g=$('#ghost').getContext('2d');
+  const pl=demoPlan(wCh());if(!pl)return;const g=$('#ghost').getContext('2d');
   pl.strokes.forEach((s,i)=>badge(g,s.pts[0][0],s.pts[0][1],i+1,wsize*.07));
 }
 function stopDemo(){if(demo.raf)cancelAnimationFrame(demo.raf);demo.raf=0;demo.on=false;const d=$('#demo');if(d){d.classList.remove('on')}$('#trace').style.pointerEvents=''}
 function playDemo(){
-  stopDemo();const ch=LETTERS[G.idx].f.isolated,pl=demoPlan(ch),cv=$('#demo');
+  stopDemo();const ch=wCh(),pl=demoPlan(ch),cv=$('#demo');
   if(!pl){afterDemo(false);return}
   clearTrace();$('#trace').style.pointerEvents='none';$('#w-status').textContent=t('writeWatch');
   cv.width=cv.height=Math.round(wsize*pl.dpr);const ctx=cv.getContext('2d');ctx.setTransform(pl.dpr,0,0,pl.dpr,0,0);
@@ -1216,7 +1220,7 @@ function afterDemo(played){
   demo.on=false;$('#demo').classList.remove('on');$('#trace').style.pointerEvents='';
   startBadges();$('#w-status').textContent=t('writeYourTurn');
   if(played)speak(t('writeYourTurn'));
-  const pl=demoPlan(LETTERS[G.idx].f.isolated);
+  const pl=demoPlan(wCh());
   if(pl&&!S.tut.write){S.tut.write=1;save();const c=$('#coach'),st=$('#stage').getBoundingClientRect(),r=$('#trace').getBoundingClientRect(),p=pl.strokes[0].pts[0];
     coachEl=null;c.style.left=(r.left-st.left+p[0]*r.width/wsize-c.offsetWidth*.28)+'px';c.style.top=(r.top-st.top+p[1]*r.height/wsize)+'px';c.classList.add('on');clearTimeout(coachTm);coachTm=setTimeout(coachOff,6000)}
 }
@@ -1225,13 +1229,15 @@ function afterDemo(played){
 const GRID=26;let wctx=null,wmask=null,wgrid=null,wsize=260,wfirst=null,wlen=0;
 // seuils de validation : part de la lettre recouverte, part du tracé hors de la lettre, distance max du départ au point vert
 const WOK={cov:.7,extra:.25,start:.16};
-function startWrite(){
-  const l=LETTERS[G.idx];G.tries=0;
-  $('#model-l').textContent=l.f.isolated;$('#wtip').textContent=t('writeTip');
+function startWrite(){G.wch=null;G.wdone=null;wOpen(LETTERS[G.idx].f.isolated,esc(t('writeTip')))}
+// après l'écriture (réussie ou passée) : le quiz, ou la suite des Lettres attachées
+function wSkip(){(G.wdone||startQuiz)()}
+function wOpen(ch,tip){G.tries=0;
+  $('#model-l').textContent=ch;$('#wtip').innerHTML=tip;
   $('#w-status').textContent='';$('#w-skip').hidden=true;
   go('write');stopDemo();$('#w-watch').innerHTML=`${ICON.eye} ${esc(t('watch'))}`;
-  const run=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sizePaper();initTrace(l.f.isolated);setTimeout(()=>{if(G.screen==='write')playDemo()},350)}));
-  if(document.fonts&&document.fonts.load)document.fonts.load('700 80px "Noto Naskh Arabic"',l.f.isolated).then(run,run);else run();
+  const run=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sizePaper();initTrace(ch);setTimeout(()=>{if(G.screen==='write')playDemo()},350)}));
+  if(document.fonts&&document.fonts.load)document.fonts.load('700 80px "Noto Naskh Arabic"',ch).then(run,run);else run();
 }
 function sizePaper(){const w=$('#pwrap'),p=$('#paper');const s=Math.floor(Math.min(w.clientWidth,w.clientHeight));if(s>0){p.style.width=s+'px';p.style.height=s+'px'}}
 function drawGlyph(ctx,ch,size,fill){
@@ -1256,7 +1262,7 @@ function initTrace(ch){
   const gc=$('#ghost'),c=$('#trace'),r=c.getBoundingClientRect();wsize=Math.round(r.width);if(wsize<40)return;
   const dpr=Math.min(2.5,window.devicePixelRatio||1);
   [gc,c].forEach(x=>{x.width=Math.round(wsize*dpr);x.height=Math.round(wsize*dpr)});
-  const g=gc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);drawGlyph(g,ch,wsize,'rgba(80,52,22,.17)');
+  const g=gc.getContext('2d'),tmp=document.createElement('canvas');tmp.width=gc.width;tmp.height=gc.height;const tx=tmp.getContext('2d');tx.setTransform(dpr,0,0,dpr,0,0);drawGlyph(tx,ch,wsize,'rgb(80,52,22)');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,gc.width,gc.height);g.globalAlpha=.17;g.drawImage(tmp,0,0);g.globalAlpha=1;g.setTransform(dpr,0,0,dpr,0,0);
   const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.lineWidth=Math.max(10,wsize*.062);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#24160a';wctx=ctx;
   wmask=buildMask(ch);wgrid=Array.from({length:GRID},()=>new Array(GRID).fill(false));wfirst=null;wlen=0;
@@ -1279,7 +1285,7 @@ function validateWrite(){if(demo.on)return;coachOff();
   if(uc<8){st.textContent=t('writeEmpty');speak(t('writeEmpty'));return}
   const coverage=mc?cov/mc:0,extra=uc?out/uc:1;
   // le premier trait doit commencer près du point vert (sens d'écriture)
-  const pl=demoPlan(LETTERS[G.idx].f.isolated),s0=pl&&pl.strokes[0]&&pl.strokes[0].pts[0];
+  const pl=demoPlan(wCh()),s0=pl&&pl.strokes[0]&&pl.strokes[0].pts[0];
   const startOk=!s0||!wfirst||Math.hypot(wfirst.x-s0[0],wfirst.y-s0[1])<=wsize*WOK.start;
   // le tracé doit rester dans le cadre de la lettre (pas plus grand, pas à côté)
   const bb=g=>{let x0=GRID,x1=-1,y0=GRID,y1=-1;for(let gx=0;gx<GRID;gx++)for(let gy=0;gy<GRID;gy++)if(g[gx][gy]){x0=Math.min(x0,gx);x1=Math.max(x1,gx);y0=Math.min(y0,gy);y1=Math.max(y1,gy)}return{x0,x1,y0,y1}};
@@ -1289,7 +1295,7 @@ function validateWrite(){if(demo.on)return;coachOff();
   // pas de gribouillis : le tracé ne doit pas être beaucoup plus long que le modèle
   const mlen=pl?pl.strokes.reduce((a,s)=>a+s.total,0):0,lenOk=!mlen||wlen<=mlen*1.8+wsize*.15;
   G.wlast={coverage:+coverage.toFixed(2),extra:+extra.toFixed(2),startOk,boxOk,dotsOk,lenOk};
-  if(coverage>=WOK.cov&&extra<=WOK.extra&&startOk&&boxOk&&dotsOk&&lenOk){st.textContent=(S.lang==='ar'?'':JAYYID+' — ')+t('writeGood');sayQ([[JAYYID,'ar']]);setTimeout(()=>{if(G.screen==='write')startQuiz()},1300)}
+  if(coverage>=(G.wch?.64:WOK.cov)&&extra<=WOK.extra&&startOk&&boxOk&&dotsOk&&lenOk){st.textContent=(S.lang==='ar'?'':JAYYID+' — ')+t('writeGood');sayQ([[JAYYID,'ar']]);setTimeout(()=>{if(G.screen==='write')wSkip()},1300)}
   else{G.tries++;const k=(!startOk&&coverage>=.5&&extra<=WOK.extra)?'writeYourTurn':'writeBad';st.textContent=t(k);speak(t(k));if(G.tries>=2)$('#w-skip').hidden=false}
 }
 
@@ -1598,7 +1604,7 @@ function cnStrip(){const g=G.cn,f=g.p==='f',fd=S.cf>=CFS.length,jd=S.cn>=CNS.len
     `<span class="pt${f?'':' on'}${fd?'':' next'}"${f?` onclick="cnGoStep(${Math.min(S.cn,CNS.length-1)})"`:''}>🤝${f&&jd?' ✓':''}</span>${f?'':pills(CNS.length,S.cn,'cnGoStep')}</div>`}
 function cnLab(){const g=G.cn,k=g.k,f=g.p==='f';return `<div class="vlab">${esc(t('cnStep',k+1))} · <span class="ar">${[...(f?CFS:CNS)[k]].join(' ')}${!f&&k===5?' لا':''}</span></div>`}
 function cnPill(){const g=G.cn;return g?t(g.p==='f'?'cfPill':'cnPill',g.k+1):''}
-function cnDot(){const g=G.cn;return g?(g.p==='f'?{fl:0,fq1:1,fq2:2,fstep:3}:{pair:0,lam:0,all:1,find:2,hand:3,step:4})[g.ph]:-1}
+function cnDot(){const g=G.cn;return g?(g.p==='f'?{fl:0,fw:1,fq1:2,fq2:3,fstep:4}:{pair:0,lam:0,all:1,find:2,hand:3,step:4})[g.ph]:-1}
 const cnReplay=()=>`<button class="btn wood" onclick="cnVoice()">${ICON.spk} ${esc(t('replay'))}</button>`;
 // d'abord les formes (début, milieu, fin) ; les paires seulement quand toutes les formes sont apprises
 function startCn(k){stopVoice();
@@ -1679,7 +1685,7 @@ function cfIco(p){const hi={i:2,m:1,f:0}[p];
   return `<svg class="cf-ico" viewBox="0 0 56 16" aria-hidden="true"><path d="M8 8H48" stroke="currentColor" stroke-width="2.2" opacity=".5"/>${[0,1,2].map(i=>`<rect x="${3+i*19}" y="2" width="12" height="12" rx="3.5" ${i===hi?'fill="#e08a1e"':'fill="#fff7e2" stroke="currentColor" stroke-width="1.6"'}/>`).join('')}</svg>`}
 function cfTable(k){const Ls=[...CFS[k]],P=['s','i','m','f'];
   return `<div class="cf-grid" style="--n:${Ls.length}">${P.map(p=>`<em>${esc(t(CFK[p]))}</em>`).join('')}${Ls.map(c=>P.map(p=>`<span class="cn-row cf-form">${cfForm(c,p)}</span>`).join('')).join('')}</div>`}
-function startCf(k){stopVoice();G.cn={p:'f',k,ph:'fl',i:0,open:[0,0,0],pop:-1};go('cn');cnRender();setTimeout(()=>{if(G.screen==='cn'&&G.cn&&G.cn.p==='f')cnVoice(true)},450)}
+function startCf(k){stopVoice();G.wch=null;G.wdone=null;G.cn={p:'f',k,ph:'fl',i:0,open:[0,0,0],pop:-1};go('cn');cnRender();setTimeout(()=>{if(G.screen==='cn'&&G.cn&&G.cn.p==='f')cnVoice(true)},450)}
 function cfGoStep(k){if(!G.cn||k>Math.min(S.cf,CFS.length-1)||(G.cn.p==='f'&&G.cn.k===k))return;startCf(k)}
 function cfRender(){const g=G.cn,c=$('#cn-col');if(!g||!c)return;renderHud();const Ls=[...CFS[g.k]];let x='';
   if(g.ph==='fl'){const ch=Ls[g.i],all=g.open.every(Boolean),nx=g.open.indexOf(0);
@@ -1713,7 +1719,14 @@ function cfOpen(j){const g=G.cn;if(!g||g.p!=='f'||g.ph!=='fl')return;coachOff();
   const k=g.i===0?(shy?{i:'cfShyI',m:'cfShyM',f:'cfShyF'}:{i:'cfLI',m:'cfLM',f:'cfLF'})[p]:{i:'cfVI',m:'cfVM',f:'cfVF'}[p];
   sayQ([[t(k),S.lang]])}
 function cfNext(){const g=G.cn;if(!g||g.p!=='f'||g.ph!=='fl')return;stopVoice();
-  if(g.i<CFS[g.k].length-1){g.i++;g.open=[0,0,0];cfRender();cfVoice()}else cfQ1Start()}
+  if(g.i<CFS[g.k].length-1){g.i++;g.open=[0,0,0];cfRender();cfVoice()}else cfWStart()}
+// écriture : une forme par lettre, à tour de rôle au début, au milieu, à la fin (les timides : attachées à droite)
+function cfWList(k){return [...CFS[k]].map((c,i)=>[c,SHY.includes(c)?'f':CFP[i%3]])}
+const cfWForm=(c,p)=>p==='i'?c+'\u0640':p==='m'?'\u0640'+c+'\u0640':'\u0640'+c;
+function cfWStart(){const g=G.cn;g.ph='fw';g.w=0;cfWrite()}
+function cfWrite(){const g=G.cn,[c,p]=cfWList(g.k)[g.w];G.wch=cfWForm(c,p);G.wname=c;
+  G.wdone=()=>{if(G.cn!==g)return;g.w++;if(g.w<cfWList(g.k).length)cfWrite();else{G.wch=null;G.wdone=null;go('cn');cfQ1Start()}};
+  wOpen(G.wch,`${cfIco(p)} ${esc(t(CFK[p]))}`)}
 // jeu 1 « Début, milieu ou fin ? » : 3 lettres de l'étape, chacune à une place différente
 function cfQ1Start(){const g=G.cn,Ls=shuffle([...CFS[g.k]]).slice(0,3),ps=shuffle([...CFP]);
   g.ph='fq1';g.q={list:Ls.map((c,i)=>[c,SHY.includes(c)&&ps[i]==='m'?'f':ps[i]]),n:0,lock:false,miss:0};cfRender();cfVoice()}
