@@ -467,7 +467,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cn-pair .l.new{color:#b5701a;text-shadow:0 0 .2em rgba(255,200,80,.95);cursor:pointer;animation:cnbob 1.3s ease-in-out infinite}
 .cn-pop{animation:hkin .5s cubic-bezier(.3,1.6,.5,1) both}
 .cn-row .gap{margin-left:.32em}
-.cn-chain{font-size:min(4.8em,18vw)}
+.cn-chain{font-size:min(4.8em,16vw)}
 .cn-chain.drop .l{animation:cndrop .45s cubic-bezier(.3,1.5,.5,1) both}
 .cn-row .l.tap{cursor:pointer}
 .cn-row .l.tap::before{content:'';position:absolute;left:-.04em;right:-.04em;top:.1em;bottom:-.05em}
@@ -1260,7 +1260,7 @@ function validateWrite(){if(demo.on)return;coachOff();
   // pas de gribouillis : le tracé ne doit pas être beaucoup plus long que le modèle
   const mlen=pl?pl.strokes.reduce((a,s)=>a+s.total,0):0,lenOk=!mlen||wlen<=mlen*1.8+wsize*.15;
   G.wlast={coverage:+coverage.toFixed(2),extra:+extra.toFixed(2),startOk,boxOk,dotsOk,lenOk};
-  if(coverage>=WOK.cov&&extra<=WOK.extra&&startOk&&boxOk&&dotsOk&&lenOk){st.textContent=t('writeGood');speak(t('writeGood'));setTimeout(()=>{if(G.screen==='write')startQuiz()},1300)}
+  if(coverage>=WOK.cov&&extra<=WOK.extra&&startOk&&boxOk&&dotsOk&&lenOk){st.textContent=(S.lang==='ar'?'':JAYYID+' — ')+t('writeGood');sayQ([[JAYYID,'ar']]);setTimeout(()=>{if(G.screen==='write')startQuiz()},1300)}
   else{G.tries++;const k=(!startOk&&coverage>=.5&&extra<=WOK.extra)?'writeYourTurn':'writeBad';st.textContent=t(k);speak(t(k));if(G.tries>=2)$('#w-skip').hidden=false}
 }
 
