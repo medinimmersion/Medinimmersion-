@@ -489,6 +489,35 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cn-dots i{width:.8em;height:.8em;border-radius:50%;background:rgba(255,235,190,.35)}
 .cn-dots i.ok{background:#6fd35a}.cn-dots i.cur{background:#ffd76a}
 .hk-q.cn{font-size:1.35em}
+/* 1re partie : la lettre au début, au milieu, à la fin */
+.cf-card{padding:.35em .5em .6em;gap:.3em}
+.cf-top{display:flex;flex-direction:column;align-items:center;cursor:pointer;line-height:1}
+.cf-big{font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:min(3.6em,15vw);line-height:1.3;color:#3a2410}
+.cf-card em,.cf-grid em{font-style:normal;font-weight:900;font-size:.85em;color:#9a6a2a}
+.cf-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em;width:100%;direction:rtl}
+.cf-slot{border:none;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.1em;padding:.2em .15em .4em;border-radius:.9em;background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px rgba(154,106,42,.35);color:#3a2410;min-height:6.4em}
+.cf-slot.nx{animation:cfglow 1.4s ease-in-out infinite}
+.cf-slot.open{background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 2px rgba(224,138,30,.75)}
+.cf-slot em{display:flex;flex-direction:column;align-items:center;gap:.15em}
+.cf-form{font-size:min(2.9em,11.5vw)}
+.cn-row .l.h{color:#e08a1e}
+.cf-qm{font-family:Nunito,sans-serif;font-weight:900;font-size:.62em;color:rgba(154,106,42,.55);line-height:2.6}
+.cf-ico{width:2.7em;height:.8em;color:#9a6a2a;flex:none}
+.cf-qcard{width:auto;min-width:9em;padding:.1em 1.2em .3em}
+.cf-qf{font-size:min(5em,20vw)}
+.cf-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;width:min(94%,24em);direction:rtl}
+.cf-opt{border:none;font:inherit;cursor:pointer;gap:.4em;padding:.65em .2em .6em}
+.cf-opt .cf-ico{width:3.4em;height:1.05em}
+.cf-opt b{font-size:1.1em}
+.hk-opt.hint,.hk-qt.hint{animation:cfglow 1s ease-in-out infinite}
+.cf-tabc{padding:.3em .5em .5em}
+.cf-grid{display:grid;grid-template-columns:repeat(4,1fr);direction:rtl;align-items:center;justify-items:center;gap:0 .3em;width:100%}
+.cf-grid em{font-size:.78em}
+.cf-grid .cf-form{font-size:min(calc(2.3em - var(--n) * .13em),8.6vw);line-height:1.45}
+.cn-strip .pt{background:rgba(30,18,8,.3);box-shadow:inset 0 0 0 1.5px rgba(255,220,150,.6);padding:.22em .55em}
+.cn-strip .pt.on{background:rgba(255,214,110,.25);color:#ffe9a8;cursor:default}
+.cn-strip .pt .ar{font-family:"Noto Naskh Arabic",serif;font-size:1.65em;line-height:.6;padding-bottom:.12em}
+@keyframes cfglow{0%,100%{box-shadow:inset 0 0 0 2px rgba(224,138,30,.45),0 0 0 0 rgba(255,200,80,0)}50%{box-shadow:inset 0 0 0 2px rgba(224,138,30,.95),0 0 16px 3px rgba(255,200,80,.75)}}
 @keyframes cnbump{45%{transform:translateX(.22em)}100%{transform:none}}
 @keyframes cnbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.06em)}}
 @keyframes cndrop{0%{opacity:0;transform:translateY(-.5em) scale(.6)}100%{opacity:1;transform:none}}
@@ -770,7 +799,7 @@ fr:{
  rewardT:'Macha Allah !',shelfH:'Trouve la hamza',findLH:'Trouve la hamza',notThisLH:'Ce n’est pas celle-là. Cherche la hamza',walkToH:'Appuie sur les pas pour aller à la boutique de la hamza',learnedLH:'Tu viens d’apprendre la hamza',reviewedLH:'Tu as révisé la hamza',learnThisH:'Apprendre la hamza',learnPillH:'Découvre la hamza',isLetterH:'Voici la hamza',writePillH:'Écris la hamza comme sur le modèle.',writeWatchH:'Regarde bien comment on écrit la hamza.',writeEmptyH:'Trace d’abord la hamza avec ton doigt.',quizPillH:'Qu’as-tu entendu ?',rewardSH:()=>'Tu as appris la hamza 🎉',reviewSH:()=>'Tu as révisé la hamza 👏',frontH:()=>'Entrons dans la boutique et découvrons la hamza.',hamzaIntro:'La hamza ne fait pas partie des 28 lettres de l’alphabet : c’est un signe, un petit arrêt du souffle dans la gorge. Dans le Coran, tu la verras souvent !',bonus:'Apprendre la hamza',
  vShortLab:'Les petites voyelles : son court',vLongLab:'Avec le madd : son long',vTip:'Touche une carte pour l’entendre, puis répète.',vListen:'Écoute et répète après moi.',vLong:'Maintenant, on allonge le son : c’est le madd.',vMadd:'Et quand on ajoute un Alif, un Ya ou un Waw, le son devient long : c’est le madd !',v2intro:'Niveau 2 ! Maintenant, toutes les lettres chantent avec les voyelles.',vLearnPill:'Écoute et répète',vQuizPill:'Retrouve le son',vqWhich:'Quel son as-tu entendu ?',vqLen:'Court ou long ?',vqGood:'Bravo !',learnedV:'Tu sais lire la lettre',rewardV:l=>`Tu sais lire ${l.t} avec les voyelles 🎉`,frontV:'Entrons dans la boutique : cette lettre va chanter avec les voyelles.',lvl1:'Niveau 1',lvl2:'Niveau 2',lvl1n:'Lettres',lvl2n:'Voyelles',lvlSay1:'Niveau 1 : les lettres.',lvlSay2:'Niveau 2 : les voyelles et le madd.',v2done:'Tu as terminé le niveau 2. Macha Allah !',finL2:'Niveau 2 : les voyelles',
  hkThis:'Voici la',hkShapeLine:'C’est un petit trait penché.',hkShapeLoop:'C’est une petite boucle, comme un petit waw.',hkListenRep:'Écoute, puis répète :',hkSound:'Elle fait le son :',hkGame:'Petit jeu',hkTwIntro:'Maintenant, le tanwin : on double la haraka, et on entend un petit noun à la fin.',hkTwo:'Ce sont deux',hkQuizIntro:'Petit jeu ! Écoute bien, puis touche la bonne syllabe.',mdIntro:'Nouveau cours : les lettres longues ! L’alif, le waw et le ya allongent le son : c’est le madd.',mdThis:'Voici la lettre',mdProl:v=>({i:'Le ya prolonge la lettre d’avant, et fait le son i.',a:'L’alif prolonge la lettre d’avant, et fait le son a.',u:'Le waw prolonge la lettre d’avant, et fait le son ou.'})[v],mdIsLong:'C’est la',mdEnLong:'en long :',mdWithH:'Avec la',mdWithL:v=>({i:'Avec le ya :',a:'Avec l’alif :',u:'Avec le waw :'})[v],mdDone:'Macha Allah ! Tu connais les lettres longues. Maintenant, place aux lettres !',mdDoneT:'Tu connais les lettres longues !',mdAgain:'Lettres longues',mdTitle:'Les lettres longues',mdSndW:'son long',mdShortW:'court',mdLongW2:'long',mdPillB:'Court ou long ?',hkTwoT:n=>`Ce sont deux ${n}.`,mdPillA:n=>`La lettre ${n}`,mdTitleA:n=>`La lettre ${n} : le son long`,mdTitleB:()=>'Avec le Ba : court, puis long',mdTipA:(x,hn,v)=>`${{i:'Le <b>ya</b>',a:'L’<b>alif</b>',u:'Le <b>waw</b>'}[x]} prolonge la lettre d’avant et fait le son « ${{i:'i',a:'a',u:'ou'}[x]} ».<br>C’est la <b>${hn}</b> en long : « <b>${v}</b> ». Répète !`,mdTipB:(x,hn,a,b)=>`Avec la <b>${hn}</b> : « ${a} », c’est court.<br>Avec ${{i:'le <b>ya</b>',a:'l’<b>alif</b>',u:'le <b>waw</b>'}[x]} : « <b>${b}</b> », c’est long ! Répète : « ${b} ».`,hkSupIs:'Ce grand trait, c’est le support.',hkGoesB:'se met en dessous du support.',hkGoesT:'se met au-dessus du support.',hkRep:'Répète :',hkWhere:'Où est la',hkOpts:'En haut, en dessous, ou à côté du support ?',hkLook:'Regarde bien le support, et essaie encore.',hkIsB:'est en dessous du support.',hkIsT:'est au-dessus du support.',hkWith:'avec la lettre',hkMakes:'ça fait :',hkDone:'Macha Allah ! Tu connais les harakat et le tanwin. Maintenant, les lettres longues !',hkIntro:'Avant les lettres, on apprend les petits signes des voyelles : les harakat.',
- hkGood:'Bien !',cnBtn:'Lettres attachées',cnPill:k=>`Lettres attachées · ${k}`,cnStep:k=>`Étape ${k}`,cnIntro:'Dans les mots, les lettres se donnent la main, comme des amis. Regarde bien !',cnTouch:'Touche la nouvelle lettre !',cnJoin:'Elles se donnent la main !',cnTail:'Pour donner la main, la lettre rentre sa queue.',cnShyT:'Lettre timide !',cnShyS:'Elle ne donne jamais la main à la lettre d’après.',cnShy:'est une lettre timide : elle ne donne jamais la main à la lettre d’après.',cnAll:'Maintenant, toutes ensemble !',cnAllShy:'La chaîne s’arrête après une lettre timide.',cnAllS:'Regarde comme elles changent quand elles se donnent la main.',cnPlay:'On joue !',cnHandQ:'Est-ce qu’elles se donnent la main ?',cnYes:'Oui',cnNo:'Non',cnLamT:'Le lâm et l’alif font un nœud !',cnLamS:'On dit : lâm-alif.',cnLamSay:'On dit :',cnStepT:'Bravo, étape terminée !',cnNextStep:'Étape suivante',cnDoneT:'Bravo ! Tu sais comment les lettres se donnent la main.',cnDoneS:'Prochaine aventure : les harakat !',hkSndW:'son',hkTop:'En haut',hkBot:'En dessous',hkSide:'À côté',hkSupWord:'support',hkBelowW:'en dessous',hkAboveW:'au-dessus',hkTipQ:'Ce grand trait, c’est le support. Touche la bonne réponse.',hkIRep:'Je répète',hkListening:'J’écoute…',hkLetters:'Les lettres',hkAgain:'Harakat + tanwin',hkDoneT:'Tu connais les harakat et le tanwin !',
+ hkGood:'Bien !',cnBtn:'Lettres attachées',cnPill:k=>`Lettres attachées · ${k}`,cnStep:k=>`Étape ${k}`,cnIntro:'Dans les mots, les lettres se donnent la main, comme des amis. Regarde bien !',cnTouch:'Touche la nouvelle lettre !',cnJoin:'Elles se donnent la main !',cnTail:'Pour donner la main, la lettre rentre sa queue.',cnShyT:'Lettre timide !',cnShyS:'Elle ne donne jamais la main à la lettre d’après.',cnShy:'est une lettre timide : elle ne donne jamais la main à la lettre d’après.',cnAll:'Maintenant, toutes ensemble !',cnAllShy:'La chaîne s’arrête après une lettre timide.',cnAllS:'Regarde comme elles changent quand elles se donnent la main.',cnPlay:'On joue !',cnHandQ:'Est-ce qu’elles se donnent la main ?',cnYes:'Oui',cnNo:'Non',cnLamT:'Le lâm et l’alif font un nœud !',cnLamS:'On dit : lâm-alif.',cnLamSay:'On dit :',cnStepT:'Bravo, étape terminée !',cnNextStep:'Étape suivante',cnDoneT:'Bravo ! Tu sais comment les lettres se donnent la main.',cnDoneS:'Prochaine aventure : les harakat !',cfPill:k=>`Début, milieu, fin · ${k}`,cfS:'seule',cfI:'début',cfM:'milieu',cfF:'fin',cfIntro:'Dans un mot, une lettre peut être au début, au milieu ou à la fin. Sa forme change un peu !',cfTouch:'Touche début, milieu et fin !',cfVI:'Au début',cfVM:'Au milieu',cfVF:'À la fin',cfLI:'Au début, elle donne la main à la lettre d’après.',cfLM:'Au milieu, elle donne les deux mains.',cfLF:'À la fin, elle donne la main à la lettre d’avant.',cfShyStep:'Maintenant, les lettres timides : elles ne donnent jamais la main à la lettre d’après.',cfShyI:'Au début, elle reste toute seule.',cfShyM:'Au milieu, elle donne la main seulement à la lettre d’avant.',cfShyF:'À la fin, c’est pareil.',cfPosQ:'Début, milieu ou fin ?',cfWhich:'C’est quelle lettre ?',cfDoneT:'Bravo ! Tu connais les formes des lettres.',cfDoneS:'Maintenant, les lettres vont se donner la main !',hkSndW:'son',hkTop:'En haut',hkBot:'En dessous',hkSide:'À côté',hkSupWord:'support',hkBelowW:'en dessous',hkAboveW:'au-dessus',hkTipQ:'Ce grand trait, c’est le support. Touche la bonne réponse.',hkIRep:'Je répète',hkListening:'J’écoute…',hkLetters:'Les lettres',hkAgain:'Harakat + tanwin',hkDoneT:'Tu connais les harakat et le tanwin !',
  hkPillA:n=>`La ${n}`,hkPillQ:n=>`Où est la ${n} ?`,hkPillB:n=>`${n[0].toUpperCase()+n.slice(1)} + lettre`,hkTitleA:n=>`Voici la ${n}`,hkTitleS:(n,b)=>`La ${n} va ${b?'en dessous':'au-dessus'} du support`,hkTitleB:n=>`La ${n} avec la lettre Ba`,
  hkTipA:(sh,n,v)=>`${sh}<br>Elle fait le son « <b>${v}</b> ».<br>Répète : « ${n} : ${v} ».`,hkTipS:(n,b,v)=>`La ${n} se met <b>${b?'en dessous':'au-dessus'}</b> du support.<br>Répète : « ${n} : ${v} ».`,hkTipOk:(n,b)=>`La ${n} est <b>${b?'en dessous':'au-dessus'}</b> du support.`,hkTipB:(n,v,lat)=>`La ${n} avec le Ba fait le son « ${v} ».<br>Ba + ${n} = « ${lat} ». Répète : « ${lat} ».`,
  
@@ -794,7 +823,7 @@ en:{
  rewardT:'MashaAllah!',shelfH:'Find the hamza',findLH:'Find the hamza',notThisLH:'Not that one. Look for the hamza',walkToH:'Tap the footsteps to walk to the hamza’s shop',learnedLH:'You learned the hamza',reviewedLH:'You reviewed the hamza',learnThisH:'Learn the hamza',learnPillH:'Discover the hamza',isLetterH:'This is the hamza',writePillH:'Write the hamza like the model.',writeWatchH:'Watch how the hamza is written.',writeEmptyH:'Trace the hamza with your finger first.',quizPillH:'What did you hear?',rewardSH:()=>'You learned the hamza 🎉',reviewSH:()=>'You reviewed the hamza 👏',frontH:()=>'Let’s go into the shop and discover the hamza.',hamzaIntro:'The hamza is not one of the 28 letters of the alphabet: it is a sign, a little stop of the breath in the throat. You will see it often in the Quran!',bonus:'Learn the hamza',
  vShortLab:'Short vowels: short sound',vLongLab:'With madd: long sound',vTip:'Tap a card to hear it, then repeat.',vListen:'Listen and repeat after me.',vLong:'Now we stretch the sound: this is madd.',vMadd:'And when we add an Alif, a Ya or a Waw, the sound becomes long: this is madd!',v2intro:'Level 2! Now every letter sings with the vowels.',vLearnPill:'Listen and repeat',vQuizPill:'Find the sound',vqWhich:'Which sound did you hear?',vqLen:'Short or long?',vqGood:'Well done!',learnedV:'You can read the letter',rewardV:l=>`You can read ${l.t} with the vowels 🎉`,frontV:'Let’s go into the shop: this letter is going to sing with the vowels.',lvl1:'Level 1',lvl2:'Level 2',lvl1n:'Letters',lvl2n:'Vowels',lvlSay1:'Level 1: the letters.',lvlSay2:'Level 2: the vowels and madd.',v2done:'You finished level 2. MashaAllah!',finL2:'Level 2: the vowels',
  hkThis:'Here is the',hkShapeLine:'It is a little slanted line.',hkShapeLoop:'It is a little loop, like a tiny waw.',hkListenRep:'Listen, then repeat:',hkSound:'It makes the sound:',hkGame:'Little game',hkTwIntro:'Now, the tanwin: we double the haraka, and we hear a little noon at the end.',hkTwo:'These are two',hkQuizIntro:'Little game! Listen carefully, then tap the right syllable.',mdIntro:'New lesson: the long letters! Alif, waw and ya make the sound long: this is madd.',mdThis:'Here is the letter',mdProl:v=>({i:'The ya lengthens the letter before it, and makes the sound i.',a:'The alif lengthens the letter before it, and makes the sound a.',u:'The waw lengthens the letter before it, and makes the sound u.'})[v],mdIsLong:'It is the',mdEnLong:'made long:',mdWithH:'With the',mdWithL:v=>({i:'With the ya:',a:'With the alif:',u:'With the waw:'})[v],mdDone:'MashaAllah! You know the long letters. Now, on to the letters!',mdDoneT:'You know the long letters!',mdAgain:'Long letters',mdTitle:'The long letters',mdSndW:'long sound',mdShortW:'short',mdLongW2:'long',mdPillB:'Short or long?',hkTwoT:n=>`These are two ${n}s.`,mdPillA:n=>`The letter ${n}`,mdTitleA:n=>`The letter ${n}: the long sound`,mdTitleB:()=>'With Ba: short, then long',mdTipA:(x,hn,v)=>`The <b>${{i:'ya',a:'alif',u:'waw'}[x]}</b> lengthens the letter before it and makes the sound “${{i:'i',a:'a',u:'u'}[x]}”.<br>It is the <b>${hn}</b> made long: “<b>${v}</b>”. Repeat!`,mdTipB:(x,hn,a,b)=>`With the <b>${hn}</b>: “${a}”, it is short.<br>With the <b>${{i:'ya',a:'alif',u:'waw'}[x]}</b>: “<b>${b}</b>”, it is long! Repeat: “${b}”.`,hkSupIs:'This big line is the support.',hkGoesB:'goes below the support.',hkGoesT:'goes above the support.',hkRep:'Repeat:',hkWhere:'Where is the',hkOpts:'Above, below, or next to the support?',hkLook:'Look at the support again, and try again.',hkIsB:'is below the support.',hkIsT:'is above the support.',hkWith:'with the letter',hkMakes:'makes:',hkDone:'MashaAllah! You know the harakat and the tanwin. Now, the long letters!',hkIntro:'Before the letters, we learn the little vowel signs: the harakat.',
- hkGood:'Good!',cnBtn:'Joined letters',cnPill:k=>`Joined letters · ${k}`,cnStep:k=>`Step ${k}`,cnIntro:'In words, letters hold hands, like friends. Look carefully!',cnTouch:'Tap the new letter!',cnJoin:'They hold hands!',cnTail:'To hold hands, the letter tucks in its tail.',cnShyT:'A shy letter!',cnShyS:'It never holds hands with the next letter.',cnShy:'is a shy letter: it never holds hands with the next letter.',cnAll:'Now, all together!',cnAllShy:'The chain stops after a shy letter.',cnAllS:'See how they change when they hold hands.',cnPlay:'Let’s play!',cnHandQ:'Do they hold hands?',cnYes:'Yes',cnNo:'No',cnLamT:'Lam and alif tie a knot!',cnLamS:'We say: lam-alif.',cnLamSay:'We say:',cnStepT:'Well done, step complete!',cnNextStep:'Next step',cnDoneT:'Well done! You know how letters hold hands.',cnDoneS:'Next adventure: the harakat!',hkSndW:'sound',hkTop:'Above',hkBot:'Below',hkSide:'Next to',hkSupWord:'support',hkBelowW:'below',hkAboveW:'above',hkTipQ:'This big line is the support. Tap the right answer.',hkIRep:'I repeat',hkListening:'Listening…',hkLetters:'The letters',hkAgain:'Harakat + tanwin',hkDoneT:'You know the harakat and the tanwin!',
+ hkGood:'Good!',cnBtn:'Joined letters',cnPill:k=>`Joined letters · ${k}`,cnStep:k=>`Step ${k}`,cnIntro:'In words, letters hold hands, like friends. Look carefully!',cnTouch:'Tap the new letter!',cnJoin:'They hold hands!',cnTail:'To hold hands, the letter tucks in its tail.',cnShyT:'A shy letter!',cnShyS:'It never holds hands with the next letter.',cnShy:'is a shy letter: it never holds hands with the next letter.',cnAll:'Now, all together!',cnAllShy:'The chain stops after a shy letter.',cnAllS:'See how they change when they hold hands.',cnPlay:'Let’s play!',cnHandQ:'Do they hold hands?',cnYes:'Yes',cnNo:'No',cnLamT:'Lam and alif tie a knot!',cnLamS:'We say: lam-alif.',cnLamSay:'We say:',cnStepT:'Well done, step complete!',cnNextStep:'Next step',cnDoneT:'Well done! You know how letters hold hands.',cnDoneS:'Next adventure: the harakat!',cfPill:k=>`Beginning, middle, end · ${k}`,cfS:'alone',cfI:'beginning',cfM:'middle',cfF:'end',cfIntro:'In a word, a letter can be at the beginning, in the middle or at the end. Its shape changes a little!',cfTouch:'Tap beginning, middle and end!',cfVI:'At the beginning',cfVM:'In the middle',cfVF:'At the end',cfLI:'At the beginning, it holds hands with the next letter.',cfLM:'In the middle, it holds both hands.',cfLF:'At the end, it holds hands with the letter before.',cfShyStep:'Now, the shy letters: they never hold hands with the next letter.',cfShyI:'At the beginning, it stays all alone.',cfShyM:'In the middle, it only holds hands with the letter before.',cfShyF:'At the end, it’s the same.',cfPosQ:'Beginning, middle or end?',cfWhich:'Which letter is it?',cfDoneT:'Well done! You know the shapes of the letters.',cfDoneS:'Now, the letters will hold hands!',hkSndW:'sound',hkTop:'Above',hkBot:'Below',hkSide:'Next to',hkSupWord:'support',hkBelowW:'below',hkAboveW:'above',hkTipQ:'This big line is the support. Tap the right answer.',hkIRep:'I repeat',hkListening:'Listening…',hkLetters:'The letters',hkAgain:'Harakat + tanwin',hkDoneT:'You know the harakat and the tanwin!',
  hkPillA:n=>`The ${n}`,hkPillQ:n=>`Where is the ${n}?`,hkPillB:n=>`${n[0].toUpperCase()+n.slice(1)} + letter`,hkTitleA:n=>`Here is the ${n}`,hkTitleS:(n,b)=>`The ${n} goes ${b?'below':'above'} the support`,hkTitleB:n=>`The ${n} with the letter Ba`,
  hkTipA:(sh,n,v)=>`${sh}<br>It makes the sound “<b>${v}</b>”.<br>Repeat: “${n}: ${v}”.`,hkTipS:(n,b,v)=>`The ${n} goes <b>${b?'below':'above'}</b> the support.<br>Repeat: “${n}: ${v}”.`,hkTipOk:(n,b)=>`The ${n} is <b>${b?'below':'above'}</b> the support.`,hkTipB:(n,v,lat)=>`The ${n} with Ba makes the sound “${v}”.<br>Ba + ${n} = “${lat}”. Repeat: “${lat}”.`,
  
@@ -818,7 +847,7 @@ ar:{
  rewardT:'ما شاء الله!',shelfH:'ابحث عن الهمزة',findLH:'ابحث عن الهمزة',notThisLH:'ليست هذه. ابحث عن الهمزة',walkToH:'المس الخطوات لتمشي إلى دكّان الهمزة',learnedLH:'تعلّمت الهمزة',reviewedLH:'راجعت الهمزة',learnThisH:'تعلّم الهمزة',learnPillH:'اكتشف الهمزة',isLetterH:'هذه هي الهمزة',writePillH:'اكتب الهمزة مثل النموذج.',writeWatchH:'شاهد جيدًا كيف تُكتب الهمزة.',writeEmptyH:'ارسم الهمزة بإصبعك أولًا.',quizPillH:'ماذا سمعت؟',rewardSH:()=>'تعلّمت الهمزة 🎉',reviewSH:()=>'راجعت الهمزة 👏',frontH:()=>'لندخل الدكّان ونكتشف الهمزة.',hamzaIntro:'الهمزة ليست من الحروف الثمانية والعشرين، بل هي علامة: وقفة صغيرة للنَّفَس في الحلق. ستراها كثيرًا في القرآن!',bonus:'تعلّم الهمزة',
  vShortLab:'الحركات: صوت قصير',vLongLab:'مع المدّ: صوت طويل',vTip:'المس بطاقة لتسمعها، ثم كرّر.',vListen:'استمع وكرّر بعدي.',vLong:'والآن نمدّ الصوت: هذا هو المدّ.',vMadd:'وإذا أضفنا ألفًا أو ياءً أو واوًا يصبح الصوت طويلًا: هذا هو المدّ!',v2intro:'المستوى الثاني! الآن تُغنّي كلّ الحروف مع الحركات.',vLearnPill:'استمع وكرّر',vQuizPill:'اعثر على الصوت',vqWhich:'أيّ صوت سمعت؟',vqLen:'قصير أم طويل؟',vqGood:'أحسنت!',learnedV:'أصبحت تقرأ حرف',rewardV:l=>`أصبحت تقرأ ${arName(l)} مع الحركات 🎉`,frontV:'لندخل الدكّان: هذا الحرف سيُغنّي مع الحركات.',lvl1:'المستوى ١',lvl2:'المستوى ٢',lvl1n:'الحروف',lvl2n:'الحركات',lvlSay1:'المستوى الأول: الحروف.',lvlSay2:'المستوى الثاني: الحركات والمدّ.',v2done:'أنهيت المستوى الثاني. ما شاء الله!',finL2:'المستوى ٢: الحركات',
  hkThis:'هذه',hkShapeLine:'خطٌّ صغيرٌ مائل.',hkShapeLoop:'رأسٌ صغيرٌ مثل واوٍ صغيرة.',hkListenRep:'استمع ثم كرّر:',hkSound:'صوتُها:',hkGame:'لعبة',hkTwIntro:'والآن التنوين: نُضاعف الحركة، ونسمع نونًا صغيرة في الآخر.',hkTwo:'اثنتان من:',hkQuizIntro:'لعبة! استمع جيّدًا، ثم المس المقطع الصحيح.',mdIntro:'درس جديد: حروف المدّ! الألف والواو والياء تُطيل الصوت.',mdThis:'هذا حرف',mdProl:v=>({i:'حرف الياء يمدّ الحرف الذي قبله، ويعطي صوت إِي.',a:'حرف الألف يمدّ الحرف الذي قبله، ويعطي صوت آ.',u:'حرف الواو يمدّ الحرف الذي قبله، ويعطي صوت أُو.'})[v],mdIsLong:'هو مثل',mdEnLong:'لكنه طويل:',mdWithH:'مع',mdWithL:v=>({i:'مع الياء:',a:'مع الألف:',u:'مع الواو:'})[v],mdDone:'ما شاء الله! أصبحت تعرف حروف المدّ. والآن، الحروف!',mdDoneT:'أصبحت تعرف حروف المدّ!',mdAgain:'حروف المدّ',mdTitle:'حروف المدّ',mdSndW:'صوت طويل',mdShortW:'قصير',mdLongW2:'طويل',mdPillB:'قصير أم طويل؟',hkTwoT:n=>`اثنتان من ${n}.`,mdPillA:n=>`حرف ${n}`,mdTitleA:n=>`حرف ${n}: الصوت الطويل`,mdTitleB:()=>'مع الباء: قصير ثم طويل',mdTipA:(x,hn,v)=>`حرف <b>${{i:'الياء',a:'الألف',u:'الواو'}[x]}</b> يمدّ الحرف الذي قبله.<br>هو مثل <b>${hn}</b> لكنه طويل: «<b>${v}</b>». كرّر!`,mdTipB:(x,hn,a,b)=>`مع <b>${hn}</b>: «${a}»، صوت قصير.<br>مع حرف <b>${{i:'الياء',a:'الألف',u:'الواو'}[x]}</b>: «<b>${b}</b>»، صوت طويل! كرّر: «${b}».`,hkSupIs:'هذا الخطّ الكبير هو الحامل.',hkGoesB:'تُوضع تحت الحامل.',hkGoesT:'تُوضع فوق الحامل.',hkRep:'كرّر:',hkWhere:'أين',hkOpts:'فوق، أم تحت، أم بجانب الحامل؟',hkLook:'انظر جيّدًا إلى الحامل، وحاول مرّة أخرى.',hkIsB:'تحت الحامل.',hkIsT:'فوق الحامل.',hkWith:'مع حرف',hkMakes:'تصبح:',hkDone:'ما شاء الله! أصبحت تعرف الحركات والتنوين. والآن، حروف المدّ!',hkIntro:'قبل الحروف، نتعلّم الحركات.',
- hkGood:'جيّد!',cnBtn:'الحروف المتّصلة',cnPill:k=>`الحروف المتّصلة · ${k}`,cnStep:k=>`المرحلة ${k}`,cnIntro:'في الكلمات، تتماسك الحروف بالأيدي مثل الأصدقاء. انظر جيدًا!',cnTouch:'المس الحرف الجديد!',cnJoin:'تتماسكان بالأيدي!',cnTail:'ليُمسك بيد الحرف التالي، يُخفي الحرف ذيله.',cnShyT:'حرفٌ خجول!',cnShyS:'لا يُمسك أبدًا بيد الحرف الذي بعده.',cnShy:'حرفٌ خجول: لا يُمسك أبدًا بيد الحرف الذي بعده.',cnAll:'والآن، كلّها معًا!',cnAllShy:'تنقطع السلسلة بعد الحرف الخجول.',cnAllS:'انظر كيف تتغيّر حين تتماسك.',cnPlay:'لنلعب!',cnHandQ:'هل تتماسكان بالأيدي؟',cnYes:'نعم',cnNo:'لا',cnLamT:'اللام والألف تصنعان عُقدة!',cnLamS:'نقول: لام ألف.',cnLamSay:'نقول:',cnStepT:'أحسنت، انتهت المرحلة!',cnNextStep:'المرحلة التالية',cnDoneT:'أحسنت! عرفتَ كيف تتماسك الحروف.',cnDoneS:'المغامرة التالية: الحركات!',hkSndW:'صوتها',hkTop:'فوق',hkBot:'تحت',hkSide:'بجانب',hkSupWord:'الحامل',hkBelowW:'تحت',hkAboveW:'فوق',hkTipQ:'هذا الخطّ الكبير هو الحامل. المس الجواب الصحيح.',hkIRep:'أكرّر',hkListening:'أستمع…',hkLetters:'الحروف',hkAgain:'الحركات والتنوين',hkDoneT:'أصبحت تعرف الحركات والتنوين!',
+ hkGood:'جيّد!',cnBtn:'الحروف المتّصلة',cnPill:k=>`الحروف المتّصلة · ${k}`,cnStep:k=>`المرحلة ${k}`,cnIntro:'في الكلمات، تتماسك الحروف بالأيدي مثل الأصدقاء. انظر جيدًا!',cnTouch:'المس الحرف الجديد!',cnJoin:'تتماسكان بالأيدي!',cnTail:'ليُمسك بيد الحرف التالي، يُخفي الحرف ذيله.',cnShyT:'حرفٌ خجول!',cnShyS:'لا يُمسك أبدًا بيد الحرف الذي بعده.',cnShy:'حرفٌ خجول: لا يُمسك أبدًا بيد الحرف الذي بعده.',cnAll:'والآن، كلّها معًا!',cnAllShy:'تنقطع السلسلة بعد الحرف الخجول.',cnAllS:'انظر كيف تتغيّر حين تتماسك.',cnPlay:'لنلعب!',cnHandQ:'هل تتماسكان بالأيدي؟',cnYes:'نعم',cnNo:'لا',cnLamT:'اللام والألف تصنعان عُقدة!',cnLamS:'نقول: لام ألف.',cnLamSay:'نقول:',cnStepT:'أحسنت، انتهت المرحلة!',cnNextStep:'المرحلة التالية',cnDoneT:'أحسنت! عرفتَ كيف تتماسك الحروف.',cnDoneS:'المغامرة التالية: الحركات!',cfPill:k=>`أوّل، وسط، آخر · ${k}`,cfS:'وحده',cfI:'أوّل',cfM:'وسط',cfF:'آخر',cfIntro:'في الكلمة، يكون الحرف في أوّلها أو في وسطها أو في آخرها، ويتغيّر شكله قليلًا!',cfTouch:'المس: أوّل، وسط، آخر!',cfVI:'في الأوّل',cfVM:'في الوسط',cfVF:'في الآخر',cfLI:'في الأوّل، يُمسك بيد الحرف الذي بعده.',cfLM:'في الوسط، يُمسك باليدين.',cfLF:'في الآخر، يُمسك بيد الحرف الذي قبله.',cfShyStep:'والآن، الحروف الخجولة: لا تُمسك أبدًا بيد الحرف الذي بعدها.',cfShyI:'في الأوّل، يبقى وحده.',cfShyM:'في الوسط، يُمسك فقط بيد الحرف الذي قبله.',cfShyF:'وفي الآخر، الشكل نفسه.',cfPosQ:'في الأوّل، أم في الوسط، أم في الآخر؟',cfWhich:'أيّ حرف هذا؟',cfDoneT:'أحسنت! عرفتَ أشكال الحروف.',cfDoneS:'والآن، ستتماسك الحروف بالأيدي!',hkSndW:'صوتها',hkTop:'فوق',hkBot:'تحت',hkSide:'بجانب',hkSupWord:'الحامل',hkBelowW:'تحت',hkAboveW:'فوق',hkTipQ:'هذا الخطّ الكبير هو الحامل. المس الجواب الصحيح.',hkIRep:'أكرّر',hkListening:'أستمع…',hkLetters:'الحروف',hkAgain:'الحركات والتنوين',hkDoneT:'أصبحت تعرف الحركات والتنوين!',
  hkPillA:n=>n,hkPillQ:n=>`أين ${n}؟`,hkPillB:n=>`${n} مع حرف`,hkTitleA:n=>`هذه ${n}`,hkTitleS:(n,b)=>`${n} ${b?'تحت':'فوق'} الحامل`,hkTitleB:n=>`${n} مع حرف الباء`,
  hkTipA:(sh,n,v)=>`${sh}<br>صوتُها «${v}».<br>كرّر: «${n}: ${v}».`,hkTipS:(n,b,v)=>`${n} تُوضع <b>${b?'تحت':'فوق'}</b> الحامل.<br>كرّر: «${n}: ${v}».`,hkTipOk:(n,b)=>`${n} <b>${b?'تحت':'فوق'}</b> الحامل.`,hkTipB:(n,v,lat)=>`${n} مع الباء: «${lat}». كرّر: «${lat}».`,
  
@@ -843,7 +872,7 @@ let S={lang:'fr',mastered:[],xp:0,mentor:'m',char:'',sound:true,intro:false,tut:
 try{Object.assign(S,JSON.parse(localStorage.getItem('rihla')||'{}'))}catch(e){}
 if(!Array.isArray(S.mastered))S.mastered=[];
 S.mastered=S.mastered.filter(i=>Number.isInteger(i)&&i>=0&&i<NS);
-if(!Array.isArray(S.m2))S.m2=[];if(![0,1,2].includes(S.hk))S.hk=0;if(S.md!==1)S.md=0;S.m2=S.m2.filter(i=>Number.isInteger(i)&&i>=0&&i<NL);if(S.lvl!==2)S.lvl=1;if(!Number.isInteger(S.cn)||S.cn<0||S.cn>6)S.cn=0;
+if(!Array.isArray(S.m2))S.m2=[];if(![0,1,2].includes(S.hk))S.hk=0;if(S.md!==1)S.md=0;S.m2=S.m2.filter(i=>Number.isInteger(i)&&i>=0&&i<NL);if(S.lvl!==2)S.lvl=1;if(!Number.isInteger(S.cn)||S.cn<0||S.cn>6)S.cn=0;if(!Number.isInteger(S.cf)||S.cf<0||S.cf>7)S.cf=0;
 if(typeof S.sound!=='boolean')S.sound=true;
 if(!S.tut||typeof S.tut!=='object')S.tut={};
 if(!T[S.lang])S.lang='fr';
@@ -890,7 +919,7 @@ function renderHud(){
   if(s==='intro'||s==='story'||s==='finale'){h.innerHTML='';return}
   h.classList.toggle('loc',!LESSON.includes(s));
   if(LESSON.includes(s)){
-    const steps=s==='hk'?Array(hkDots()[0]).fill(0):s==='cn'?[0,0,0,0]:L2()?['vlearn','vquiz']:['learn','say','write','quiz'],k=s==='hk'?hkDots()[1]:s==='cn'?cnDot():steps.indexOf(s);
+    const steps=s==='hk'?Array(hkDots()[0]).fill(0):s==='cn'?Array(G.cn&&G.cn.p==='f'?3:4).fill(0):L2()?['vlearn','vquiz']:['learn','say','write','quiz'],k=s==='hk'?hkDots()[1]:s==='cn'?cnDot():steps.indexOf(s);
     const ins=s==='hk'?hkPill():s==='cn'?cnPill():{shelf:t('shelf'),learn:t('learnPill'),say:t('sayPill'),write:t('writePill'),quiz:t('quizPill'),vlearn:t('vLearnPill'),vquiz:t('vQuizPill')}[s];
     h.innerHTML=`<button class="rbtn" onclick="openMap()" aria-label="${esc(t('backMap'))}">✕</button><div class="mid"><div class="chip ins"><span>${esc(ins)}</span>${k>=0?`<span class="sdots">${steps.map((x,i)=>`<i class="${i<k?'d':i===k?'c':''}"></i>`).join('')}</span>`:''}</div></div><button class="rbtn" onclick="hudSpeak()" aria-label="${esc(t('listen'))}">${ICON.spk}</button>`;
   }else{
@@ -954,7 +983,7 @@ function renderMap(){
 }
 function openMap(){closeOv();stopRec();stopVoice();G.busy=false;G.mapC=cOf(curIdx());renderMap();go('map')}
 function mapNav(d){const n=G.mapC+d;if(n<0||n>=COUNTRIES.length)return;G.mapC=n;renderMap();go('map')}
-function mapGo(){coachOff();if(L2()&&S.cn<6){startCn();return}if(L2()&&S.hk<2){startHk(S.hk===1?1:0);return}if(L2()&&!S.md){startMd();return}const cur=curIdx();if(cur>=NSL()){openAlphabet();return}startJourney(cur)}
+function mapGo(){coachOff();if(L2()&&!cnAllDone()){startCn();return}if(L2()&&S.hk<2){startHk(S.hk===1?1:0);return}if(L2()&&!S.md){startMd();return}const cur=curIdx();if(cur>=NSL()){openAlphabet();return}startJourney(cur)}
 function tapNode(i){startJourney(i)}
 function banner(m){const b=$('#banner');b.textContent=m;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 
@@ -1336,7 +1365,7 @@ function vRewardVoice(l){const q=[[t('rewardT'),S.lang],[t('learnedV'),S.lang],[
 function renderLvls(){const b=$('#lvls');if(!b)return;
   // ordre pédagogique : Niveau 1 (lettres) → Lettres attachées → cours Harakat + tanwin → cours Lettres longues → Niveau 2
   const lv=n=>`<button class="${S.lvl===n?'on':''}" onclick="setLvl(${n})">${esc(t('lvl'+n))}<small>${esc(t('lvl'+n+'n'))}</small></button>`;
-  const cr=`<button class="cr${S.cn>=6?' done':''}" onclick="goCourse('cn')"><span class="ic"><span class="ar">بتث</span></span>${esc(t('cnBtn'))}</button><button class="cr${S.hk===2?' done':''}" onclick="goCourse('hk')"><span class="ic">${[...HK,TW[1]].map(h=>hkSyl(h)).join('')}</span>${esc(t('hkAgain'))}</button><button class="cr${S.md?' done':''}" onclick="goCourse('md')"><span class="ic">${MD.map(h=>`<span class="ar">${h.ch}</span>`).join('')}</span>${esc(t('mdAgain'))}</button>`;
+  const cr=`<button class="cr${cnAllDone()?' done':''}" onclick="goCourse('cn')"><span class="ic"><span class="ar">بتث</span></span>${esc(t('cnBtn'))}</button><button class="cr${S.hk===2?' done':''}" onclick="goCourse('hk')"><span class="ic">${[...HK,TW[1]].map(h=>hkSyl(h)).join('')}</span>${esc(t('hkAgain'))}</button><button class="cr${S.md?' done':''}" onclick="goCourse('md')"><span class="ic">${MD.map(h=>`<span class="ar">${h.ch}</span>`).join('')}</span>${esc(t('mdAgain'))}</button>`;
   b.innerHTML=`<div class="lv">${lv(1)}${cr}${lv(2)}</div>`;
   const go=$('#map-go'),l=b.querySelector('.lv');if(go&&l&&l.offsetWidth)go.style.minWidth=Math.min(l.offsetWidth,innerWidth-24)+'px'}
 function goCourse(c){coachOff();if(c==='cn'){startCn();return}if(S.lvl!==2){S.lvl=2;save();renderMap();renderHud()}if(c==='hk')startHk(S.hk===1?1:0);else startMd()}
@@ -1562,15 +1591,22 @@ function cnPairView(a,b,st){
   return `<div class="cn-row cn-pair joined cn-pop"><span class="l" style="color:${CNCOL[0]}">${a}${ZWJ}</span><span class="l" style="color:${CNCOL[1]}">${ZWJ}${b}</span></div>`+
     `<div class="cn-eq"><span class="ar" style="color:${CNCOL[0]}">${a}</span><i>+</i><span class="ar" style="color:${CNCOL[1]}">${b}</span></div>`}
 function cnDots(n){return `<div class="cn-dots">${[0,1,2].map(i=>`<i class="${i<n?'ok':i===n?'cur':''}"></i>`).join('')}</div>`}
-function cnStrip(){const g=G.cn;return `<div class="hk-strip cn-strip">${CNS.map((x,i)=>`<span class="${i===g.k?'on':i>S.cn?'next':''}" onclick="cnGoStep(${i})">${i<S.cn&&i!==g.k?'✓':i+1}</span>`).join('')}</div>`}
-function cnLab(){const k=G.cn.k;return `<div class="vlab">${esc(t('cnStep',k+1))} · <span class="ar">${[...CNS[k]].join(' ')}${k===5?' لا':''}</span></div>`}
-function cnPill(){const g=G.cn;return g?t('cnPill',g.k+1):''}
-function cnDot(){const g=G.cn;return g?({pair:0,lam:0,all:1,find:2,hand:3,step:4})[g.ph]:-1}
+// deux parties : « début, milieu, fin » (ـبـ) puis « main dans la main » (🤝) ; on ne voit que les étapes de la partie en cours
+function cnStrip(){const g=G.cn,f=g.p==='f',fd=S.cf>=CFS.length,jd=S.cn>=CNS.length;
+  const pills=(n,done,fn)=>Array.from({length:n},(_,i)=>`<span class="${i===g.k?'on':i>done?'next':''}" onclick="${fn}(${i})">${i<done&&i!==g.k?'✓':i+1}</span>`).join('');
+  return `<div class="hk-strip cn-strip"><span class="pt${f?' on':''}"${f?'':` onclick="cfGoStep(${Math.min(S.cf,CFS.length-1)})"`}><span class="ar">ـبـ</span>${!f&&fd?' ✓':''}</span>${f?pills(CFS.length,S.cf,'cfGoStep'):''}`+
+    `<span class="pt${f?'':' on'}${fd?'':' next'}"${f?` onclick="cnGoStep(${Math.min(S.cn,CNS.length-1)})"`:''}>🤝${f&&jd?' ✓':''}</span>${f?'':pills(CNS.length,S.cn,'cnGoStep')}</div>`}
+function cnLab(){const g=G.cn,k=g.k,f=g.p==='f';return `<div class="vlab">${esc(t('cnStep',k+1))} · <span class="ar">${[...(f?CFS:CNS)[k]].join(' ')}${!f&&k===5?' لا':''}</span></div>`}
+function cnPill(){const g=G.cn;return g?t(g.p==='f'?'cfPill':'cnPill',g.k+1):''}
+function cnDot(){const g=G.cn;return g?(g.p==='f'?{fl:0,fq1:1,fq2:2,fstep:3}:{pair:0,lam:0,all:1,find:2,hand:3,step:4})[g.ph]:-1}
 const cnReplay=()=>`<button class="btn wood" onclick="cnVoice()">${ICON.spk} ${esc(t('replay'))}</button>`;
-function startCn(k){stopVoice();if(k==null)k=S.cn>=6?0:S.cn;G.cn={k,ph:'pair',i:0,joined:false};go('cn');cnRender();setTimeout(()=>{if(G.screen==='cn')cnVoice(true)},450)}
-function cnGoStep(k){if(k>S.cn||!G.cn)return;startCn(k)}
+// d'abord les formes (début, milieu, fin) ; les paires seulement quand toutes les formes sont apprises
+function startCn(k){stopVoice();
+  if(S.cf<CFS.length||(k==null&&S.cn>=CNS.length)){startCf(S.cf<CFS.length?S.cf:0);return}
+  if(k==null)k=S.cn;G.cn={p:'j',k,ph:'pair',i:0,joined:false};go('cn');cnRender();setTimeout(()=>{if(G.screen==='cn')cnVoice(true)},450)}
+function cnGoStep(k){if(k>S.cn||!G.cn||S.cf<CFS.length||(G.cn.p==='j'&&G.cn.k===k))return;startCn(k)}
 function cnRender(){
-  const g=G.cn,c=$('#cn-col');if(!g||!c)return;renderHud();let x='';
+  const g=G.cn,c=$('#cn-col');if(!g||!c)return;if(g.p==='f'){cfRender();return}renderHud();let x='';
   if(g.ph==='pair'||g.ph==='lam'){const [a,b]=g.ph==='lam'?['ل','ا']:cnPairs(g.k)[g.i],shy=g.ph==='pair'&&SHY.includes(a);
     if(!g.joined)x=`${cnLab()}<div class="cn-card">${cnPairView(a,b,'wait')}</div><div class="hk-q cn">${esc(t('cnTouch'))}</div><div class="lrow">${cnReplay()}</div>`;
     else if(g.ph==='lam')x=`${cnLab()}<div class="hk-eq cn-lam cn-pop"><div class="hk-tile"><span class="ar">ل</span></div><span class="op">+</span><div class="hk-tile"><span class="ar">ا</span></div><span class="op">=</span><div class="hk-tile res"><span class="ar">لا</span></div></div><div class="hk-q cn">${esc(t('cnLamT'))}</div><div class="cn-sub">${esc(t('cnLamS'))}</div><div class="lrow">${cnReplay()}<button class="btn green" onclick="cnNext()">${esc(t('next'))} ▶</button></div>`;
@@ -1588,7 +1624,7 @@ function cnRender(){
   c.innerHTML=cnStrip()+x;
   if(g.ph==='pair'&&!g.joined&&g.k===0&&g.i===0)setTimeout(()=>{if(G.cn===g&&!g.joined&&G.screen==='cn')coach('#cn-new','cnTap')},900);
 }
-function cnVoice(first){const g=G.cn;if(!g)return;const L=S.lang,q=[];
+function cnVoice(first){const g=G.cn;if(!g)return;if(g.p==='f'){cfVoice(first);return}const L=S.lang,q=[];
   if(first===true&&!S.tut.cn){S.tut.cn=1;save();q.push([t('cnIntro'),L],['400','pause'])}
   if(g.ph==='pair'||g.ph==='lam'){const [a,b]=g.ph==='lam'?['ل','ا']:cnPairs(g.k)[g.i];
     if(!g.joined)q.push([nmc(a),'ar'],['250','pause'],[nmc(b),'ar'],['350','pause'],[t('cnTouch'),L]);
@@ -1625,6 +1661,78 @@ function cnHand(yes,el){const g=G.cn;if(!g||g.ph!=='hand'||g.q.lock)return;const
     goodPop(()=>{if(G.cn!==g||G.screen!=='cn')return;q.n++;q.lock=false;if(q.n>=q.list.length)cnStepDone();else{cnRender();cnVoice()}})}
   else{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');toast(t('wrong'));sayQ([[t('wrong'),S.lang]])}}
 function cnStepDone(){const g=G.cn;g.ph='step';S.cn=Math.max(S.cn,g.k+1);save();renderLvls();cnRender();cnVoice()}
+// ===== Lettres attachées, 1re partie : la lettre au début, au milieu et à la fin =====
+// D'abord les 22 lettres qui donnent la main des deux côtés (par familles de forme, dans l'ordre de l'alphabet),
+// puis les 6 lettres timides : au début elles restent seules ; au milieu et à la fin, elles ont la même forme.
+// (pour commencer par les timides, il suffit de mettre 'ادذرزو' en premier)
+const CFS=['بتث','جحخ','سشصض','طظعغ','فقكل','منهي','ادذرزو'];
+const TATW='\u0640\u0640',CFP=['i','m','f'],CFK={s:'cfS',i:'cfI',m:'cfM',f:'cfF'};
+const cnAllDone=()=>S.cf>=CFS.length&&S.cn>=CNS.length;
+// une forme : la lettre (foncée) et ses « mains » (traits orange) du côté où elle s'attache
+function cfForm(ch,p){const shy=SHY.includes(ch),H=x=>`<span class="l h">${x}</span>`,Lt=x=>`<span class="l">${x}</span>`;
+  if(p==='s'||(p==='i'&&shy))return Lt(ch);
+  if(p==='i')return Lt(ch+ZWJ)+H(ZWJ+TATW);
+  if(p==='m'&&!shy)return H(TATW+ZWJ)+Lt(ZWJ+ch+ZWJ)+H(ZWJ+TATW);
+  return H(TATW+ZWJ)+Lt(ZWJ+ch)}
+// petit dessin de la place dans le mot (on lit de droite à gauche : le début est à droite)
+function cfIco(p){const hi={i:2,m:1,f:0}[p];
+  return `<svg class="cf-ico" viewBox="0 0 56 16" aria-hidden="true"><path d="M8 8H48" stroke="currentColor" stroke-width="2.2" opacity=".5"/>${[0,1,2].map(i=>`<rect x="${3+i*19}" y="2" width="12" height="12" rx="3.5" ${i===hi?'fill="#e08a1e"':'fill="#fff7e2" stroke="currentColor" stroke-width="1.6"'}/>`).join('')}</svg>`}
+function cfTable(k){const Ls=[...CFS[k]],P=['s','i','m','f'];
+  return `<div class="cf-grid" style="--n:${Ls.length}">${P.map(p=>`<em>${esc(t(CFK[p]))}</em>`).join('')}${Ls.map(c=>P.map(p=>`<span class="cn-row cf-form">${cfForm(c,p)}</span>`).join('')).join('')}</div>`}
+function startCf(k){stopVoice();G.cn={p:'f',k,ph:'fl',i:0,open:[0,0,0],pop:-1};go('cn');cnRender();setTimeout(()=>{if(G.screen==='cn'&&G.cn&&G.cn.p==='f')cnVoice(true)},450)}
+function cfGoStep(k){if(!G.cn||k>Math.min(S.cf,CFS.length-1)||(G.cn.p==='f'&&G.cn.k===k))return;startCf(k)}
+function cfRender(){const g=G.cn,c=$('#cn-col');if(!g||!c)return;renderHud();const Ls=[...CFS[g.k]];let x='';
+  if(g.ph==='fl'){const ch=Ls[g.i],all=g.open.every(Boolean),nx=g.open.indexOf(0);
+    x=`${cnLab()}<div class="cn-card cf-card"><div class="cf-top" onclick="cfName()"><span class="cf-big">${ch}</span><em>${esc(t('cfS'))}</em></div>`+
+      `<div class="cf-slots">${CFP.map((p,j)=>`<button class="cf-slot${g.open[j]?' open':''}${j===nx?' nx':''}" id="cf-s${j}" onclick="cfOpen(${j})"><span class="cn-row cf-form${g.pop===j?' cn-pop':''}">${g.open[j]?cfForm(ch,p):'<span class="cf-qm">?</span>'}</span><em>${cfIco(p)}${esc(t(CFK[p]))}</em></button>`).join('')}</div></div>`+
+      `${all?'':`<div class="hk-q cn">${esc(t('cfTouch'))}</div>`}<div class="lrow">${cnReplay()}${all?`<button class="btn green" onclick="cfNext()">${esc(t('next'))} ▶</button>`:''}</div>`;g.pop=-1;
+  }else if(g.ph==='fq1'){const q=g.q,[ch,p]=q.list[q.n];
+    x=`${cnLab()}<div class="hk-q cn">${esc(t('cfPosQ'))}</div><div class="cn-card cf-qcard"><span class="cn-row cf-form cf-qf">${cfForm(ch,p)}</span></div>`+
+      `<div class="cf-opts">${CFP.map(o=>`<button class="hk-opt cf-opt${q.lock&&q.ok===o?' good':''}" data-o="${o}" onclick="cfAns1('${o}',this)">${cfIco(o)}<b>${esc(t(CFK[o]))}</b></button>`).join('')}</div>${cnDots(q.n)}<div class="lrow">${cnReplay()}</div>`;
+  }else if(g.ph==='fq2'){const q=g.q,[ch,p,op]=q.list[q.n];
+    x=`${cnLab()}<div class="hk-q cn">${esc(t('cfWhich'))}</div><div class="cn-card cf-qcard"><span class="cn-row cf-form cf-qf">${cfForm(ch,p)}</span></div>`+
+      `<div class="hk-qopts">${op.map(o=>`<button class="hk-tile hk-qt${q.lock&&o===ch?' good':''}" data-o="${o}" onclick="cfAns2('${o}',this)"><span class="ar">${o}</span></button>`).join('')}</div>${cnDots(q.n)}<div class="lrow">${cnReplay()}</div>`;
+  }else{const last=g.k>=CFS.length-1;
+    x=`${cnLab()}<div class="hk-q cn">${esc(t(last?'cfDoneT':'cnStepT'))}</div><div class="cn-card cf-tabc">${cfTable(g.k)}</div>${last?`<div class="cn-sub">${esc(t('cfDoneS'))}</div>`:''}`+
+      `<div class="lrow">${last?`<button class="btn green" onclick="startCn(S.cn>=CNS.length?0:S.cn)">${esc(t('go'))} ▶</button>`:`<button class="btn green" onclick="startCf(${g.k+1})">${esc(t('cnNextStep'))} ▶</button>`}<button class="btn wood" onclick="openMap()">${esc(t('backMap'))}</button></div>`}
+  c.innerHTML=cnStrip()+x;
+  if(g.ph==='fl'&&g.k===0&&g.i===0&&!g.open[0])setTimeout(()=>{if(G.cn===g&&g.ph==='fl'&&!g.open[0]&&G.screen==='cn')coach('#cf-s0','cfOpen')},900);
+}
+function cfVoice(first){const g=G.cn,L=S.lang,q=[],Ls=[...CFS[g.k]];
+  if(g.ph==='fl'){const ch=Ls[g.i];
+    if(first===true){if(!S.tut.cf){S.tut.cf=1;save();q.push([t('cfIntro'),L],['400','pause'])}if(SHY.includes(ch))q.push([t('cfShyStep'),L],['300','pause'])}
+    q.push([nmc(ch),'ar']);if(!g.open.every(Boolean))q.push(['300','pause'],[t('cfTouch'),L]);
+  }else if(g.ph==='fq1')q.push([nmc(g.q.list[g.q.n][0]),'ar'],['250','pause'],[t('cfPosQ'),L]);
+  else if(g.ph==='fq2')q.push([t('cfWhich'),L]);
+  else{const last=g.k>=CFS.length-1;q.push([t(last?'cfDoneT':'cnStepT'),L]);if(last)q.push([t('cfDoneS'),L])}
+  sayQ(q)}
+function cfName(){const g=G.cn;if(!g||g.p!=='f'||g.ph!=='fl')return;sayQ([[nmc([...CFS[g.k]][g.i]),'ar']])}
+// on touche une place : la forme apparaît ; pour la 1re lettre de l'étape, on explique (« elle donne la main… »), ensuite juste « Au début »…
+function cfOpen(j){const g=G.cn;if(!g||g.p!=='f'||g.ph!=='fl')return;coachOff();const ch=[...CFS[g.k]][g.i],shy=SHY.includes(ch),p=CFP[j];
+  if(!g.open[j]){g.open[j]=1;g.pop=j;cfRender()}
+  const k=g.i===0?(shy?{i:'cfShyI',m:'cfShyM',f:'cfShyF'}:{i:'cfLI',m:'cfLM',f:'cfLF'})[p]:{i:'cfVI',m:'cfVM',f:'cfVF'}[p];
+  sayQ([[t(k),S.lang]])}
+function cfNext(){const g=G.cn;if(!g||g.p!=='f'||g.ph!=='fl')return;stopVoice();
+  if(g.i<CFS[g.k].length-1){g.i++;g.open=[0,0,0];cfRender();cfVoice()}else cfQ1Start()}
+// jeu 1 « Début, milieu ou fin ? » : 3 lettres de l'étape, chacune à une place différente
+function cfQ1Start(){const g=G.cn,Ls=shuffle([...CFS[g.k]]).slice(0,3),ps=shuffle([...CFP]);
+  g.ph='fq1';g.q={list:Ls.map((c,i)=>[c,SHY.includes(c)&&ps[i]==='m'?'f':ps[i]]),n:0,lock:false,miss:0};cfRender();cfVoice()}
+function cfAns1(o,el){const g=G.cn;if(!g||g.ph!=='fq1'||g.q.lock)return;const q=g.q,[ch,p]=q.list[q.n];
+  // lettre timide attachée à droite : « milieu » et « fin » sont justes tous les deux
+  if(o===p||(SHY.includes(ch)&&p!=='i'&&o!=='i')){q.lock=true;q.ok=o;cfRender();
+    goodPop(()=>{if(G.cn!==g||G.screen!=='cn')return;q.n++;q.lock=false;q.miss=0;if(q.n>=q.list.length)cfQ2Start();else{cfRender();cfVoice()}})}
+  else cfMiss(el,p)}
+// jeu 2 « C'est quelle lettre ? » : la lettre attachée, à reconnaître parmi 3 lettres seules
+function cfQ2Start(){const g=G.cn,Ls=[...CFS[g.k]];
+  g.ph='fq2';g.q={list:shuffle([...Ls]).slice(0,3).map(c=>{const ps=SHY.includes(c)?['f']:CFP;return [c,ps[Math.random()*ps.length|0],shuffle([c,...shuffle(Ls.filter(x=>x!==c)).slice(0,2)])]}),n:0,lock:false,miss:0};cfRender();cfVoice()}
+function cfAns2(o,el){const g=G.cn;if(!g||g.ph!=='fq2'||g.q.lock)return;const q=g.q,[ch]=q.list[q.n];
+  if(o===ch){q.lock=true;cfRender();
+    goodPop(()=>{if(G.cn!==g||G.screen!=='cn')return;q.n++;q.lock=false;q.miss=0;if(q.n>=q.list.length)cfStepDone();else{cfRender();cfVoice()}})}
+  else cfMiss(el,ch)}
+// erreur : « Essaie encore ! » ; après 2 erreurs, la bonne réponse brille
+function cfMiss(el,ans){const q=G.cn.q;el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');toast(t('wrong'));sayQ([[t('wrong'),S.lang]]);
+  if(++q.miss>=2)$$('#cn-col [data-o]').forEach(b=>b.classList.toggle('hint',b.dataset.o===ans))}
+function cfStepDone(){const g=G.cn;g.ph='fstep';S.cf=Math.max(S.cf,g.k+1);save();renderLvls();cfRender();cfVoice()}
 function hkFinish(){const g=G.hk;if(g&&g.c==='md')S.md=1;else S.hk=2;save();stopVoice();renderLvls();mapGo()}
 // « جَيِّد » écrit en arabe, « Bien » en français, à la place de « Bravo »
 function goodPop(cb){
